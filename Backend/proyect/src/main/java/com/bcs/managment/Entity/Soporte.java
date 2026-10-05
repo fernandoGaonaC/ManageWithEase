@@ -1,4 +1,4 @@
-package com.bcs.manage.Entity;
+package com.bcs.managment.Entity;
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Entity;

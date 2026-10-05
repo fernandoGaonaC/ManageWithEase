@@ -1,25 +1,24 @@
-package com.bcs.manage.Entity;
+package com.bcs.managment.Entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity 
-@Table (name = "talento_celula")
+@Table(name = "talento_celula")
 @Getter @Setter 
 public class TalentoCelula {
-    @embeddedId
-    private TalentocelulaId id;
 
-    @manyToOne(fetch = FetchType.LAZY)
-    @MapsId("id_celula")
-    @JoinColumn(name = "id_celula", nullable = false)
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id; // <-- Llave primaria simple y automática
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_celula", nullable = false) // Reemplaza a MapsId
     private Celula celula;
 
-    @manyToOne(fetch = FetchType.LAZY)
-    @MapsId("id_talento")
-    @JoinColumn(name = "id_talento", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario", nullable = false)   // Reemplaza a MapsId
     private Talento talento;
     
 }

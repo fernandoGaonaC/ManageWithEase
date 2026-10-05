@@ -1,12 +1,12 @@
-package com.bcs.manage.Controller;
+package com.bcs.managment.Controller;
 
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.PathVariable; // <-- Cambiado de RequestParam a PathVariable
-import com.bcs.manage.Service.TalentoService;
-import com.bcs.manage.Entity.Talento;
+import com.bcs.managment.Service.TalentoService;
+import com.bcs.managment.Entity.Talento;
 import java.util.List;
 
 @RestController 

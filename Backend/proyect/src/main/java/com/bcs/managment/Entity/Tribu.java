@@ -1,4 +1,4 @@
-package com.bcs.manage.Entity;
+package com.bcs.managment.Entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

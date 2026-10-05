@@ -1,8 +1,8 @@
-package com.bcs.manage.Service;
+package com.bcs.managment.Service;
 import org.springframework.stereotype.Service;
 import java.util.List;
-import com.bcs.manage.Entity.Talento;
-import com.bcs.manage.Repository.TalentoRepositor;
+import com.bcs.managment.Entity.Talento;
+import com.bcs.managment.Repository.TalentoRepositor;
 
 @Service
 public class TalentoService {
