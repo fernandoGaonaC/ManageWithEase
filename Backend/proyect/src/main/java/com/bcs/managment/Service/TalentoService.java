@@ -8,7 +8,10 @@ import com.bcs.manage.Repository.TalentoRepositor;
 public class TalentoService {
 
     private TalentoRepositor talentoRepository;
-    
+
+    public TalentoService(TalentoRepositor talentoRepository) {
+        this.talentoRepository = talentoRepository;
+    }
     public List<Talento> getAllTalentos() {
         return talentoRepository.findAll();
     }
