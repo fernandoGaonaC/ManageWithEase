@@ -11,7 +11,7 @@ public class DetalleIniciativa {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id; // <-- Llave primaria simple y automática
+    private Long id;
 
     @ManyToOne
     @JoinColumn(name = "id_planview", nullable = false) // Reemplaza a MapsId
