@@ -18,6 +18,6 @@ public class ProyectApplication {
 	public OpenAPI customOpenAPI() {
 		// Al usar una ruta relativa "/", Swagger usará la URL del Codespace en lugar de localhost
 		return new OpenAPI()
-				.servers(List.of(new Server().url("/").description("Entorno GitHub Codespaces")));
+				.servers(List.of(new Server().url("/").description("Entorno Desarrollo")));
 	}
 }
