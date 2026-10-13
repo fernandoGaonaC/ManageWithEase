@@ -1,4 +1,4 @@
-package com.bcs.manage;
+package com.bcs.managment;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

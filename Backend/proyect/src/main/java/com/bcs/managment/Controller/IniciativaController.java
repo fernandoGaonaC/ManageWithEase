@@ -37,19 +37,19 @@ public class IniciativaController {
     @PostMapping("/")
     public ResponseEntity<Iniciativa> agregar(@RequestBody IniciativaDTO iniciativa){
         Iniciativa res = service.guardar(iniciativa);
-        return new ResponseEntity<>(res, HttpStatus.CREATED); // Retorna código 201
+        return new ResponseEntity<>(res, HttpStatus.CREATED); 
     }
 
   
     @PutMapping("/{id}")
-    public ResponseEntity<Iniciativa> actualizar(@PathVariable("id") long id, @RequestBody IniciativaDTO iniciativaDTO){
+    public ResponseEntity<Iniciativa> actualizar(@PathVariable long id, @RequestBody IniciativaDTO iniciativaDTO){
         Iniciativa actualizada = service.actualizarIniciativa(id, iniciativaDTO); 
         return new ResponseEntity<>(actualizada, HttpStatus.OK);
     }
 
     
     @DeleteMapping("/{id}") // Cambiado por la anotación moderna directa
-    public ResponseEntity<Void> eliminar(@PathVariable("id") long id){
+    public ResponseEntity<Void> eliminar(@PathVariable long id){
         service.eliminarIniciativa(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT); 
     }

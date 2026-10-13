@@ -39,7 +39,6 @@ public class DetalleService {
             .orElseThrow(() -> new RuntimeException("Talento no encontrado"));
 
         DetalleIniciativa det = new DetalleIniciativa();
-        det.setId(dto.getId());
         det.setIniciativa(ini);
         det.setTalento(ta);
         det.setPorcentaje_participacion(dto.getPorcentaje_participacion());

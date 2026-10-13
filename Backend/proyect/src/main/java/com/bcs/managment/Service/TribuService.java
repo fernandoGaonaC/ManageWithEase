@@ -34,7 +34,7 @@ public class TribuService {
         return repository.save(tri);
     }
 
-    // 1. CORREGIDO: Ahora recibe TribuDTO para mantener el estándar del proyecto
+ 
     @Transactional 
     public Tribu actualizarTribu(Long id, TribuDTO dto) {
         Tribu tribuExistente = repository.findById(id)
@@ -51,6 +51,7 @@ public class TribuService {
         if (!repository.existsById(id)) {
             throw new RuntimeException("No se puede eliminar. Tribu no encontrada con ID: " + id);
         }
+        
         repository.deleteById(id);
     }
 }

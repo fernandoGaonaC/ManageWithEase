@@ -49,11 +49,11 @@ public ResponseEntity<DetalleIniciativa> agregar(@RequestBody DetalleIniciativaD
 }
 @PutMapping("/{id}")
 public ResponseEntity<DetalleIniciativa> actualizar(@PathVariable Long id, @RequestBody DetalleIniciativaDTO dto) {
-
     return new ResponseEntity<>(service.actualizar(id, dto),HttpStatus.ACCEPTED);
 }
 @DeleteMapping ("/{id}")
-public ResponseEntity<Void> Eliminar(){
+public ResponseEntity<Void> Eliminar(@PathVariable Long id){
+    service.eliminar(id);
     return new  ResponseEntity<>(HttpStatus.NO_CONTENT);
 }
 }

@@ -7,5 +7,5 @@ import lombok.Setter;
 public class TribuDTO {
 
     private Long id_tribu;
-    private String Nombre;
+    private String nombre;
 }

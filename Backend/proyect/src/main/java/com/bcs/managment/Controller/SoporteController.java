@@ -26,7 +26,7 @@ public class SoporteController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Soporte> obtenerPorId(@PathVariable("id") Long id) {
+    public ResponseEntity<Soporte> obtenerPorId(@PathVariable Long id) {
         Soporte soporte = service.getSoporteById(id); 
         return new ResponseEntity<>(soporte, HttpStatus.OK);
     }
@@ -38,13 +38,13 @@ public class SoporteController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Soporte> actualizar(@PathVariable("id") Long id, @RequestBody SoporteDTO soporteDTO) {
+    public ResponseEntity<Soporte> actualizar(@PathVariable Long id, @RequestBody SoporteDTO soporteDTO) {
         Soporte soporteActualizado = service.updateSoporte(id, soporteDTO);
         return new ResponseEntity<>(soporteActualizado, HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable("id") Long id) {
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
         service.deleteSoporte(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }

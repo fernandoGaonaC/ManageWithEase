@@ -32,7 +32,6 @@ public class TalentoCelulaService {
             .orElseThrow(() -> new RuntimeException("No se ha encontrado el talento asignado"));
             
         TalentoCelula talentoc = new TalentoCelula();
-        talentoc.setId(dto.getId());
         talentoc.setCelula(cel);
         talentoc.setTalento(tal);
         return t_repo.save(talentoc);
@@ -48,7 +47,7 @@ public class TalentoCelulaService {
         t_repo.deleteById(id);
     }
 
-    public TalentoCelula editar(Long id, TalentoCelulaDTO dto){
+    public TalentoCelula actualizar(Long id, TalentoCelulaDTO dto){
   
         TalentoCelula tal_c = t_repo.findById(id)
             .orElseThrow(() -> new RuntimeException("No se encuentra el registro a editar"));

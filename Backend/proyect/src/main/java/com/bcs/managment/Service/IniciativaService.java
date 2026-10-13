@@ -60,7 +60,7 @@ public class IniciativaService {
     }
 
     @Transactional 
-    // 2. MEJORADO: Ahora recibe IniciativaDTO para poder actualizar todas las nuevas propiedades y relaciones correctamente
+   
     public Iniciativa actualizarIniciativa(long id, IniciativaDTO dto) {
         Iniciativa iniciativaExistente = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("No se puede actualizar. Iniciativa no encontrada con ID: " + id));
