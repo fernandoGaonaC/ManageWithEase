@@ -1,13 +1,47 @@
-.aside{
-    border-color: black;
-    border-width: 2px; 
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: #333;
-    padding: 15px 30px;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
+.sidenav-container {
+  height: 100vh;
+  display: flex;
+}
 
+mat-sidenav {
+  width: 260px;
+  background-color: #2e7dbd;
+  border-right: 1px solid #e0e0e0;
+  height: 100vh; /* Fuerza a la barra a ocupar siempre el alto de la pantalla */
+}
+
+.menu-title {
+  padding: 24px 16px 16px 16px;
+  font-weight: bold;
+  font-size: 1.3rem;
+  color: white;
+  letter-spacing: 0.5px;
+}
+
+mat-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+mat-nav-list a [matListItemTitle] {
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-size: 0.95rem;
+}
+
+mat-nav-list a:hover {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    text-align: center; 
+}
+
+
+.main-content {
+  flex: 1;
+  height: 100vh;
+  overflow-y: auto; /* Solo el centro tendrá barra de scroll si el contenido es largo */
+  background-color: #f8f9fa; /* Un fondo gris claro sutil para contrastar con el centro */
+}
+
+.page-container {
+  padding: 24px; /* Margen interno para que tus páginas no toquen los bordes */
 }

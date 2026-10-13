@@ -1,0 +1,9 @@
+<h1>Tribus</h1>
+<ul>
+   
+    @for(item of tribus(); track item.id_tribu){ 
+        <li>ID: {{item.id_tribu}} - Nombre: {{item.nombre}}</li>
+    }@empty{
+        <li>No se encontró ninguna tribu</li>
+    }
+</ul>
