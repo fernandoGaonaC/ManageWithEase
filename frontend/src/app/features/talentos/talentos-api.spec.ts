@@ -1,12 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { TalentosApi } from './talentos-api';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TalentoApi } from './talentos-api';
 
-describe('TalentosApi', () => {
-  let service: TalentosApi;
+describe('TalentoApi', () => {
+  let service: TalentoApi;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(TalentosApi);
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    service = TestBed.inject(TalentoApi);
   });
 
   it('should be created', () => {

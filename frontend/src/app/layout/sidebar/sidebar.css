@@ -1,47 +1,141 @@
-.sidenav-container {
+:host {
+  display: block;
   height: 100vh;
+}
+
+.app-shell {
   display: flex;
+  height: 100vh;
+  overflow: hidden;
 }
 
-mat-sidenav {
-  width: 260px;
-  background-color: #2e7dbd;
-  border-right: 1px solid #e0e0e0;
-  height: 100vh; /* Fuerza a la barra a ocupar siempre el alto de la pantalla */
+.sidebar {
+  display: flex;
+  width: 264px;
+  flex-shrink: 0;
+  flex-direction: column;
+  padding: 24px 16px;
+  background-color: #0f172a;
+  color: #cbd5e1;
 }
 
-.menu-title {
-  padding: 24px 16px 16px 16px;
-  font-weight: bold;
-  font-size: 1.3rem;
-  color: white;
-  letter-spacing: 0.5px;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 24px;
 }
 
-mat-nav-list {
+.brand-logo {
+  display: inline-flex;
+  height: 40px;
+  width: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background-color: var(--color-accent);
+  color: #ffffff;
+}
+
+.brand-logo mat-icon {
+  height: 22px;
+  width: 22px;
+  font-size: 22px;
+}
+
+.brand-text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  line-height: 1.2;
 }
 
-mat-nav-list a [matListItemTitle] {
-  color: rgba(255, 255, 255, 0.85) !important;
-  font-size: 0.95rem;
+.brand-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f8fafc;
 }
 
-mat-nav-list a:hover {
-    background-color: rgba(255, 255, 255, 0.1) !important;
-    text-align: center; 
+.brand-tag {
+  font-size: 0.75rem;
+  color: #94a3b8;
 }
 
-
-.main-content {
+.nav {
+  display: flex;
   flex: 1;
-  height: 100vh;
-  overflow-y: auto; /* Solo el centro tendrá barra de scroll si el contenido es largo */
-  background-color: #f8f9fa; /* Un fondo gris claro sutil para contrastar con el centro */
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
 }
 
-.page-container {
-  padding: 24px; /* Margen interno para que tus páginas no toquen los bordes */
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-left: 3px solid transparent;
+  border-radius: 8px;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+}
+
+.nav-item-active {
+  border-left-color: var(--color-accent);
+  background-color: rgba(37, 99, 235, 0.16);
+  color: #ffffff;
+}
+
+.nav-icon {
+  height: 20px;
+  width: 20px;
+  font-size: 20px;
+  color: inherit;
+}
+
+.sidebar-footer {
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.7rem;
+  color: #64748b;
+}
+
+.app-main {
+  flex: 1;
+  overflow-y: auto;
+  background-color: var(--color-canvas);
+  padding: 32px;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 72px;
+    padding: 24px 8px;
+  }
+
+  .brand-text,
+  .nav-item span,
+  .sidebar-footer {
+    display: none;
+  }
+
+  .brand {
+    justify-content: center;
+    padding: 8px 0 24px;
+  }
+
+  .nav-item {
+    justify-content: center;
+  }
+
+  .app-main {
+    padding: 16px;
+  }
 }

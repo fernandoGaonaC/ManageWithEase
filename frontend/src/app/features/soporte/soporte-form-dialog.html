@@ -1,0 +1,55 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Editar soporte' : 'Nuevo soporte' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <div mat-dialog-content>
+    @if (error()) {
+      <div class="alert alert-error mb-4">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ error() }}</span>
+      </div>
+    }
+
+    <div class="field-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>ID soporte</mat-label>
+        <input matInput type="number" formControlName="id_soporte" />
+        @if (form.controls.id_soporte.hasError('required')) {
+          <mat-error>El ID es obligatorio.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Talento</mat-label>
+        <mat-select formControlName="id_talento">
+          @for (talento of talentos(); track talento.usuario) {
+            <mat-option [value]="talento.usuario">{{ talento.nombre }} ({{ talento.usuario }})</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.id_talento.hasError('required')) {
+          <mat-error>Selecciona un talento.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha inicio</mat-label>
+        <input matInput [matDatepicker]="pickerInicio" formControlName="fecha_inicio" />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerInicio"></mat-datepicker-toggle>
+        <mat-datepicker #pickerInicio></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha fin</mat-label>
+        <input matInput [matDatepicker]="pickerFin" formControlName="fecha_fin" />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerFin"></mat-datepicker-toggle>
+        <mat-datepicker #pickerFin></mat-datepicker>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div mat-dialog-actions class="dialog-actions">
+    <button type="button" class="btn btn-secondary" (click)="cancel()">Cancelar</button>
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</form>

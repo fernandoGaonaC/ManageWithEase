@@ -1,40 +1,31 @@
-<mat-sidenav-container class="sidenav-container">
-  
- 
-  <mat-sidenav mode="side" opened [disableClose]="true">
-    <mat-nav-list>
-      
-        <div class="menu-title">ManageWithEase</div>
-         <a mat-list-item routerLink="/home" routerLinkActive="active-link">
-        <span matListItemTitle>Inicio</span>
-      </a>
-
-      <a mat-list-item routerLink="/iniciativas" routerLinkActive="active-link">
-        <span matListItemTitle>Iniciativas</span>
-      </a>
-      
-      <a mat-list-item routerLink="/talentos" routerLinkActive="active-link">
-        <span matListItemTitle>Talentos</span>
-      </a>
-      
-      <a mat-list-item routerLink="/celulas" routerLinkActive="active-link">
-        <span matListItemTitle>Células</span>
-      </a>
-      
-      <a mat-list-item routerLink="/tribus" routerLinkActive="active-link">
-        <span matListItemTitle>Tribus</span>
-      </a>
-            <a mat-list-item routerLink="/soporte" routerLinkActive="active-link">
-        <span matListItemTitle>soporte</span>
-      </a>
-    </mat-nav-list>
-  </mat-sidenav>
-
-
-  <mat-sidenav-content class="main-content">
-    <div class="page-container">
-      <router-outlet></router-outlet> 
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-logo"><mat-icon>hub</mat-icon></span>
+      <span class="brand-text">
+        <span class="brand-name">ManageWithEase</span>
+        <span class="brand-tag">Gestión operativa</span>
+      </span>
     </div>
-  </mat-sidenav-content>
 
-</mat-sidenav-container>
+    <nav class="nav">
+      @for (item of items; track item.path) {
+        <a
+          class="nav-item"
+          [routerLink]="item.path"
+          routerLinkActive="nav-item-active"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+        >
+          <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <footer class="sidebar-footer">v1.0 · Angular + Spring Boot</footer>
+  </aside>
+
+  <main class="app-main">
+    <router-outlet></router-outlet>
+  </main>
+</div>

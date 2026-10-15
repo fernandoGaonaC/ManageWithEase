@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
+import { IniciativasFeature } from '../../features/iniciativas/iniciativas';
 
 @Component({
-  imports: [],
-  selector: 'app-iniciativas',
+  selector: 'app-iniciativas-page',
+  imports: [IniciativasFeature],
   styleUrl: './iniciativas.css',
   templateUrl: './iniciativas.html',
 })

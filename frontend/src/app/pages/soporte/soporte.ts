@@ -1,8 +1,9 @@
 import { Component } from '@angular/core';
+import { SoporteFeature } from '../../features/soporte/soporte';
 
 @Component({
-  imports: [],
-  selector: 'app-soporte',
+  selector: 'app-soporte-page',
+  imports: [SoporteFeature],
   styleUrl: './soporte.css',
   templateUrl: './soporte.html',
 })

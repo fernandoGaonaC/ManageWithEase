@@ -1,0 +1,31 @@
+import { inject, Service } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../../core/api.config';
+import { Celula, CelulaPayload } from './celula.model';
+
+@Service()
+export class CelulaApi {
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${API_BASE_URL}/celula`;
+
+  getCelulas(): Observable<Celula[]> {
+    return this.http.get<Celula[]>(`${this.baseUrl}/`);
+  }
+
+  getCelula(id: number): Observable<Celula> {
+    return this.http.get<Celula>(`${this.baseUrl}/${id}`);
+  }
+
+  create(celula: CelulaPayload): Observable<Celula> {
+    return this.http.post<Celula>(`${this.baseUrl}/`, celula);
+  }
+
+  update(id: number, celula: CelulaPayload): Observable<Celula> {
+    return this.http.put<Celula>(`${this.baseUrl}/${id}`, celula);
+  }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+}

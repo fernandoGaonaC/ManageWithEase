@@ -1,3 +1,155 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', 'Roboto', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Fondos y superficies */
+  --color-canvas: #f8fafc;
+  --color-canvas-alt: #f1f5f9;
+  --color-surface: #ffffff;
+
+  /* Texto y líneas */
+  --color-ink: #0f172a;
+  --color-muted: #64748b;
+  --color-line: #e2e8f0;
+
+  /* Acento corporativo */
+  --color-accent: #2563eb;
+  --color-accent-strong: #1d4ed8;
+  --color-accent-soft: #eff6ff;
+
+  /* Estados */
+  --color-success: #059669;
+  --color-danger: #9f1239;
+  --color-warning: #d97706;
+}
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.01em;
+  }
+
+  /* Los campos de Material ocupan todo el ancho de su columna */
+  .mat-mdc-form-field {
+    width: 100%;
+  }
+}
+
+@layer components {
+  .page {
+    @apply flex flex-col gap-6;
+  }
+
+  .page-header {
+    @apply flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between;
+  }
+
+  .page-title {
+    @apply m-0 text-2xl font-bold tracking-tight text-ink;
+  }
+
+  .page-subtitle {
+    @apply mt-1 text-sm text-muted;
+  }
+
+  .card {
+    @apply rounded-xl border border-line bg-surface shadow-sm;
+  }
+
+  /* Botones */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .btn-primary {
+    @apply bg-accent text-white hover:bg-accent-strong active:bg-accent-strong;
+  }
+
+  .btn-secondary {
+    @apply border border-line bg-surface text-ink hover:bg-canvas-alt;
+  }
+
+  .btn-danger {
+    @apply border border-danger/30 bg-surface text-danger hover:bg-danger/5;
+  }
+
+  .btn-icon {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted transition-all duration-200 hover:bg-canvas-alt hover:text-ink;
+  }
+
+  .btn-icon-danger {
+    @apply hover:bg-danger/5 hover:text-danger;
+  }
+
+  /* Formularios */
+  .form-card {
+    @apply p-6;
+  }
+
+  .field-grid {
+    @apply grid grid-cols-1 gap-x-6 gap-y-1 md:grid-cols-2;
+  }
+
+  .field-full {
+    @apply md:col-span-2;
+  }
+
+  .form-actions {
+    @apply mt-4 flex items-center justify-end gap-3 border-t border-line pt-4;
+  }
+
+  .dialog-actions {
+    @apply flex justify-end gap-3;
+  }
+
+  /* Tablas */
+  .table-card {
+    @apply overflow-hidden;
+  }
+
+  .data-table {
+    @apply w-full bg-transparent;
+  }
+
+  /* Estados y avisos */
+  .alert {
+    @apply flex items-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium;
+  }
+
+  .alert-error {
+    @apply border-danger/20 bg-danger/5 text-danger;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold;
+  }
+
+  .empty-state {
+    @apply flex flex-col items-center justify-center gap-2 py-16 text-center text-muted;
+  }
+}
+
+/* Feedback de notificaciones (Material Snackbar) */
+.snack-success .mdc-snackbar__surface {
+  background-color: var(--color-success) !important;
+}
+
+.snack-error .mdc-snackbar__surface {
+  background-color: var(--color-danger) !important;
+}

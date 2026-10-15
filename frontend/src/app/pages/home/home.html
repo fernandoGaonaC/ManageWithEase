@@ -1,1 +1,23 @@
-<p>home works!</p>
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Inicio</h1>
+      <p class="page-subtitle">Bienvenido a ManageWithEase. Selecciona un módulo para comenzar.</p>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+    @for (modulo of modulos; track modulo.path) {
+      <a
+        class="card flex flex-col gap-3 p-6 transition-all duration-200 hover:border-accent/40 hover:shadow-md"
+        [routerLink]="modulo.path"
+      >
+        <span class="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent">
+          <mat-icon>{{ modulo.icon }}</mat-icon>
+        </span>
+        <span class="text-base font-semibold text-ink">{{ modulo.label }}</span>
+        <span class="text-sm text-muted">{{ modulo.desc }}</span>
+      </a>
+    }
+  </div>
+</section>

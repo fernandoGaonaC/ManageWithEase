@@ -1,0 +1,49 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Editar célula' : 'Nueva célula' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <div mat-dialog-content>
+    @if (error()) {
+      <div class="alert alert-error mb-4">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ error() }}</span>
+      </div>
+    }
+
+    <div class="field-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>ID</mat-label>
+        <input matInput type="number" formControlName="id_celula" />
+        @if (form.controls.id_celula.hasError('required')) {
+          <mat-error>El ID es obligatorio.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input matInput formControlName="nombre" />
+        @if (form.controls.nombre.hasError('required')) {
+          <mat-error>El nombre es obligatorio.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Tribu</mat-label>
+        <mat-select formControlName="id_tribu">
+          @for (tribu of tribus(); track tribu.id_tribu) {
+            <mat-option [value]="tribu.id_tribu">{{ tribu.nombre }} (#{{ tribu.id_tribu }})</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.id_tribu.hasError('min')) {
+          <mat-error>Selecciona una tribu.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div mat-dialog-actions class="dialog-actions">
+    <button type="button" class="btn btn-secondary" (click)="cancel()">Cancelar</button>
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</form>

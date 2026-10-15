@@ -1,16 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Iniciativas } from './iniciativas';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { IniciativasFeature } from './iniciativas';
 
-describe('Iniciativas', () => {
-  let component: Iniciativas;
-  let fixture: ComponentFixture<Iniciativas>;
+describe('IniciativasFeature', () => {
+  let component: IniciativasFeature;
+  let fixture: ComponentFixture<IniciativasFeature>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Iniciativas],
+      imports: [IniciativasFeature],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Iniciativas);
+    fixture = TestBed.createComponent(IniciativasFeature);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

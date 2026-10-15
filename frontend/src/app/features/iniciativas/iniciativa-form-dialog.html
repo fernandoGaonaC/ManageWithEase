@@ -1,0 +1,104 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Editar iniciativa' : 'Nueva iniciativa' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <div mat-dialog-content>
+    @if (error()) {
+      <div class="alert alert-error mb-4">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ error() }}</span>
+      </div>
+    }
+
+    <div class="field-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>ID Planview</mat-label>
+        <input matInput type="number" formControlName="id_planview" />
+        @if (form.controls.id_planview.hasError('required')) {
+          <mat-error>El ID es obligatorio.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input matInput formControlName="nombre" />
+        @if (form.controls.nombre.hasError('required')) {
+          <mat-error>El nombre es obligatorio.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Estado</mat-label>
+        <mat-select formControlName="estado">
+          @for (estado of estados; track estado) {
+            <mat-option [value]="estado">{{ estado }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Célula</mat-label>
+        <mat-select formControlName="id_celula">
+          @for (celula of celulas(); track celula.id_celula) {
+            <mat-option [value]="celula.id_celula">{{ celula.nombre }} (#{{ celula.id_celula }})</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.id_celula.hasError('min')) {
+          <mat-error>Selecciona una célula.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Talentos</mat-label>
+        <mat-select formControlName="id_talento">
+          @for (talento of talentos(); track talento.usuario) {
+            <mat-option [value]="talento.usuario">{{ talento.nombre }} ({{ talento.usuario }})</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.id_talento.hasError('required')) {
+          <mat-error>Selecciona un talento.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Personas</mat-label>
+        <input matInput type="number" formControlName="personas" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Capacidad</mat-label>
+        <input matInput type="number" formControlName="capacidad" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha inicio</mat-label>
+        <input matInput [matDatepicker]="pickerInicio" formControlName="fecha_inicio" />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerInicio"></mat-datepicker-toggle>
+        <mat-datepicker #pickerInicio></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha fin</mat-label>
+        <input matInput [matDatepicker]="pickerFin" formControlName="fecha_fin" />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerFin"></mat-datepicker-toggle>
+        <mat-datepicker #pickerFin></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="field-full">
+        <mat-label>Descripción</mat-label>
+        <textarea matInput rows="3" formControlName="descripcion"></textarea>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="field-full">
+        <mat-label>Seguimiento</mat-label>
+        <textarea matInput rows="2" formControlName="seguimiento"></textarea>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div mat-dialog-actions class="dialog-actions">
+    <button type="button" class="btn btn-secondary" (click)="cancel()">Cancelar</button>
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</form>

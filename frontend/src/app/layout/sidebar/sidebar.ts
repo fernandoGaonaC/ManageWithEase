@@ -1,21 +1,27 @@
 import { Component } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatNavList } from '@angular/material/list';
-import { MatSidenavModule } from '@angular/material/sidenav';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+
+interface NavItem {
+  label: string;
+  path: string;
+  icon: string;
+  exact?: boolean;
+}
 
 @Component({
-  imports: [
-    MatSidenavModule,
-    MatButtonModule,
-    MatNavList,
-    RouterLink,
-    RouterLinkActive,
-    RouterOutlet
-  
-  ],
   selector: 'app-sidebar',
-  styleUrl: './sidebar.css',
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, MatIconModule],
   templateUrl: './sidebar.html',
+  styleUrl: './sidebar.css',
 })
-export class Sidebar {}
+export class Sidebar {
+  readonly items: NavItem[] = [
+    { label: 'Inicio', path: '/home', icon: 'dashboard', exact: true },
+    { label: 'Iniciativas', path: '/iniciativas', icon: 'flag' },
+    { label: 'Talentos', path: '/talentos', icon: 'badge' },
+    { label: 'Células', path: '/celulas', icon: 'diversity_3' },
+    { label: 'Tribus', path: '/tribus', icon: 'groups' },
+    { label: 'Soporte', path: '/soporte', icon: 'support_agent' },
+  ];
+}
