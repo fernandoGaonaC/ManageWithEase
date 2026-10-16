@@ -5,7 +5,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { CelulaApi } from './celula-api';
 import { Celula } from './celula.model';
-import { CelulaFormDialog } from './celula-form-dialog';
+import { CelulaFormDialog } from './form/celula-form-dialog';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 
 @Component({

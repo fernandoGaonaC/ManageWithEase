@@ -48,7 +48,7 @@
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Talentos</mat-label>
+        <mat-label>Lider</mat-label>
         <mat-select formControlName="id_talento">
           @for (talento of talentos(); track talento.usuario) {
             <mat-option [value]="talento.usuario">{{ talento.nombre }} ({{ talento.usuario }})</mat-option>

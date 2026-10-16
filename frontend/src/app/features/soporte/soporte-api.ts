@@ -7,7 +7,7 @@ import { Soporte, SoportePayload } from './soporte.model';
 @Service()
 export class SoporteApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${API_BASE_URL}/soporte`;
+  private readonly baseUrl = `${API_BASE_URL}/api/soporte`;
 
   getSoportes(): Observable<Soporte[]> {
     return this.http.get<Soporte[]>(`${this.baseUrl}/`);

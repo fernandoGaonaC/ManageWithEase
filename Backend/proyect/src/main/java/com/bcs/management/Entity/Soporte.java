@@ -3,6 +3,8 @@ import java.time.LocalDate;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -14,7 +16,8 @@ import lombok.Setter;
 @Getter @Setter
 public class Soporte {
     @Id 
-    private long id_soporte;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id_soporte;
     private LocalDate fecha_inicio;
     private LocalDate fecha_fin;
     @ManyToOne (fetch = FetchType.LAZY)

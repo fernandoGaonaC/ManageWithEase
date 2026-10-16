@@ -1,5 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -8,10 +7,13 @@ import { SoporteApi } from './soporte-api';
 import { Soporte } from './soporte.model';
 import { SoporteFormDialog } from './soporte-form-dialog';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
-
+import { FullCalendarModule, CalendarOptions, EventInput } from '@fullcalendar/angular';
+import themePlugin from '@fullcalendar/angular/themes/monarch';
+import dayGridPlugin from '@fullcalendar/angular/daygrid';
+import esLocale from 'fullcalendar/locales/es';
 @Component({
   selector: 'app-soporte-feature',
-  imports: [DatePipe, MatTableModule, MatIconModule],
+  imports: [MatTableModule, MatIconModule, FullCalendarModule],
   templateUrl: './soporte.html',
   styleUrl: './soporte.css',
 })
@@ -24,6 +26,29 @@ export class SoporteFeature implements OnInit {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly columnas = ['id_soporte', 'talento', 'fecha_inicio', 'fecha_fin', 'acciones'];
+
+  readonly eventos = computed<EventInput[]>(() =>
+    this.soportes().map((soporte) => ({
+      title: soporte.talento
+        ? `${soporte.talento.nombre} (${soporte.talento.empresa})`
+        : `Soporte #${soporte.id_soporte}`,
+      start: soporte.fecha_inicio,
+      end: siguienteDia(soporte.fecha_fin),
+      allDay: true,
+    })),
+  );
+
+  calendarOptions: CalendarOptions = {
+    plugins: [themePlugin, dayGridPlugin],
+    initialView: 'dayGridMonth',
+    locale: esLocale,
+    weekends: true,
+    headerToolbar: {
+      left: 'prev,next today',
+      center: 'title',
+      right: 'dayGridMonth,dayGridWeek',
+    },
+  };
 
   ngOnInit(): void {
     this.load();
@@ -97,4 +122,12 @@ export class SoporteFeature implements OnInit {
       panelClass: isError ? 'snack-error' : 'snack-success',
     });
   }
+}
+
+function siguienteDia(fecha: string): string {
+  const [year, month, day] = fecha.split('-').map(Number);
+  const date = new Date(year, month - 1, day + 1);
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${mm}-${dd}`;
 }

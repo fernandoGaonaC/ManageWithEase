@@ -37,7 +37,6 @@ public class SoporteService {
         
         Soporte soporte = new Soporte();
         soporte.setTalento(talento);        
-        soporte.setId_soporte(dto.getId_soporte());
         soporte.setFecha_inicio(dto.getFecha_inicio());
         soporte.setFecha_fin(dto.getFecha_fin());
         

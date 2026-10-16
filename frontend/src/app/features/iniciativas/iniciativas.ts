@@ -6,12 +6,12 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { IniciativaApi } from './iniciativa-api';
 import { Iniciativa } from './iniciativa.model';
-import { IniciativaFormDialog } from './iniciativa-form-dialog';
+import { IniciativaFormDialog } from './form/iniciativa-form-dialog';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
-
+import {IniciativaChart} from "./chart/iniciativa-chart/iniciativa-chart"
 @Component({
   selector: 'app-iniciativas-feature',
-  imports: [DatePipe, MatTableModule, MatIconModule],
+  imports: [DatePipe, MatTableModule, MatIconModule,IniciativaChart],
   templateUrl: './iniciativas.html',
   styleUrl: './iniciativas.css',
 })
@@ -19,6 +19,7 @@ export class IniciativasFeature implements OnInit {
   private readonly api = inject(IniciativaApi);
   private readonly snack = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
+
 
   readonly iniciativas = signal<Iniciativa[]>([]);
   readonly loading = signal(false);

@@ -7,7 +7,7 @@ import { Celula, CelulaPayload } from './celula.model';
 @Service()
 export class CelulaApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${API_BASE_URL}/celula`;
+  private readonly baseUrl = `${API_BASE_URL}/api/celula`;
 
   getCelulas(): Observable<Celula[]> {
     return this.http.get<Celula[]>(`${this.baseUrl}/`);

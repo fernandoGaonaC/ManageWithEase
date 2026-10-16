@@ -6,12 +6,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
-import { IniciativaApi } from './iniciativa-api';
-import { Iniciativa, IniciativaPayload } from './iniciativa.model';
-import { CelulaApi } from '../celulas/celula-api';
-import { Celula } from '../celulas/celula.model';
-import { TalentoApi } from '../talentos/talentos-api';
-import { Talento } from '../talentos/talento.model';
+import { IniciativaApi } from '../iniciativa-api';
+import { Iniciativa, IniciativaPayload } from '../iniciativa.model';
+import { CelulaApi } from '../../celulas/celula-api';
+import { Celula } from '../../celulas/celula.model';
+import { TalentoApi } from '../../talentos/talentos-api';
+import { Talento } from '../../talentos/talento.model';
 
 export interface IniciativaFormData {
   iniciativa: Iniciativa | null;

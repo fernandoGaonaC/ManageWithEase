@@ -5,10 +5,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
-import { CelulaApi } from './celula-api';
-import { Celula, CelulaPayload } from './celula.model';
-import { TribuApi } from '../tribus/tribu-api';
-import { Tribu } from '../tribus/tribu.model';
+import { CelulaApi } from '../celula-api';
+import { Celula, CelulaPayload } from '../celula.model';
+import { TribuApi } from '../../tribus/tribu-api';
+import { Tribu } from '../../tribus/tribu.model';
 
 export interface CelulaFormData {
   celula: Celula | null;

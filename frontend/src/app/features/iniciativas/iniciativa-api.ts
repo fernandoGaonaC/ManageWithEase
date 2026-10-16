@@ -7,7 +7,7 @@ import { Iniciativa, IniciativaPayload } from './iniciativa.model';
 @Service()
 export class IniciativaApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${API_BASE_URL}/iniciativa`;
+  private readonly baseUrl = `${API_BASE_URL}/api/iniciativa`;
 
   getIniciativas(): Observable<Iniciativa[]> {
     return this.http.get<Iniciativa[]>(`${this.baseUrl}/`);

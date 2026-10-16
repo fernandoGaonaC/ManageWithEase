@@ -26,6 +26,11 @@
         <span>No hay iniciativas registradas.</span>
       </div>
     } @else {
+
+ 
+
+     <app-iniciativa-chart [iniciativas]="iniciativas()"></app-iniciativa-chart>
+
       <div class="overflow-x-auto">
         <table mat-table class="data-table" [dataSource]="iniciativas()">
           <ng-container matColumnDef="id_planview">

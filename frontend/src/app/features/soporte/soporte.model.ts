@@ -8,7 +8,6 @@ export interface Soporte {
 }
 
 export interface SoportePayload {
-  id_soporte: number;
   fecha_inicio: string | null;
   fecha_fin: string | null;
   id_talento: string;

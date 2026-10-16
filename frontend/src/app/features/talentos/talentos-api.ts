@@ -7,7 +7,7 @@ import { Talento } from './talento.model';
 @Service()
 export class TalentoApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${API_BASE_URL}/talentos`;
+  private readonly baseUrl = `${API_BASE_URL}/api/talentos`;
 
   getTalentos(): Observable<Talento[]> {
     return this.http.get<Talento[]>(`${this.baseUrl}/`);

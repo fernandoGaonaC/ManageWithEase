@@ -41,7 +41,6 @@ export class SoporteFormDialog implements OnInit {
   readonly error = signal<string | null>(null);
 
   readonly form = this.fb.group({
-    id_soporte: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
     id_talento: this.fb.nonNullable.control('', [Validators.required]),
     fecha_inicio: this.fb.control<Date | null>(null),
     fecha_fin: this.fb.control<Date | null>(null),
@@ -51,12 +50,10 @@ export class SoporteFormDialog implements OnInit {
     const soporte = this.data.soporte;
     if (soporte) {
       this.form.reset({
-        id_soporte: soporte.id_soporte,
         id_talento: soporte.talento?.usuario ?? '',
         fecha_inicio: this.parseDate(soporte.fecha_inicio),
         fecha_fin: this.parseDate(soporte.fecha_fin),
       });
-      this.form.controls.id_soporte.disable();
     }
   }
 

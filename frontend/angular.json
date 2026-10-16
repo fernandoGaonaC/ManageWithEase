@@ -25,7 +25,13 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/material-theme.scss", "src/styles.css"],
+            "styles": [
+              "src/material-theme.scss",
+             "src/styles.css",
+             "node_modules/@fullcalendar/angular/skeleton.css",
+             "node_modules/@fullcalendar/angular/themes/monarch/theme.css",
+             "node_modules/@fullcalendar/angular/themes/monarch/palettes/purple.css"
+            ],
             "outputMode": "static",
             "security": {
               "allowedHosts": []

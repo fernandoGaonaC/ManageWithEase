@@ -7,7 +7,7 @@ import { Tribu } from './tribu.model';
 @Service()
 export class TribuApi {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${API_BASE_URL}/tribu`;
+  private readonly baseUrl = `${API_BASE_URL}/api/tribu`;
 
   getTribus(): Observable<Tribu[]> {
     return this.http.get<Tribu[]>(`${this.baseUrl}/`);
