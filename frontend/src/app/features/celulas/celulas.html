@@ -9,13 +9,18 @@
       Nueva célula
     </button>
   </header>
+  
+  <div>
+  
+    <app-celula-chart [data]="data()"></app-celula-chart>
+  </div>
 
   @if (error()) {
     <div class="alert alert-error">
       <mat-icon>error_outline</mat-icon>
       <span>{{ error() }}</span>
     </div>
-  }
+  } 
 
   <div class="card table-card">
     @if (loading()) {

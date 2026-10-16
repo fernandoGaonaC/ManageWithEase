@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.bcs.management.DTO.CelulaConteoDTO;
 import com.bcs.management.DTO.TalentoCelulaDTO;
 import com.bcs.management.Entity.Celula;
 import com.bcs.management.Entity.Talento;
@@ -69,4 +70,8 @@ public class TalentoCelulaService {
 
         return t_repo.save(tal_c);
     }
+     public List<CelulaConteoDTO>ObtenerConteo () {
+        return t_repo.obtenerConteoPorTodasLasCelulas();
+    }
 }
+

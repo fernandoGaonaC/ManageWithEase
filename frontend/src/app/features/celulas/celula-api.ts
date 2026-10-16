@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../core/api.config';
-import { Celula, CelulaPayload } from './celula.model';
+import { Celula, CelulaPayload, ConteoCelula } from './celula.model';
 
 @Service()
 export class CelulaApi {
@@ -27,5 +27,8 @@ export class CelulaApi {
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  }
+  getConteo():Observable<any[]>{
+    return this.http.get<ConteoCelula[]>(`${this.baseUrl}/conteo`)
   }
 }

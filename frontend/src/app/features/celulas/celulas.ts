@@ -4,13 +4,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { CelulaApi } from './celula-api';
-import { Celula } from './celula.model';
+import { Celula, ConteoCelula } from './celula.model';
 import { CelulaFormDialog } from './form/celula-form-dialog';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
-
+import {CelulaChart} from "./chart/celula-chart/celula-chart"
 @Component({
   selector: 'app-celulas-feature',
-  imports: [MatTableModule, MatIconModule],
+  imports: [MatTableModule, MatIconModule,CelulaChart],
   templateUrl: './celulas.html',
   styleUrl: './celulas.css',
 })
@@ -23,7 +23,7 @@ export class CelulasFeature implements OnInit {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly columns = ['id_celula', 'nombre', 'tribu', 'acciones'];
-
+  readonly data=signal<ConteoCelula[]>([]);
   ngOnInit(): void {
     this.load();
   }
@@ -41,6 +41,11 @@ export class CelulasFeature implements OnInit {
         this.loading.set(false);
       },
     });
+    this.api.getConteo().subscribe({
+      next:(data)=>{
+        this.data.set(data)
+      }
+    })
   }
 
   openCreate(): void {

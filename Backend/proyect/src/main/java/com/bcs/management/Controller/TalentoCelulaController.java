@@ -13,8 +13,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.bcs.management.Service.TalentoCelulaService;
+import com.bcs.management.DTO.CelulaConteoDTO;
 import com.bcs.management.DTO.TalentoCelulaDTO;
+import com.bcs.management.DTO.CelulaConteoDTO;
 import com.bcs.management.Entity.TalentoCelula;
+import org.springframework.web.bind.annotation.RequestParam;
+
 
 @RestController
 @RequestMapping("api/talentoCel")
@@ -57,4 +61,10 @@ public TalentoCelulaController (TalentoCelulaService t_service){
         t_service.eliminar(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
+    @GetMapping("/conteo/")
+    public ResponseEntity<List<CelulaConteoDTO>> generarConteo() {
+        List<CelulaConteoDTO> estadisticas = t_service.ObtenerConteo();
+          return ResponseEntity.ok(estadisticas);
+    }
+    
 }

@@ -11,3 +11,9 @@ export interface CelulaPayload {
   nombre: string;
   id_tribu: number;
 }
+
+export interface ConteoCelula {
+    idCelula: number;
+    nombreCelula: string;
+    totalTalentos : number;
+}
