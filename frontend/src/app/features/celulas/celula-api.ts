@@ -8,6 +8,7 @@ import { Celula, CelulaPayload, ConteoCelula } from './celula.model';
 export class CelulaApi {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${API_BASE_URL}/api/celula`;
+  private readonly estadistica=`${API_BASE_URL}/api/talentoCel/conteo/`;
 
   getCelulas(): Observable<Celula[]> {
     return this.http.get<Celula[]>(`${this.baseUrl}/`);
@@ -28,7 +29,7 @@ export class CelulaApi {
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
-  getConteo():Observable<any[]>{
-    return this.http.get<ConteoCelula[]>(`${this.baseUrl}/conteo`)
+  getConteo(): Observable<ConteoCelula[]> {
+    return this.http.get<ConteoCelula[]>(this.estadistica);
   }
 }

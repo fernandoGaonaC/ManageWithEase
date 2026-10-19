@@ -17,20 +17,21 @@
     </div>
   }
 
-  <div class="card table-card">
-    @if (loading()) {
+  @if (loading()) {
+    <div class="card">
       <div class="empty-state"><span>Cargando iniciativas…</span></div>
-    } @else if (iniciativas().length === 0) {
+    </div>
+  } @else if (iniciativas().length === 0) {
+    <div class="card">
       <div class="empty-state">
         <mat-icon>flag</mat-icon>
         <span>No hay iniciativas registradas.</span>
       </div>
-    } @else {
+    </div>
+  } @else {
+    <app-iniciativa-chart [iniciativas]="iniciativas()"></app-iniciativa-chart>
 
- 
-
-     <app-iniciativa-chart [iniciativas]="iniciativas()"></app-iniciativa-chart>
-
+    <div class="card table-card">
       <div class="overflow-x-auto">
         <table mat-table class="data-table" [dataSource]="iniciativas()">
           <ng-container matColumnDef="id_planview">
@@ -77,13 +78,18 @@
           <ng-container matColumnDef="acciones">
             <th mat-header-cell *matHeaderCellDef class="text-right">Acciones</th>
             <td mat-cell *matCellDef="let iniciativa" class="text-right">
-              <button type="button" class="btn-icon" (click)="openEdit(iniciativa)" aria-label="Editar">
+              <button
+                type="button"
+                class="btn-icon"
+                (click)="$event.stopPropagation(); openEdit(iniciativa)"
+                aria-label="Editar"
+              >
                 <mat-icon>edit</mat-icon>
               </button>
               <button
                 type="button"
                 class="btn-icon btn-icon-danger"
-                (click)="remove(iniciativa)"
+                (click)="$event.stopPropagation(); remove(iniciativa)"
                 aria-label="Eliminar"
               >
                 <mat-icon>delete</mat-icon>
@@ -92,9 +98,17 @@
           </ng-container>
 
           <tr mat-header-row *matHeaderRowDef="columnas"></tr>
-          <tr mat-row *matRowDef="let row; columns: columnas"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: columnas"
+            class="row-clickable"
+            tabindex="0"
+            (click)="openDetalle(row)"
+            (keydown.enter)="openDetalle(row)"
+            (keydown.space)="openDetalle(row); $event.preventDefault()"
+          ></tr>
         </table>
       </div>
-    }
-  </div>
+    </div>
+  }
 </section>

@@ -29,10 +29,29 @@ public class DetalleService {
     public List<DetalleIniciativa> listarDetalles() {
         return detalleRepository.findAll();
     }
-    
+
+    public List<DetalleIniciativa> listarPorIniciativa(Long idPlanview) {
+        return detalleRepository.findByIniciativa(idPlanview);
+    }
+
+    public List<DetalleIniciativa> ListarporTalento(String usuario){
+        return detalleRepository.findByTalento(usuario);
+    }
+
+
     public DetalleIniciativa buscarPorId(Long id) {
         return detalleRepository.findById(id)
             .orElseThrow(() -> new RuntimeException("No se ha encontrado el detalle con ID: " + id));
+    }
+
+    public DetalleIniciativaDTO toDTO(DetalleIniciativa detalle) {
+        DetalleIniciativaDTO dto = new DetalleIniciativaDTO();
+        dto.setId(detalle.getId());
+        dto.setId_planview(detalle.getIniciativa().getId_planview());
+        dto.setUsuario(detalle.getTalento().getUsuario());
+        dto.setPorcentaje_participacion(detalle.getPorcentaje_participacion());
+        dto.setCarga_real(detalle.getCarga_real());
+        return dto;
     }
     
     @Transactional
@@ -47,9 +66,7 @@ public class DetalleService {
         det.setIniciativa(ini);
         det.setTalento(ta);
         det.setPorcentaje_participacion(dto.getPorcentaje_participacion());
-        det.setPorcentaje_proyecto(dto.getPorcentaje_proyecto());
         det.setCarga_real(dto.getCarga_real());
-        det.setOcupacion(dto.getOcupacion());
         
         return detalleRepository.save(det);
     }
@@ -85,9 +102,7 @@ public DetalleIniciativa actualizar(Long id, DetalleIniciativaDTO dto) {
     det.setIniciativa(ini);
     det.setTalento(ta);
     det.setPorcentaje_participacion(dto.getPorcentaje_participacion());
-    det.setPorcentaje_proyecto(dto.getPorcentaje_proyecto());
     det.setCarga_real(dto.getCarga_real());
-    det.setOcupacion(dto.getOcupacion());
 
     return detalleRepository.save(det);
 }

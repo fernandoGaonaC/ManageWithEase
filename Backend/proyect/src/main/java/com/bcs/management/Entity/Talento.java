@@ -15,6 +15,7 @@ public class Talento {
     private String empresa;
     private String canal;
     private String celular;
+    private Double ocupacion;
 
 
 

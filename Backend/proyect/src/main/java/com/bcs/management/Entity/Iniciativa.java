@@ -21,6 +21,7 @@ public class Iniciativa {
     private String estado;
     private double personas;
     private int capacidad;
+    private Double porcentaje_proyecto;
     private String descripcion;
     private String seguimiento;
     private LocalDate fecha_inicio;

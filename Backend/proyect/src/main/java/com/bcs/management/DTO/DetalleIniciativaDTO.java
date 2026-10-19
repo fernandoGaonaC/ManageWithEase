@@ -9,7 +9,5 @@ public class DetalleIniciativaDTO {
     private long id_planview;
     private String usuario;
     private double porcentaje_participacion;
-    private double porcentaje_proyecto;
     private double carga_real;
-    private double ocupacion;
 }

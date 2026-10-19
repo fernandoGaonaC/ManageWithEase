@@ -49,6 +49,7 @@ public class IniciativaService {
         ini.setEstado(dto.getEstado());
         ini.setPersonas(dto.getPersonas());
         ini.setCapacidad(dto.getCapacidad());
+        ini.setPorcentaje_proyecto(dto.getPorcentaje_proyecto());
         ini.setDescripcion(dto.getDescripcion());
         ini.setSeguimiento(dto.getSeguimiento());
         ini.setFecha_inicio(dto.getFecha_inicio());       
@@ -76,6 +77,7 @@ public class IniciativaService {
         iniciativaExistente.setEstado(dto.getEstado());
         iniciativaExistente.setPersonas(dto.getPersonas());
         iniciativaExistente.setCapacidad(dto.getCapacidad());
+        iniciativaExistente.setPorcentaje_proyecto(dto.getPorcentaje_proyecto());
         iniciativaExistente.setDescripcion(dto.getDescripcion());
         iniciativaExistente.setSeguimiento(dto.getSeguimiento());
         iniciativaExistente.setFecha_inicio(dto.getFecha_inicio());       

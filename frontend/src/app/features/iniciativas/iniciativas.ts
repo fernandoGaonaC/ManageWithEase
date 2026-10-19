@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { Router } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -8,10 +9,11 @@ import { IniciativaApi } from './iniciativa-api';
 import { Iniciativa } from './iniciativa.model';
 import { IniciativaFormDialog } from './form/iniciativa-form-dialog';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
+import { estadoBadgeClass } from '../../shared/estado-badge';
 import {IniciativaChart} from "./chart/iniciativa-chart/iniciativa-chart"
 @Component({
   selector: 'app-iniciativas-feature',
-  imports: [DatePipe, MatTableModule, MatIconModule,IniciativaChart],
+  imports: [DatePipe, MatTableModule, MatIconModule, IniciativaChart],
   templateUrl: './iniciativas.html',
   styleUrl: './iniciativas.css',
 })
@@ -19,7 +21,7 @@ export class IniciativasFeature implements OnInit {
   private readonly api = inject(IniciativaApi);
   private readonly snack = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
-
+  private readonly router = inject(Router);
 
   readonly iniciativas = signal<Iniciativa[]>([]);
   readonly loading = signal(false);
@@ -52,6 +54,10 @@ export class IniciativasFeature implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  openDetalle(iniciativa: Iniciativa): void {
+    this.router.navigate(['/iniciativas', iniciativa.id_planview]);
   }
 
   openCreate(): void {
@@ -112,17 +118,7 @@ export class IniciativasFeature implements OnInit {
   }
 
   estadoClass(estado: string): string {
-    const key = (estado ?? '').toLowerCase();
-    if (key.includes('complet') || key.includes('cerrad')) {
-      return 'badge bg-success/10 text-success';
-    }
-    if (key.includes('riesgo') || key.includes('cancel')) {
-      return 'badge bg-danger/10 text-danger';
-    }
-    if (key.includes('progreso') || key.includes('activ')) {
-      return 'badge bg-accent-soft text-accent';
-    }
-    return 'badge bg-canvas-alt text-muted';
+    return estadoBadgeClass(estado);
   }
 
   private notify(message: string, isError = false): void {

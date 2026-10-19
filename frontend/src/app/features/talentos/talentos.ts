@@ -22,7 +22,7 @@ export class TalentosFeature implements OnInit {
   readonly talentos = signal<Talento[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly columns = ['usuario', 'nombre', 'empresa', 'canal', 'celular', 'acciones'];
+  readonly columns = ['usuario', 'nombre', 'empresa', 'canal', 'celular', 'ocupacion', 'acciones'];
 
   ngOnInit(): void {
     this.load();

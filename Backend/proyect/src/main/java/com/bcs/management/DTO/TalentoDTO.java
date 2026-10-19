@@ -10,4 +10,5 @@ public class TalentoDTO {
     private String empresa;
     private String canal;
     private String celular;
+    private Double ocupacion;
 }

@@ -1,0 +1,90 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <button type="button" class="btn btn-secondary mb-4" (click)="volver()">
+        <mat-icon>arrow_back</mat-icon>
+        Volver a iniciativas
+      </button>
+
+      @if (iniciativa(); as ini) {
+        <h1 class="page-title">{{ ini.nombre }}</h1>
+        <p class="page-subtitle">Iniciativa #{{ ini.id_planview }}</p>
+      } @else {
+        <h1 class="page-title">Detalle de la iniciativa</h1>
+      }
+    </div>
+
+    @if (iniciativa(); as ini) {
+      <span [class]="estadoClass(ini.estado)">{{ ini.estado }}</span>
+    }
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="card">
+      <div class="empty-state"><span>Cargando iniciativa…</span></div>
+    </div>
+  } @else if (iniciativa(); as ini) {
+    <div class="card p-6">
+      <dl class="detail-grid">
+        <div class="detail-item">
+          <dt>Célula</dt>
+          <dd>{{ ini.celula?.nombre ?? '—' }}</dd>
+        </div>
+
+        <div class="detail-item">
+          <dt>Líder</dt>
+          <dd>
+            {{ ini.talento?.nombre ?? '—' }}
+            @if (ini.talento?.empresa) {
+              <span class="detail-muted">· {{ ini.talento?.empresa }}</span>
+            }
+          </dd>
+        </div>
+
+        <div class="detail-item">
+          <dt>Personas</dt>
+          <dd>{{ ini.personas }}</dd>
+        </div>
+
+        <div class="detail-item">
+          <dt>Capacidad</dt>
+          <dd>{{ ini.capacidad }}</dd>
+        </div>
+
+        <div class="detail-item">
+          <dt>% Proyecto</dt>
+          <dd>{{ ini.porcentaje_proyecto ?? '—' }}</dd>
+        </div>
+
+        <div class="detail-item">
+          <dt>Fecha de inicio</dt>
+          <dd>{{ ini.fecha_inicio | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+
+        <div class="detail-item">
+          <dt>Fecha de fin</dt>
+          <dd>{{ ini.fecha_fin | date: 'dd/MM/yyyy' }}</dd>
+        </div>
+
+        <div class="detail-item detail-item-full">
+          <dt>Descripción</dt>
+          <dd>{{ ini.descripcion || '—' }}</dd>
+        </div>
+
+        <div class="detail-item detail-item-full">
+          <dt>Seguimiento</dt>
+          <dd>{{ ini.seguimiento || '—' }}</dd>
+        </div>
+      </dl>
+    </div>
+
+    <app-detalle-info [idIniciativa]="id()" />
+  }
+</section>

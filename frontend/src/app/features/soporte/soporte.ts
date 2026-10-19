@@ -6,8 +6,9 @@ import { MatDialog } from '@angular/material/dialog';
 import { SoporteApi } from './soporte-api';
 import { Soporte } from './soporte.model';
 import { SoporteFormDialog } from './soporte-form-dialog';
+import { SoporteEventAction, SoporteEventData, SoporteEventDialog } from './soporte-event-dialog';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
-import { FullCalendarModule, CalendarOptions, EventInput } from '@fullcalendar/angular';
+import { FullCalendarModule, CalendarOptions, EventClickInfo, EventInput } from '@fullcalendar/angular';
 import themePlugin from '@fullcalendar/angular/themes/monarch';
 import dayGridPlugin from '@fullcalendar/angular/daygrid';
 import esLocale from 'fullcalendar/locales/es';
@@ -29,12 +30,14 @@ export class SoporteFeature implements OnInit {
 
   readonly eventos = computed<EventInput[]>(() =>
     this.soportes().map((soporte) => ({
+      id: String(soporte.id_soporte),
       title: soporte.talento
         ? `${soporte.talento.nombre} (${soporte.talento.empresa})`
         : `Soporte #${soporte.id_soporte}`,
       start: soporte.fecha_inicio,
       end: siguienteDia(soporte.fecha_fin),
       allDay: true,
+      extendedProps: { soporte },
     })),
   );
 
@@ -48,6 +51,7 @@ export class SoporteFeature implements OnInit {
       center: 'title',
       right: 'dayGridMonth,dayGridWeek',
     },
+    eventClick: (info) => this.openEvent(info),
   };
 
   ngOnInit(): void {
@@ -67,6 +71,28 @@ export class SoporteFeature implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  openEvent(info: EventClickInfo): void {
+    const soporte = info.event.extendedProps['soporte'] as Soporte | undefined;
+    if (!soporte) {
+      return;
+    }
+
+    this.dialog
+      .open<SoporteEventDialog, SoporteEventData, SoporteEventAction | null>(SoporteEventDialog, {
+        data: { soporte },
+        width: '460px',
+        maxWidth: '95vw',
+      })
+      .afterClosed()
+      .subscribe((action) => {
+        if (action === 'edit') {
+          this.openEdit(soporte);
+        } else if (action === 'delete') {
+          this.remove(soporte);
+        }
+      });
   }
 
   openCreate(): void {

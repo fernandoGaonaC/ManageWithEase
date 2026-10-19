@@ -13,7 +13,12 @@ export interface CelulaPayload {
 }
 
 export interface ConteoCelula {
-    idCelula: number;
-    nombreCelula: string;
-    totalTalentos : number;
+  idCelula: number;
+  nombreCelula: string;
+  totalTalentos: number;
+}
+
+export interface CelulaChartData {
+  name: string;
+  value: number;
 }

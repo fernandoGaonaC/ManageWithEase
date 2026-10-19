@@ -1,46 +1,74 @@
-import { Component, input, computed } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  computed,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { NgxChartsModule, Color, ScaleType, LegendPosition } from '@swimlane/ngx-charts';
+import { MatCardModule } from '@angular/material/card';
 import { Iniciativa } from '../../iniciativa.model';
 
 @Component({
   selector: 'app-iniciativa-chart',
   standalone: true,
-  imports: [NgxChartsModule],
+  imports: [NgxChartsModule, MatCardModule],
   styleUrl: './iniciativa-chart.css',
   templateUrl: './iniciativa-chart.html',
 })
-export class IniciativaChart {
-  
+export class IniciativaChart implements AfterViewInit, OnDestroy {
   iniciativas = input<Iniciativa[]>([]);
 
-  
+  private readonly chartHost = viewChild.required<ElementRef<HTMLElement>>('chartHost');
+  private observer?: ResizeObserver;
+
+  readonly view = signal<[number, number]>([560, 440]);
+
   chartData = computed(() => {
     const conteoEstados: { [key: string]: number } = {};
 
-    
-    this.iniciativas().forEach(iniciativa => {
+    this.iniciativas().forEach((iniciativa) => {
       const estado = iniciativa.estado || 'Sin Estado';
       conteoEstados[estado] = (conteoEstados[estado] || 0) + 1;
     });
 
-    
-    return Object.keys(conteoEstados).map(estado => ({
+    return Object.keys(conteoEstados).map((estado) => ({
       name: estado,
-      value: conteoEstados[estado]
+      value: conteoEstados[estado],
     }));
   });
 
-  view: [number, number]=[500,500] ;
-  gradient: boolean = true;
-  showLegend: boolean = true;
-  showLabels: boolean =false;
-  isDoughnut: boolean = false; 
-  legendPosition: LegendPosition = LegendPosition.Right; // Posición de la leyenda abajo
-   
-  colorScheme: Color = {
+  readonly gradient = true;
+  readonly showLegend = false;
+  readonly showLabels = true;
+  readonly isDoughnut = false;
+  readonly legendPosition: LegendPosition = LegendPosition.Right;
+  readonly maxLabelLength = 24;
+  readonly trimLabels = true;
+
+  readonly colorScheme: Color = {
     name: 'estadosTheme',
     selectable: true,
     group: ScaleType.Ordinal,
-    domain: ['#00F5D4', '#7B2CBF','#20BF55', '#3A86FF'], 
+    domain: ['#2563eb', '#059669', '#7c3aed', '#0f766e'],
   };
+
+  ngAfterViewInit(): void {
+    if (typeof ResizeObserver === 'undefined') {
+      return;
+    }
+
+    this.observer = new ResizeObserver(([entry]) => {
+      const width = Math.max(320, Math.floor(entry.contentRect.width));
+      this.view.set([width, 440]);
+    });
+    this.observer.observe(this.chartHost().nativeElement);
+  }
+
+  ngOnDestroy(): void {
+    this.observer?.disconnect();
+  }
 }

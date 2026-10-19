@@ -1,15 +1,31 @@
-<div class="row">
-	<div class="col-lg-6 col-md-12 col-sm-12">
-		<mat-card style="height:400px; display: grid; margin:7px 0px 7px 0px !important;">
-			<mat-card-header>
-				Number of Rides for last week days
-			</mat-card-header> 
-			<mat-card-content style="padding-bottom: 0px">
-				<ngx-charts-bar-vertical [view]="view" [scheme] ="colorScheme" [results]="datos()" [gradient]="gradient" [xAxis]="showXAxis"
-				 [yAxis]="showYAxis" [legend]="showLegend" [showXAxisLabel]="showXAxisLabel" [showYAxisLabel]="showYAxisLabel" [xAxisLabel]="xAxisLabel"
-				 [yAxisLabel]="yAxisLabel" (select)="onSelect($event)">
-				</ngx-charts-bar-vertical>
-			</mat-card-content>
-		</mat-card>
-	</div>
+<div class="chart-wrapper">
+  <mat-card class="chart-card">
+    <mat-card-header>
+      <mat-card-title>Talentos por célula</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div #chartHost class="chart-host">
+        <ngx-charts-bar-vertical
+          [view]="view()"
+          [scheme]="colorScheme"
+          [results]="datos()"
+          [gradient]="gradient"
+          [xAxis]="showXAxis"
+          [yAxis]="showYAxis"
+          [legend]="showLegend"
+          [showXAxisLabel]="showXAxisLabel"
+          [showYAxisLabel]="showYAxisLabel"
+          [xAxisLabel]="xAxisLabel"
+          [yAxisLabel]="yAxisLabel"
+          [barPadding]="barPadding"
+          [rotateXAxisTicks]="rotateXAxisTicks"
+          [maxXAxisTickLength]="maxXAxisTickLength"
+          [wrapTicks]="wrapTicks"
+          (select)="onSelect($event)"
+        >
+        </ngx-charts-bar-vertical>
+      </div>
+    </mat-card-content>
+  </mat-card>
 </div>

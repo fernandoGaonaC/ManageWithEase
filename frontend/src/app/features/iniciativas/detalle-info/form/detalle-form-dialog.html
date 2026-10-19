@@ -1,0 +1,43 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Editar detalle' : 'Nuevo detalle' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <div mat-dialog-content>
+    @if (error()) {
+      <div class="alert alert-error mb-4">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ error() }}</span>
+      </div>
+    }
+
+    <div class="field-grid">
+      <mat-form-field appearance="outline" class="field-full">
+        <mat-label>Talento</mat-label>
+        <mat-select formControlName="usuario">
+          @for (talento of talentos(); track talento.usuario) {
+            <mat-option [value]="talento.usuario">{{ talento.nombre }} ({{ talento.usuario }})</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.usuario.hasError('required')) {
+          <mat-error>Selecciona un talento.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>% Participación</mat-label>
+        <input matInput type="number" formControlName="porcentaje_participacion" />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Carga real</mat-label>
+        <input matInput type="number" formControlName="carga_real" />
+      </mat-form-field>
+    </div>
+  </div>
+
+  <div mat-dialog-actions class="dialog-actions">
+    <button type="button" class="btn btn-secondary" (click)="cancel()">Cancelar</button>
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</form>

@@ -34,6 +34,7 @@ public class TalentoService {
         tal.setEmpresa(dto.getEmpresa());
         tal.setCelular(dto.getCelular());
         tal.setCanal(dto.getCanal());
+        tal.setOcupacion(dto.getOcupacion());
         return talentoRepository.save(tal);
     }
 
@@ -49,6 +50,7 @@ public class TalentoService {
         talentoExistente.setEmpresa(dto.getEmpresa());
         talentoExistente.setCelular(dto.getCelular());
         talentoExistente.setCanal(dto.getCanal());
+        talentoExistente.setOcupacion(dto.getOcupacion());
         // Nota: Normalmente el 'usuario' (ID) no se modifica en un PUT porque es la llave primaria.
         
         return talentoRepository.save(talentoExistente);

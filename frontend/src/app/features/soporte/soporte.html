@@ -21,7 +21,9 @@
     @if (loading()) {
       <div class="empty-state"><span>Cargando soportes…</span></div>
     } @else {
-      <full-calendar [options]="calendarOptions" [events]="eventos()"></full-calendar>
+      <div class="calendar-shell">
+        <full-calendar [options]="calendarOptions" [events]="eventos()"></full-calendar>
+      </div>
     }
   </div>
 </section>

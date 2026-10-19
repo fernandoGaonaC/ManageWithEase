@@ -4,4 +4,5 @@ export interface Talento {
   empresa: string;
   canal: string;
   celular: string;
+  ocupacion?: number | null;
 }

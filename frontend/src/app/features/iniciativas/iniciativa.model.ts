@@ -7,6 +7,7 @@ export interface Iniciativa {
   estado: string;
   personas: number;
   capacidad: number;
+  porcentaje_proyecto?: number | null;
   descripcion: string;
   seguimiento: string;
   fecha_inicio: string;
@@ -21,6 +22,7 @@ export interface IniciativaPayload {
   estado: string;
   personas: number;
   capacidad: number;
+  porcentaje_proyecto: number | null;
   descripcion: string;
   seguimiento: string;
   fecha_inicio: string | null;

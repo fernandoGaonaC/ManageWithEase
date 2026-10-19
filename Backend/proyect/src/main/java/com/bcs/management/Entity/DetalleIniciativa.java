@@ -14,15 +14,13 @@ public class DetalleIniciativa {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "id_planview", nullable = false) // Reemplaza a MapsId
+    @JoinColumn(name = "id_planview", nullable = false) 
     private Iniciativa iniciativa;
 
     @ManyToOne
-    @JoinColumn(name = "usuario", nullable = false)     // Reemplaza a MapsId
+    @JoinColumn(name = "usuario", nullable = false)     
     private Talento talento;
 
     private double porcentaje_participacion;
-    private double porcentaje_proyecto;
     private double carga_real;
-    private double ocupacion;
 }

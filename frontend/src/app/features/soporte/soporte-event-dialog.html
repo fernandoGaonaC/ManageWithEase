@@ -1,0 +1,37 @@
+<h2 mat-dialog-title>Soporte #{{ data.soporte.id_soporte }}</h2>
+
+<div mat-dialog-content>
+  <dl class="detail-grid">
+    <div class="detail-item detail-item-full">
+      <dt>Talento</dt>
+      <dd>
+        {{ data.soporte.talento?.nombre ?? '—' }}
+        @if (data.soporte.talento?.empresa) {
+          <span class="detail-muted">· {{ data.soporte.talento?.empresa }}</span>
+        }
+      </dd>
+    </div>
+
+    <div class="detail-item">
+      <dt>Fecha de inicio</dt>
+      <dd>{{ data.soporte.fecha_inicio | date: 'dd/MM/yyyy' }}</dd>
+    </div>
+
+    <div class="detail-item">
+      <dt>Fecha de fin</dt>
+      <dd>{{ data.soporte.fecha_fin | date: 'dd/MM/yyyy' }}</dd>
+    </div>
+  </dl>
+</div>
+
+<div mat-dialog-actions class="dialog-actions">
+  <button type="button" class="btn btn-secondary" (click)="close()">Cerrar</button>
+  <button type="button" class="btn btn-danger" (click)="remove()">
+    <mat-icon>delete</mat-icon>
+    Eliminar
+  </button>
+  <button type="button" class="btn btn-primary" (click)="edit()">
+    <mat-icon>edit</mat-icon>
+    Editar
+  </button>
+</div>

@@ -9,11 +9,8 @@
       Nueva célula
     </button>
   </header>
-  
-  <div>
-  
-    <app-celula-chart [data]="data()"></app-celula-chart>
-  </div>
+
+  <app-celula-chart [data]="dataFormateada()"></app-celula-chart>
 
   @if (error()) {
     <div class="alert alert-error">

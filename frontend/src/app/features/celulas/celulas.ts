@@ -4,7 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { CelulaApi } from './celula-api';
-import { Celula, ConteoCelula } from './celula.model';
+import { Celula, CelulaChartData } from './celula.model';
 import { CelulaFormDialog } from './form/celula-form-dialog';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import {CelulaChart} from "./chart/celula-chart/celula-chart"
@@ -23,30 +23,36 @@ export class CelulasFeature implements OnInit {
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly columns = ['id_celula', 'nombre', 'tribu', 'acciones'];
-  readonly data=signal<ConteoCelula[]>([]);
+  readonly dataFormateada = signal<CelulaChartData[]>([]);
   ngOnInit(): void {
     this.load();
   }
 
-  load(): void {
-    this.loading.set(true);
-    this.error.set(null);
-    this.api.getCelulas().subscribe({
-      next: (data) => {
-        this.celulas.set(data);
-        this.loading.set(false);
-      },
-      error: () => {
-        this.error.set('No se pudieron cargar las células. Verifica que el backend esté activo.');
-        this.loading.set(false);
-      },
-    });
-    this.api.getConteo().subscribe({
-      next:(data)=>{
-        this.data.set(data)
-      }
-    })
-  }
+load(): void {
+  this.loading.set(true);
+  this.error.set(null);
+  
+  this.api.getCelulas().subscribe({
+    next: (data) => {
+      this.celulas.set(data);
+      this.loading.set(false);
+    },
+    error: () => {
+      this.error.set('No se pudieron cargar las células. Verifica que el backend esté activo.');
+      this.loading.set(false);
+    },
+  });
+
+  this.api.getConteo().subscribe({
+    next: (data) => {
+      const formateado: CelulaChartData[] = data.map((item) => ({
+        name: item.nombreCelula,
+        value: item.totalTalentos,
+      }));
+      this.dataFormateada.set(formateado);
+    },
+  });
+}
 
   openCreate(): void {
     this.dialog

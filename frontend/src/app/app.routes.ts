@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { Iniciativas } from './pages/iniciativas/iniciativas';
+import { IniciativaDetallePage } from './pages/iniciativa-detalle/iniciativa-detalle';
 import { Home } from './pages/home/home';
 import { Talentos } from './pages/talentos/talentos';
 import { Celulas } from './pages/celulas/celulas';
@@ -9,6 +10,7 @@ export const routes: Routes = [
     {path:"", redirectTo:"home", pathMatch:"full"},
     {path:"home", component:Home},
     {path:"iniciativas",component:Iniciativas},
+    {path:"iniciativas/:id",component:IniciativaDetallePage},
     {path:"talentos",component:Talentos},
     {path:"celulas", component:Celulas},
     {path:"tribus",component:Tribus},
