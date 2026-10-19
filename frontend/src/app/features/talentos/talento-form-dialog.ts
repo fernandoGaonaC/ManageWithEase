@@ -13,7 +13,13 @@ export interface TalentoFormData {
 
 @Component({
   selector: 'app-talento-form-dialog',
-  imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatIconModule],
+  imports: [
+    ReactiveFormsModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+  ],
   templateUrl: './talento-form-dialog.html',
 })
 export class TalentoFormDialog {
@@ -32,7 +38,6 @@ export class TalentoFormDialog {
     empresa: ['', [Validators.required, Validators.maxLength(80)]],
     canal: ['', Validators.maxLength(80)],
     celular: ['', Validators.maxLength(30)],
-    ocupacion: this.fb.control<number | null>(null, [Validators.min(0)]),
   });
 
   constructor() {
@@ -44,7 +49,6 @@ export class TalentoFormDialog {
         empresa: talento.empresa,
         canal: talento.canal,
         celular: talento.celular,
-        ocupacion: talento.ocupacion ?? null,
       });
       this.form.controls.usuario.disable();
     }

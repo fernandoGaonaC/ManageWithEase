@@ -1,4 +1,5 @@
 import { Component, OnInit, computed, effect, inject, input, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -12,7 +13,7 @@ import { Talento } from '../../talentos/talento.model';
 
 @Component({
   selector: 'app-detalle-info',
-  imports: [MatTableModule, MatIconModule],
+  imports: [DecimalPipe, MatTableModule, MatIconModule],
   styleUrl: './detalle-info.css',
   templateUrl: './detalle-info.html',
 })

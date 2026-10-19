@@ -3,6 +3,7 @@ import { Iniciativas } from './pages/iniciativas/iniciativas';
 import { IniciativaDetallePage } from './pages/iniciativa-detalle/iniciativa-detalle';
 import { Home } from './pages/home/home';
 import { Talentos } from './pages/talentos/talentos';
+import { TalentoInfo } from './pages/talentos/talento-info/talento-info/talento-info';
 import { Celulas } from './pages/celulas/celulas';
 import { Tribus } from './pages/tribus/tribus';
 import { Soporte } from './pages/soporte/soporte';
@@ -14,6 +15,6 @@ export const routes: Routes = [
     {path:"talentos",component:Talentos},
     {path:"celulas", component:Celulas},
     {path:"tribus",component:Tribus},
-    {path:"soporte", component:Soporte}
-
+    {path:"soporte", component:Soporte},
+    {path:"talento/:usuario",component:TalentoInfo}
 ];

@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -7,10 +8,10 @@ import { TalentoApi } from './talentos-api';
 import { Talento } from './talento.model';
 import { TalentoFormDialog } from './talento-form-dialog';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
-
+import { Router } from '@angular/router';
 @Component({
   selector: 'app-talentos-feature',
-  imports: [MatTableModule, MatIconModule],
+  imports: [DecimalPipe, MatTableModule, MatIconModule],
   templateUrl: './talentos.html',
   styleUrl: './talentos.css',
 })
@@ -18,7 +19,7 @@ export class TalentosFeature implements OnInit {
   private readonly api = inject(TalentoApi);
   private readonly snack = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
-
+  private readonly router = inject(Router);
   readonly talentos = signal<Talento[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
@@ -42,10 +43,19 @@ export class TalentosFeature implements OnInit {
       },
     });
   }
+  openTalento(Talento: Talento): void {
+    console.log('flag');
+    this.router.navigate(['/talento', Talento.usuario]);
+  }
 
   openCreate(): void {
     this.dialog
-      .open(TalentoFormDialog, { data: { talento: null }, width: '640px', maxWidth: '95vw', maxHeight: '90vh' })
+      .open(TalentoFormDialog, {
+        data: { talento: null },
+        width: '640px',
+        maxWidth: '95vw',
+        maxHeight: '90vh',
+      })
       .afterClosed()
       .subscribe((saved) => {
         if (saved) {
@@ -57,7 +67,12 @@ export class TalentosFeature implements OnInit {
 
   openEdit(talento: Talento): void {
     this.dialog
-      .open(TalentoFormDialog, { data: { talento }, width: '640px', maxWidth: '95vw', maxHeight: '90vh' })
+      .open(TalentoFormDialog, {
+        data: { talento },
+        width: '640px',
+        maxWidth: '95vw',
+        maxHeight: '90vh',
+      })
       .afterClosed()
       .subscribe((saved) => {
         if (saved) {

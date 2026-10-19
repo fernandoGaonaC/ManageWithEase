@@ -251,6 +251,98 @@
   }
 }
 
+/* Advanced pie chart de talento (ngx-charts, encapsulation: None).
+   Fuera de @layer a propósito: los estilos de ngx-charts se inyectan sin capa,
+   y las reglas en capa pierden frente a ellos. La especificidad completa
+   replica la cadena de ngx-charts para ganar. */
+.donut-chart .chart-card {
+  max-width: none;
+}
+
+.donut-chart .advanced-pie-legend {
+  float: none;
+  position: static;
+  top: auto;
+  transform: none;
+}
+
+.donut-chart .advanced-pie-legend .total-value {
+  @apply text-3xl font-bold text-ink;
+  font-size: 30px;
+}
+
+.donut-chart .advanced-pie-legend .total-label {
+  @apply mt-1 mb-4 text-sm font-semibold text-muted;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.donut-chart .advanced-pie-legend .legend-items-container .legend-items {
+  display: flex !important;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 280px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  white-space: normal;
+}
+
+.donut-chart .advanced-pie-legend .legend-items-container .legend-items .legend-item {
+  @apply rounded-lg px-2 py-1.5 transition-all duration-200;
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  position: static;
+  float: none;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  padding: 6px 8px;
+}
+
+.donut-chart .advanced-pie-legend .legend-items-container .legend-items .legend-item:hover {
+  color: var(--color-ink);
+  background-color: var(--color-canvas-alt);
+}
+
+.donut-chart .advanced-pie-legend .legend-items-container .legend-items .legend-item .item-color {
+  float: none;
+  flex: 0 0 auto;
+  width: 4px;
+  height: 16px;
+  margin: 0;
+  border-left-width: 4px;
+  border-radius: 4px;
+}
+
+.donut-chart .advanced-pie-legend .legend-items-container .legend-items .legend-item .item-value {
+  @apply text-sm font-semibold text-ink;
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.25rem;
+  white-space: nowrap;
+}
+
+.donut-chart .advanced-pie-legend .legend-items-container .legend-items .legend-item .item-label {
+  @apply truncate text-sm text-muted;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.25rem;
+  opacity: 1;
+}
+
+.donut-chart
+  .advanced-pie-legend
+  .legend-items-container
+  .legend-items
+  .legend-item
+  .item-percent {
+  display: none !important;
+}
+
 /* Feedback de notificaciones (Material Snackbar) */
 .snack-success .mdc-snackbar__surface {
   background-color: var(--color-success) !important;

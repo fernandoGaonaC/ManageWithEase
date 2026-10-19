@@ -17,13 +17,16 @@ public class DetalleService {
     private final DetalleRepository detalleRepository;
     private final IniciativaRepository iniciativaRepository;
     private final TalentoRepository talentoRepository;
+    private final IniciativaService iniciativaService;
 
     public DetalleService(DetalleRepository detalleRepository, 
                           IniciativaRepository iniciativaRepository, 
-                          TalentoRepository talentoRepository) {
+                          TalentoRepository talentoRepository,
+                          IniciativaService iniciativaService) {
         this.detalleRepository = detalleRepository;
         this.iniciativaRepository = iniciativaRepository;
         this.talentoRepository = talentoRepository;
+        this.iniciativaService = iniciativaService;
     }
 
     public List<DetalleIniciativa> listarDetalles() {
@@ -50,8 +53,29 @@ public class DetalleService {
         dto.setId_planview(detalle.getIniciativa().getId_planview());
         dto.setUsuario(detalle.getTalento().getUsuario());
         dto.setPorcentaje_participacion(detalle.getPorcentaje_participacion());
-        dto.setCarga_real(detalle.getCarga_real());
+        dto.setCarga_real(calcularCargaReal(detalle.getPorcentaje_participacion(), detalle.getIniciativa()));
         return dto;
+    }
+
+    /**
+     * Carga real = porcentaje de participación en la iniciativa * (1 - avance del proyecto).
+     */
+    private double calcularCargaReal(double porcentajeParticipacion, Iniciativa iniciativa) {
+        double avance = iniciativaService.calcularPorcentajeProyecto(iniciativa);
+        return porcentajeParticipacion * (1 - avance);
+    }
+
+    /**
+     * Ocupación del talento = suma de la carga real en todas las iniciativas
+     * en las que está vinculado.
+     */
+    public double calcularOcupacion(String usuario) {
+        return detalleRepository.findByTalento(usuario).stream()
+            .mapToDouble(detalle -> calcularCargaReal(
+                detalle.getPorcentaje_participacion(),
+                detalle.getIniciativa()
+            ))
+            .sum();
     }
     
     @Transactional
@@ -65,8 +89,9 @@ public class DetalleService {
         DetalleIniciativa det = new DetalleIniciativa();
         det.setIniciativa(ini);
         det.setTalento(ta);
+        validarCargaDisponible(dto.getUsuario(), dto.getPorcentaje_participacion(), null);
         det.setPorcentaje_participacion(dto.getPorcentaje_participacion());
-        det.setCarga_real(dto.getCarga_real());
+        det.setCarga_real(calcularCargaReal(dto.getPorcentaje_participacion(), ini));
         
         return detalleRepository.save(det);
     }
@@ -101,9 +126,30 @@ public DetalleIniciativa actualizar(Long id, DetalleIniciativaDTO dto) {
 
     det.setIniciativa(ini);
     det.setTalento(ta);
+    validarCargaDisponible(dto.getUsuario(), dto.getPorcentaje_participacion(), id);
     det.setPorcentaje_participacion(dto.getPorcentaje_participacion());
-    det.setCarga_real(dto.getCarga_real());
+    det.setCarga_real(calcularCargaReal(dto.getPorcentaje_participacion(), ini));
 
     return detalleRepository.save(det);
 }
+
+    private void validarCargaDisponible(String usuario, double porcentaje, Long idActual) {
+        if (porcentaje < 0) {
+            throw new RuntimeException("El porcentaje de participación no puede ser negativo.");
+        }
+
+        double asignado = detalleRepository.findByTalento(usuario).stream()
+            .filter(detalle -> idActual == null || !idActual.equals(detalle.getId()))
+            .mapToDouble(DetalleIniciativa::getPorcentaje_participacion)
+            .sum();
+
+        if (asignado + porcentaje > 100) {
+            double disponible = Math.max(0, 100 - asignado);
+            throw new RuntimeException(String.format(
+                "El talento ya tiene %.2f%% asignado. Solo puede asignarse un máximo de %.2f%%.",
+                asignado,
+                disponible
+            ));
+        }
+    }
 }

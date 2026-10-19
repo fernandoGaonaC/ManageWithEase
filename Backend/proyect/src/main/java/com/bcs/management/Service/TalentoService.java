@@ -12,18 +12,29 @@ import com.bcs.management.Repository.TalentoRepository;
 public class TalentoService {
 
     private final TalentoRepository talentoRepository;
+    private final DetalleService detalleService;
 
-    public TalentoService(TalentoRepository talentoRepository) {
+    public TalentoService(TalentoRepository talentoRepository, DetalleService detalleService) {
         this.talentoRepository = talentoRepository;
+        this.detalleService = detalleService;
     }
 
     public List<Talento> getAllTalentos() {
-        return talentoRepository.findAll();
+        List<Talento> talentos = talentoRepository.findAll();
+        talentos.forEach(this::recalcularOcupacion);
+        return talentos;
     }
 
     public Talento getTalentoById(String id) {
-        return talentoRepository.findById(id)
+        Talento talento = talentoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Talento no encontrado con el ID: " + id));
+        recalcularOcupacion(talento);
+        return talento;
+    }
+
+    /** La ocupación es autocalculada: suma de la carga real del talento en sus iniciativas. */
+    private void recalcularOcupacion(Talento talento) {
+        talento.setOcupacion(detalleService.calcularOcupacion(talento.getUsuario()));
     }
 
     @Transactional
@@ -34,7 +45,7 @@ public class TalentoService {
         tal.setEmpresa(dto.getEmpresa());
         tal.setCelular(dto.getCelular());
         tal.setCanal(dto.getCanal());
-        tal.setOcupacion(dto.getOcupacion());
+        tal.setOcupacion(detalleService.calcularOcupacion(dto.getUsuario()));
         return talentoRepository.save(tal);
     }
 
@@ -50,7 +61,7 @@ public class TalentoService {
         talentoExistente.setEmpresa(dto.getEmpresa());
         talentoExistente.setCelular(dto.getCelular());
         talentoExistente.setCanal(dto.getCanal());
-        talentoExistente.setOcupacion(dto.getOcupacion());
+        talentoExistente.setOcupacion(detalleService.calcularOcupacion(id));
         // Nota: Normalmente el 'usuario' (ID) no se modifica en un PUT porque es la llave primaria.
         
         return talentoRepository.save(talentoExistente);

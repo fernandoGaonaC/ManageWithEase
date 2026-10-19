@@ -1,0 +1,25 @@
+<div class="chart-wrapper donut-chart avance-chart">
+  <mat-card class="chart-card">
+    <mat-card-header>
+      <mat-card-title>Avance del proyecto</mat-card-title>
+      @if (subtitulo()) {
+        <mat-card-subtitle>{{ subtitulo() }}</mat-card-subtitle>
+      }
+    </mat-card-header>
+
+    <mat-card-content>
+      <div #chartHost class="chart-host">
+        <ngx-charts-advanced-pie-chart
+          [view]="view()"
+          [scheme]="colorScheme"
+          [results]="data()"
+          [gradient]="gradient"
+          [label]="label"
+          [valueFormatting]="valueFormatting"
+          [percentageFormatting]="percentageFormatting"
+        >
+        </ngx-charts-advanced-pie-chart>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -1,5 +1,7 @@
 package com.bcs.management.Service;
 
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,12 +28,16 @@ public class IniciativaService {
     }
     
     public List<Iniciativa> getAllIniciativas() {
-        return repository.findAll();
+        List<Iniciativa> iniciativas = repository.findAll();
+        iniciativas.forEach(this::recalcularPorcentajeProyecto);
+        return iniciativas;
     }
 
     public Iniciativa getIniciativaById(long id) {
-        return repository.findById(id)
+        Iniciativa iniciativa = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Iniciativa no encontrada con el ID: " + id));
+        recalcularPorcentajeProyecto(iniciativa);
+        return iniciativa;
     }
 
     @Transactional 
@@ -49,13 +55,13 @@ public class IniciativaService {
         ini.setEstado(dto.getEstado());
         ini.setPersonas(dto.getPersonas());
         ini.setCapacidad(dto.getCapacidad());
-        ini.setPorcentaje_proyecto(dto.getPorcentaje_proyecto());
         ini.setDescripcion(dto.getDescripcion());
         ini.setSeguimiento(dto.getSeguimiento());
         ini.setFecha_inicio(dto.getFecha_inicio());       
         ini.setFecha_fin(dto.getFecha_fin());
         ini.setTalento(tal);
         ini.setCelula(cel);
+        recalcularPorcentajeProyecto(ini);
         
         return repository.save(ini);
     }
@@ -77,15 +83,43 @@ public class IniciativaService {
         iniciativaExistente.setEstado(dto.getEstado());
         iniciativaExistente.setPersonas(dto.getPersonas());
         iniciativaExistente.setCapacidad(dto.getCapacidad());
-        iniciativaExistente.setPorcentaje_proyecto(dto.getPorcentaje_proyecto());
         iniciativaExistente.setDescripcion(dto.getDescripcion());
         iniciativaExistente.setSeguimiento(dto.getSeguimiento());
         iniciativaExistente.setFecha_inicio(dto.getFecha_inicio());       
         iniciativaExistente.setFecha_fin(dto.getFecha_fin());
         iniciativaExistente.setTalento(tal);
         iniciativaExistente.setCelula(cel);
+        recalcularPorcentajeProyecto(iniciativaExistente);
         
         return repository.save(iniciativaExistente);
+    }
+
+    /**
+     * Avance del proyecto = días transcurridos desde la fecha de inicio hasta hoy
+     * dividido entre la duración total del plazo (fecha_fin - fecha_inicio).
+     * Se acota al rango [0, 1]: si supera el 100% vale 1 y si es negativo vale 0.
+     */
+    public double calcularPorcentajeProyecto(Iniciativa iniciativa) {
+        LocalDate inicio = iniciativa.getFecha_inicio();
+        LocalDate fin = iniciativa.getFecha_fin();
+
+        if (inicio == null || fin == null) {
+            return 0.0;
+        }
+
+        long duracion = ChronoUnit.DAYS.between(inicio, fin);
+        long transcurridos = ChronoUnit.DAYS.between(inicio, LocalDate.now());
+
+        if (duracion <= 0) {
+            return transcurridos >= 0 ? 1.0 : 0.0;
+        }
+
+        double avance = (double) transcurridos / (double) duracion;
+        return Math.max(0.0, Math.min(1.0, avance));
+    }
+
+    private void recalcularPorcentajeProyecto(Iniciativa iniciativa) {
+        iniciativa.setPorcentaje_proyecto(calcularPorcentajeProyecto(iniciativa));
     }
 
     @Transactional 

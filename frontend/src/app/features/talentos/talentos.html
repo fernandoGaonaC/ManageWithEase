@@ -54,7 +54,9 @@
 
         <ng-container matColumnDef="ocupacion">
           <th mat-header-cell *matHeaderCellDef>Ocupación</th>
-          <td mat-cell *matCellDef="let talento">{{ talento.ocupacion ?? '—' }}</td>
+          <td mat-cell *matCellDef="let talento">
+            {{ talento.ocupacion != null ? (talento.ocupacion | number: '1.2-2') : '—' }}
+          </td>
         </ng-container>
 
         <ng-container matColumnDef="acciones">
@@ -75,7 +77,15 @@
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: columns"
+          class="row-clickable"
+          tabindex="0"
+          (click)="openTalento(row)"
+          (keydown.enter)="openTalento(row)"
+          (keydown.space)="openTalento(row); $event.preventDefault()"
+        ></tr>
       </table>
     }
   </div>

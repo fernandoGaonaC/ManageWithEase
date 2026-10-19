@@ -1,5 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, PercentPipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,10 +10,10 @@ import { Iniciativa } from './iniciativa.model';
 import { IniciativaFormDialog } from './form/iniciativa-form-dialog';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { estadoBadgeClass } from '../../shared/estado-badge';
-import {IniciativaChart} from "./chart/iniciativa-chart/iniciativa-chart"
+import { IniciativaChart } from './chart/iniciativa-chart/iniciativa-chart';
 @Component({
   selector: 'app-iniciativas-feature',
-  imports: [DatePipe, MatTableModule, MatIconModule, IniciativaChart],
+  imports: [DatePipe, PercentPipe, MatTableModule, MatIconModule, IniciativaChart],
   templateUrl: './iniciativas.html',
   styleUrl: './iniciativas.css',
 })
@@ -30,6 +30,7 @@ export class IniciativasFeature implements OnInit {
     'id_planview',
     'nombre',
     'estado',
+    'porcentaje_proyecto',
     'celula',
     'talento',
     'fecha_inicio',
@@ -50,13 +51,16 @@ export class IniciativasFeature implements OnInit {
         this.loading.set(false);
       },
       error: () => {
-        this.error.set('No se pudieron cargar las iniciativas. Verifica que el backend esté activo.');
+        this.error.set(
+          'No se pudieron cargar las iniciativas. Verifica que el backend esté activo.',
+        );
         this.loading.set(false);
       },
     });
   }
 
   openDetalle(iniciativa: Iniciativa): void {
+    console.log('flag');
     this.router.navigate(['/iniciativas', iniciativa.id_planview]);
   }
 

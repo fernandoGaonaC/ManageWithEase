@@ -17,6 +17,10 @@ export class DetalleApi {
     return this.http.get<Detalle>(`${this.baseUrl}/${id}`);
   }
 
+  getDetallesPorTalento(usuario: string): Observable<Detalle[]> {
+    return this.http.get<Detalle[]>(`${this.baseUrl}/conteo/${encodeURIComponent(usuario)}`);
+  }
+
   create(detalle: DetallePayload): Observable<Detalle> {
     return this.http.post<Detalle>(`${this.baseUrl}/`, detalle);
   }

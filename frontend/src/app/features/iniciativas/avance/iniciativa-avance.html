@@ -1,0 +1,15 @@
+@if (loading()) {
+  <div class="card">
+    <div class="empty-state"><span>Cargando avance del proyecto…</span></div>
+  </div>
+} @else if (error()) {
+  <div class="alert alert-error">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ error() }}</span>
+  </div>
+} @else if (iniciativa(); as iniciativa) {
+  <app-iniciativa-avance-chart
+    [avance]="iniciativa.porcentaje_proyecto ?? 0"
+    [subtitulo]="iniciativa.nombre"
+  />
+}

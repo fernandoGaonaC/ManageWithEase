@@ -1,3 +1,5 @@
+import { DecimalPipe } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -18,6 +20,7 @@ export interface DetalleFormData {
 @Component({
   selector: 'app-detalle-form-dialog',
   imports: [
+    DecimalPipe,
     ReactiveFormsModule,
     MatDialogModule,
     MatFormFieldModule,
@@ -38,11 +41,12 @@ export class DetalleFormDialog implements OnInit {
   readonly talentos = signal<Talento[]>([]);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
+  readonly disponible = signal<number | null>(null);
+  readonly asignadoPrevio = signal(0);
 
   readonly form = this.fb.group({
     usuario: this.fb.nonNullable.control('', [Validators.required]),
     porcentaje_participacion: this.fb.nonNullable.control(0, [Validators.min(0)]),
-    carga_real: this.fb.nonNullable.control(0, [Validators.min(0)]),
   });
 
   constructor() {
@@ -51,7 +55,6 @@ export class DetalleFormDialog implements OnInit {
       this.form.reset({
         usuario: detalle.usuario,
         porcentaje_participacion: detalle.porcentaje_participacion,
-        carga_real: detalle.carga_real,
       });
     }
   }
@@ -61,11 +64,62 @@ export class DetalleFormDialog implements OnInit {
       next: (data) => this.talentos.set(data),
       error: () => this.error.set('No se pudieron cargar los talentos disponibles.'),
     });
+
+    this.form.controls.usuario.valueChanges.subscribe((usuario) =>
+      this.actualizarDisponibilidad(usuario),
+    );
+    this.actualizarDisponibilidad(this.form.controls.usuario.value);
+  }
+
+  private actualizarDisponibilidad(usuario: string): void {
+    const control = this.form.controls.porcentaje_participacion;
+
+    if (!usuario) {
+      this.disponible.set(null);
+      this.asignadoPrevio.set(0);
+      control.setValidators([Validators.min(0)]);
+      control.updateValueAndValidity();
+      return;
+    }
+
+    const propioId = this.data.detalle?.id;
+    this.api.getDetallesPorTalento(usuario).subscribe({
+      next: (detalles) => {
+        if (this.form.controls.usuario.value !== usuario) {
+          return;
+        }
+
+        const asignado = detalles
+          .filter((detalle) => detalle.id !== propioId)
+          .reduce((total, detalle) => total + detalle.porcentaje_participacion, 0);
+        const restante = Math.max(0, 100 - asignado);
+
+        this.asignadoPrevio.set(asignado);
+        this.disponible.set(restante);
+        control.setValidators([Validators.min(0), Validators.max(restante)]);
+        control.updateValueAndValidity({ emitEvent: false });
+      },
+      error: () => {
+        this.disponible.set(null);
+        this.asignadoPrevio.set(0);
+        control.setValidators([Validators.min(0)]);
+        control.updateValueAndValidity({ emitEvent: false });
+      },
+    });
   }
 
   save(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+      return;
+    }
+
+    const disponible = this.disponible();
+    const porcentaje = this.form.controls.porcentaje_participacion.value;
+    if (disponible !== null && porcentaje > disponible) {
+      this.error.set(
+        `La participación supera el ${disponible}% disponible. El talento ya tiene ${this.asignadoPrevio()}% asignado.`,
+      );
       return;
     }
 
@@ -84,9 +138,9 @@ export class DetalleFormDialog implements OnInit {
         this.saving.set(false);
         this.ref.close(true);
       },
-      error: () => {
+      error: (err: HttpErrorResponse) => {
         this.saving.set(false);
-        this.error.set('No se pudo guardar el detalle. Intenta nuevamente.');
+        this.error.set(err.error?.message ?? 'No se pudo guardar el detalle. Intenta nuevamente.');
       },
     });
   }
