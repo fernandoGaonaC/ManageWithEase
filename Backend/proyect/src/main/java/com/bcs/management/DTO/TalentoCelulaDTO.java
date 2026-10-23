@@ -1,12 +1,7 @@
 package com.bcs.management.DTO;
 
-
-import lombok.Getter;
-import lombok.Setter;
-
-@Getter @Setter
-public class TalentoCelulaDTO {
-    private Long id;
-    private long id_celula;
-    private String id_talento;
-}
+public record TalentoCelulaDTO(
+        Long id,
+        long id_celula,
+        String id_talento
+) {}

@@ -11,7 +11,6 @@ import com.bcs.management.Service.TribuService;
 
 @RestController 
 @RequestMapping("/api/tribu")
-@CrossOrigin(origins = "https://literate-carnival-r499vqw4gx4xcxvpp-4200.app.github.dev/")
 public class TribuController {
     
     private final TribuService tribuService;
@@ -47,7 +46,6 @@ public class TribuController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> eliminarTribu(@PathVariable("id") Long id) {
-        
          tribuService.eliminarTribu(id);
          return new ResponseEntity<>(HttpStatus.NO_CONTENT); 
     }

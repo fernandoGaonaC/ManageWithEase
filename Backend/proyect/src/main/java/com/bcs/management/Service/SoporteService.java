@@ -32,13 +32,13 @@ public class SoporteService {
 
     @Transactional 
     public Soporte createSoporte(SoporteDTO dto) {
-        Talento talento = talentos_repo.findById(dto.getId_talento())
-                .orElseThrow(() -> new RuntimeException("No se ha encontrado el talento con este usuario: " + dto.getId_talento()));
+        Talento talento = talentos_repo.findById(dto.id_talento())
+                .orElseThrow(() -> new RuntimeException("No se ha encontrado el talento con este usuario: " + dto.id_talento()));
         
         Soporte soporte = new Soporte();
         soporte.setTalento(talento);        
-        soporte.setFecha_inicio(dto.getFecha_inicio());
-        soporte.setFecha_fin(dto.getFecha_fin());
+        soporte.setFecha_inicio(dto.fecha_inicio());
+        soporte.setFecha_fin(dto.fecha_fin());
         
         return repositorio.save(soporte);
     }
@@ -50,13 +50,13 @@ public class SoporteService {
                 .orElseThrow(() -> new RuntimeException("No se puede actualizar. Soporte no encontrado con ID: " + id));
         
         // 2. Buscamos el talento asociado que viene en el DTO por si cambió
-        Talento talento = talentos_repo.findById(dto.getId_talento())
-                .orElseThrow(() -> new RuntimeException("No se ha encontrado el talento con este usuario: " + dto.getId_talento()));
+        Talento talento = talentos_repo.findById(dto.id_talento())
+                .orElseThrow(() -> new RuntimeException("No se ha encontrado el talento con este usuario: " + dto.id_talento()));
         
     
         soporteExistente.setTalento(talento);
-        soporteExistente.setFecha_inicio(dto.getFecha_inicio());
-        soporteExistente.setFecha_fin(dto.getFecha_fin());
+        soporteExistente.setFecha_inicio(dto.fecha_inicio());
+        soporteExistente.setFecha_fin(dto.fecha_fin());
         
         return repositorio.save(soporteExistente);
     }

@@ -2,12 +2,9 @@ package com.bcs.management.DTO;
 
 import java.time.LocalDate;
 
-import lombok.Getter;
-import lombok.Setter;
 
-@Setter @Getter 
-public class SoporteDTO {
-    private LocalDate fecha_inicio;
-    private LocalDate fecha_fin;
-    private String id_talento;
-}
+public record SoporteDTO(
+        LocalDate fecha_inicio,
+        LocalDate fecha_fin,
+        String id_talento
+) {}

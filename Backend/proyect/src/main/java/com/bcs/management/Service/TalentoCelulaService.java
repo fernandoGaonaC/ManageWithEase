@@ -34,9 +34,9 @@ public class TalentoCelulaService {
     }
 
     public TalentoCelula agregar(TalentoCelulaDTO dto) {
-        Celula cel = c_repo.findById(dto.getId_celula())
+        Celula cel = c_repo.findById(dto.id_celula())
                 .orElseThrow(() -> new RuntimeException("No se pudo encontrar la célula"));
-        Talento tal = ta_repo.findById(dto.getId_talento())
+        Talento tal = ta_repo.findById(dto.id_talento())
                 .orElseThrow(() -> new RuntimeException("No se ha encontrado el talento asignado"));
 
         TalentoCelula talentoc = new TalentoCelula();
@@ -60,9 +60,9 @@ public class TalentoCelulaService {
         TalentoCelula tal_c = t_repo.findById(id)
                 .orElseThrow(() -> new RuntimeException("No se encuentra el registro a editar"));
 
-        Celula cel = c_repo.findById(dto.getId_celula())
+        Celula cel = c_repo.findById(dto.id_celula())
                 .orElseThrow(() -> new RuntimeException("No se pudo encontrar la nueva célula"));
-        Talento tal = ta_repo.findById(dto.getId_talento())
+        Talento tal = ta_repo.findById(dto.id_talento())
                 .orElseThrow(() -> new RuntimeException("No se ha encontrado el nuevo talento asignado"));
 
         tal_c.setCelula(cel);

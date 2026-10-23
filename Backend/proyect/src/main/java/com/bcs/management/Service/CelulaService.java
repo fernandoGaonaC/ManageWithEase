@@ -1,6 +1,8 @@
 package com.bcs.management.Service;
 
 import java.util.List; // 1. Cambiado ArrayList por la interfaz List
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,7 +14,7 @@ import com.bcs.management.Repository.TribuRepository;
 
 @Service 
 public class CelulaService {
-    
+    @Autowired 
     private final CelulaRepository repository;
     private final TribuRepository tribuRepository;
     
@@ -34,12 +36,12 @@ public class CelulaService {
 
     @Transactional 
     public Celula guardar(CelulaDTO dto){
-        Tribu tribuExistente = tribuRepository.findById(dto.getId_tribu())
-            .orElseThrow(() -> new RuntimeException("No se encontró la Tribu con ID: " + dto.getId_tribu()));
+        Tribu tribuExistente = tribuRepository.findById(dto.id_tribu())
+            .orElseThrow(() -> new RuntimeException("No se encontró la Tribu con ID: " + dto.id_tribu()));
         
         Celula celula = new Celula();
-        celula.setId_celula(dto.getId_celula());
-        celula.setNombre(dto.getNombre());
+        celula.setId_celula(dto.id_celula());
+        celula.setNombre(dto.nombre());
         celula.setTribu(tribuExistente);
         
         return repository.save(celula);
@@ -51,10 +53,10 @@ public class CelulaService {
         Celula celulaExistente = repository.findById(id)
             .orElseThrow(() -> new RuntimeException("No se puede actualizar. Célula no encontrada con ID: " + id));
             
-        Tribu tribuExistente = tribuRepository.findById(dto.getId_tribu())
-            .orElseThrow(() -> new RuntimeException("No se encontró la Tribu con ID: " + dto.getId_tribu()));
+        Tribu tribuExistente = tribuRepository.findById(dto.id_tribu())
+            .orElseThrow(() -> new RuntimeException("No se encontró la Tribu con ID: " + dto.id_tribu()));
             
-        celulaExistente.setNombre(dto.getNombre());
+        celulaExistente.setNombre(dto.nombre());
         celulaExistente.setTribu(tribuExistente);
         
         return repository.save(celulaExistente);

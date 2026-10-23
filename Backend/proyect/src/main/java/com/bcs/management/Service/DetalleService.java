@@ -48,13 +48,13 @@ public class DetalleService {
     }
 
     public DetalleIniciativaDTO toDTO(DetalleIniciativa detalle) {
-        DetalleIniciativaDTO dto = new DetalleIniciativaDTO();
-        dto.setId(detalle.getId());
-        dto.setId_planview(detalle.getIniciativa().getId_planview());
-        dto.setUsuario(detalle.getTalento().getUsuario());
-        dto.setPorcentaje_participacion(detalle.getPorcentaje_participacion());
-        dto.setCarga_real(calcularCargaReal(detalle.getPorcentaje_participacion(), detalle.getIniciativa()));
-        return dto;
+        return new DetalleIniciativaDTO(
+                detalle.getId(),
+                detalle.getIniciativa().getId_planview(),
+                detalle.getTalento().getUsuario(),
+                detalle.getPorcentaje_participacion(),
+                calcularCargaReal(detalle.getPorcentaje_participacion(), detalle.getIniciativa())
+        );
     }
 
     /**
@@ -80,18 +80,18 @@ public class DetalleService {
     
     @Transactional
     public DetalleIniciativa guardar(DetalleIniciativaDTO dto) {
-        Iniciativa ini = iniciativaRepository.findById(dto.getId_planview())
+        Iniciativa ini = iniciativaRepository.findById(dto.id_planview())
             .orElseThrow(() -> new RuntimeException("Iniciativa no encontrada"));
 
-        Talento ta = talentoRepository.findById(dto.getUsuario())
+        Talento ta = talentoRepository.findById(dto.usuario())
             .orElseThrow(() -> new RuntimeException("Talento no encontrado"));
 
         DetalleIniciativa det = new DetalleIniciativa();
         det.setIniciativa(ini);
         det.setTalento(ta);
-        validarCargaDisponible(dto.getUsuario(), dto.getPorcentaje_participacion(), null);
-        det.setPorcentaje_participacion(dto.getPorcentaje_participacion());
-        det.setCarga_real(calcularCargaReal(dto.getPorcentaje_participacion(), ini));
+        validarCargaDisponible(dto.usuario(), dto.porcentaje_participacion(), null);
+        det.setPorcentaje_participacion(dto.porcentaje_participacion());
+        det.setCarga_real(calcularCargaReal(dto.porcentaje_participacion(), ini));
         
         return detalleRepository.save(det);
     }
@@ -113,22 +113,22 @@ public DetalleIniciativa actualizar(Long id, DetalleIniciativaDTO dto) {
         ));
 
     
-    Iniciativa ini = iniciativaRepository.findById(dto.getId_planview())
+    Iniciativa ini = iniciativaRepository.findById(dto.id_planview())
         .orElseThrow(() -> new RuntimeException(
             "Iniciativa no encontrada"
         ));
 
     
-    Talento ta = talentoRepository.findById(dto.getUsuario())
+    Talento ta = talentoRepository.findById(dto.usuario())
         .orElseThrow(() -> new RuntimeException(
             "Talento no encontrado"
         ));
 
     det.setIniciativa(ini);
     det.setTalento(ta);
-    validarCargaDisponible(dto.getUsuario(), dto.getPorcentaje_participacion(), id);
-    det.setPorcentaje_participacion(dto.getPorcentaje_participacion());
-    det.setCarga_real(calcularCargaReal(dto.getPorcentaje_participacion(), ini));
+    validarCargaDisponible(dto.usuario(), dto.porcentaje_participacion(), id);
+    det.setPorcentaje_participacion(dto.porcentaje_participacion());
+    det.setCarga_real(calcularCargaReal(dto.porcentaje_participacion(), ini));
 
     return detalleRepository.save(det);
 }

@@ -42,23 +42,23 @@ public class IniciativaService {
 
     @Transactional 
     public Iniciativa guardar(IniciativaDTO dto) {
-        Talento tal = tal_repo.findById(dto.getId_talento())
+        Talento tal = tal_repo.findById(dto.id_talento())
                 .orElseThrow(() -> new RuntimeException("No se ha encontrado el talento"));
         
         // 1. CORREGIDO: Se añade el punto y coma faltante al final
-        Celula cel = cel_repo.findById(dto.getId_celula())
+        Celula cel = cel_repo.findById(dto.id_celula())
                 .orElseThrow(() -> new RuntimeException("No se ha encontrado la célula correspondiente")); 
         
         Iniciativa ini = new Iniciativa();
-        ini.setId_planview(dto.getId_planview());
-        ini.setNombre(dto.getNombre());
-        ini.setEstado(dto.getEstado());
-        ini.setPersonas(dto.getPersonas());
-        ini.setCapacidad(dto.getCapacidad());
-        ini.setDescripcion(dto.getDescripcion());
-        ini.setSeguimiento(dto.getSeguimiento());
-        ini.setFecha_inicio(dto.getFecha_inicio());       
-        ini.setFecha_fin(dto.getFecha_fin());
+        ini.setId_planview(dto.id_planview());
+        ini.setNombre(dto.nombre());
+        ini.setEstado(dto.estado());
+        ini.setPersonas(dto.personas());
+        ini.setCapacidad(dto.capacidad());
+        ini.setDescripcion(dto.descripcion());
+        ini.setSeguimiento(dto.seguimiento());
+        ini.setFecha_inicio(dto.fecha_inicio());       
+        ini.setFecha_fin(dto.fecha_fin());
         ini.setTalento(tal);
         ini.setCelula(cel);
         recalcularPorcentajeProyecto(ini);
@@ -72,21 +72,21 @@ public class IniciativaService {
         Iniciativa iniciativaExistente = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("No se puede actualizar. Iniciativa no encontrada con ID: " + id));
         
-        Talento tal = tal_repo.findById(dto.getId_talento())
+        Talento tal = tal_repo.findById(dto.id_talento())
                 .orElseThrow(() -> new RuntimeException("No se ha encontrado el talento para actualizar"));
         
-        Celula cel = cel_repo.findById(dto.getId_celula())
+        Celula cel = cel_repo.findById(dto.id_celula())
                 .orElseThrow(() -> new RuntimeException("No se ha encontrado la célula para actualizar"));
         
        
-        iniciativaExistente.setNombre(dto.getNombre());
-        iniciativaExistente.setEstado(dto.getEstado());
-        iniciativaExistente.setPersonas(dto.getPersonas());
-        iniciativaExistente.setCapacidad(dto.getCapacidad());
-        iniciativaExistente.setDescripcion(dto.getDescripcion());
-        iniciativaExistente.setSeguimiento(dto.getSeguimiento());
-        iniciativaExistente.setFecha_inicio(dto.getFecha_inicio());       
-        iniciativaExistente.setFecha_fin(dto.getFecha_fin());
+        iniciativaExistente.setNombre(dto.nombre());
+        iniciativaExistente.setEstado(dto.estado());
+        iniciativaExistente.setPersonas(dto.personas());
+        iniciativaExistente.setCapacidad(dto.capacidad());
+        iniciativaExistente.setDescripcion(dto.descripcion());
+        iniciativaExistente.setSeguimiento(dto.seguimiento());
+        iniciativaExistente.setFecha_inicio(dto.fecha_inicio());       
+        iniciativaExistente.setFecha_fin(dto.fecha_fin());
         iniciativaExistente.setTalento(tal);
         iniciativaExistente.setCelula(cel);
         recalcularPorcentajeProyecto(iniciativaExistente);

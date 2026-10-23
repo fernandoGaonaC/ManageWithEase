@@ -40,12 +40,12 @@ public class TalentoService {
     @Transactional
     public Talento saveTalento(TalentoDTO dto) {
         Talento tal = new Talento();
-        tal.setUsuario(dto.getUsuario());
-        tal.setNombre(dto.getNombre());
-        tal.setEmpresa(dto.getEmpresa());
-        tal.setCelular(dto.getCelular());
-        tal.setCanal(dto.getCanal());
-        tal.setOcupacion(detalleService.calcularOcupacion(dto.getUsuario()));
+        tal.setUsuario(dto.usuario());
+        tal.setNombre(dto.nombre());
+        tal.setEmpresa(dto.empresa());
+        tal.setCelular(dto.celular());
+        tal.setCargo(dto.cargo());
+        tal.setOcupacion(detalleService.calcularOcupacion(dto.usuario()));
         return talentoRepository.save(tal);
     }
 
@@ -57,10 +57,10 @@ public class TalentoService {
                 .orElseThrow(() -> new RuntimeException("No se puede actualizar. Talento no encontrado con ID: " + id));
         
         // Mapeamos los campos reales confirmados de tu DTO
-        talentoExistente.setNombre(dto.getNombre());
-        talentoExistente.setEmpresa(dto.getEmpresa());
-        talentoExistente.setCelular(dto.getCelular());
-        talentoExistente.setCanal(dto.getCanal());
+        talentoExistente.setNombre(dto.nombre());
+        talentoExistente.setEmpresa(dto.empresa());
+        talentoExistente.setCelular(dto.celular());
+        talentoExistente.setCargo(dto.cargo());
         talentoExistente.setOcupacion(detalleService.calcularOcupacion(id));
         // Nota: Normalmente el 'usuario' (ID) no se modifica en un PUT porque es la llave primaria.
         

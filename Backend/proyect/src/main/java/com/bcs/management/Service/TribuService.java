@@ -29,8 +29,8 @@ public class TribuService {
     @Transactional 
     public Tribu guardar(TribuDTO dto){
         Tribu tri = new Tribu();
-        tri.setId_tribu(dto.getId_tribu());
-        tri.setNombre(dto.getNombre());
+        tri.setId_tribu(dto.id_tribu());
+        tri.setNombre(dto.nombre());
         return repository.save(tri);
     }
 
@@ -41,7 +41,7 @@ public class TribuService {
                 .orElseThrow(() -> new RuntimeException("No se puede actualizar. Tribu no encontrada con ID: " + id));
     
         // Actualizamos los campos basados en el DTO recibido
-        tribuExistente.setNombre(dto.getNombre());
+        tribuExistente.setNombre(dto.nombre());
         
         return repository.save(tribuExistente);
     }
