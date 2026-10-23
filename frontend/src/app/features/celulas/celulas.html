@@ -62,7 +62,13 @@
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"
+         class="row-clickable"
+         tabindex="0"
+         (click)="openDetalle(row)"
+         (keydown.enter)="openDetalle(row)"
+         (keydown.space)="openDetalle(row);$event.preventDefault()"
+        ></tr>
       </table>
     }
   </div>

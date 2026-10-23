@@ -73,5 +73,9 @@ public class TalentoCelulaService {
      public List<CelulaConteoDTO>ObtenerConteo () {
         return t_repo.obtenerConteoPorTodasLasCelulas();
     }
+
+    public List<TalentoCelula> obtenerPorCelula(Long idCelula) {
+        return t_repo.findByCelulaIdCelula(idCelula);
+    }
 }
 

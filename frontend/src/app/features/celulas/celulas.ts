@@ -8,6 +8,7 @@ import { Celula, CelulaChartData } from './celula.model';
 import { CelulaFormDialog } from './form/celula-form-dialog';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import {CelulaChart} from "./chart/celula-chart/celula-chart"
+import { Router } from '@angular/router';
 @Component({
   selector: 'app-celulas-feature',
   imports: [MatTableModule, MatIconModule,CelulaChart],
@@ -18,7 +19,7 @@ export class CelulasFeature implements OnInit {
   private readonly api = inject(CelulaApi);
   private readonly snack = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
-
+  private readonly router =inject(Router);
   readonly celulas = signal<Celula[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
@@ -52,6 +53,10 @@ load(): void {
       this.dataFormateada.set(formateado);
     },
   });
+}
+openDetalle(cel:Celula):void{
+  console.log(cel.nombre);
+  this.router.navigate(["/celula",cel.id_celula]);
 }
 
   openCreate(): void {
@@ -107,4 +112,5 @@ load(): void {
       panelClass: isError ? 'snack-error' : 'snack-success',
     });
   }
+
 }

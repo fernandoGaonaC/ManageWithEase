@@ -7,6 +7,7 @@ import { TalentoInfo } from './pages/talentos/talento-info/talento-info/talento-
 import { Celulas } from './pages/celulas/celulas';
 import { Tribus } from './pages/tribus/tribus';
 import { Soporte } from './pages/soporte/soporte';
+import { CelulaDetallePage } from './pages/celula-detalle/celula-detalle';
 export const routes: Routes = [
     {path:"", redirectTo:"home", pathMatch:"full"},
     {path:"home", component:Home},
@@ -16,5 +17,6 @@ export const routes: Routes = [
     {path:"celulas", component:Celulas},
     {path:"tribus",component:Tribus},
     {path:"soporte", component:Soporte},
-    {path:"talento/:usuario",component:TalentoInfo}
+    {path:"talento/:usuario",component:TalentoInfo},
+    {path:"celula/:id", component:CelulaDetallePage}
 ];

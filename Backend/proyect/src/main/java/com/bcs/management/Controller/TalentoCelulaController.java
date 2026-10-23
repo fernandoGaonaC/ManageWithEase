@@ -66,5 +66,10 @@ public TalentoCelulaController (TalentoCelulaService t_service){
         List<CelulaConteoDTO> estadisticas = t_service.ObtenerConteo();
           return ResponseEntity.ok(estadisticas);
     }
-    
+
+    @GetMapping("/celula/{idCelula}")
+    public ResponseEntity<List<TalentoCelula>> obtenerPorCelula(@PathVariable Long idCelula) {
+        List<TalentoCelula> lista = t_service.obtenerPorCelula(idCelula);
+        return ResponseEntity.ok(lista);
+    }
 }
