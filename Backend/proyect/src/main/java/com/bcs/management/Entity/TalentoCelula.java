@@ -21,4 +21,5 @@ public class TalentoCelula {
     @JoinColumn(name = "usuario", nullable = false)   
     private Talento talento;
     
+    private String RolCelula;
 }

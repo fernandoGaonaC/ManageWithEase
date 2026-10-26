@@ -15,14 +15,11 @@ import lombok.Setter;
 public class Tribu {
     @Id 
     private long id_tribu;
+    
     private String nombre;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_lider")
     private Talento lider;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_estratega")
-    private Talento estratega;
     
 }

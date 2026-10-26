@@ -25,7 +25,7 @@ public class TalentoService {
         return talentos;
     }
 
-    public Talento getTalentoById(String id) {
+    public Talento getTalentoById(Long id) {
         Talento talento = talentoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Talento no encontrado con el ID: " + id));
         recalcularOcupacion(talento);
@@ -51,7 +51,7 @@ public class TalentoService {
 
     // 1. CORREGIDO: Ahora recibe TalentoDTO y actualiza todos tus campos de negocio reales
     @Transactional
-    public Talento updateTalento(String id, TalentoDTO dto) {
+    public Talento updateTalento(Long id, TalentoDTO dto) {
         // Buscamos el talento en la base de datos usando el String ID (usuario)
         Talento talentoExistente = talentoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("No se puede actualizar. Talento no encontrado con ID: " + id));

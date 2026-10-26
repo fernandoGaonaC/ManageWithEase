@@ -25,7 +25,7 @@ public class TalentoController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Talento> obtenerTalentoPorId(@PathVariable("id") String id) { 
+    public ResponseEntity<Talento> obtenerTalentoPorId(@PathVariable("id") Long id) { 
         Talento talento = talentoService.getTalentoById(id);
         return new ResponseEntity<>(talento, HttpStatus.OK);
     }
@@ -37,7 +37,7 @@ public class TalentoController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Talento> actualizarTalentos(@PathVariable("id") String id, @RequestBody TalentoDTO talentoDTO) { 
+    public ResponseEntity<Talento> actualizarTalentos(@PathVariable("id") Long id, @RequestBody TalentoDTO talentoDTO) { 
         Talento talentoActualizado = talentoService.updateTalento(id, talentoDTO);
         return new ResponseEntity<>(talentoActualizado, HttpStatus.OK);
     }

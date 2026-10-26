@@ -18,8 +18,11 @@ public class Soporte {
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id_soporte;
+    
     private LocalDate fecha_inicio;
+    
     private LocalDate fecha_fin;
+    
     @ManyToOne (fetch = FetchType.LAZY)
     @JoinColumn (name = "id_talento", nullable = false)
     private Talento talento;

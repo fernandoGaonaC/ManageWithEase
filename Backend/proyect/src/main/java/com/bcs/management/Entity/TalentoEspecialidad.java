@@ -12,9 +12,11 @@ import lombok.Setter;
 @Table(name = "TalentoEspecialidad")
 @Getter @Setter 
 public class TalentoEspecialidad {
+
 @Id 
 @GeneratedValue (strategy = GenerationType.IDENTITY)
 private  Long id;
+
 @ManyToOne
 @JoinColumn(name="usuario",nullable = false)
 private Talento talento;
@@ -22,4 +24,5 @@ private Talento talento;
 @ManyToOne 
 @JoinColumn(name="Especialidad",nullable = false)
 private Especialidad especialidad;
+
 }

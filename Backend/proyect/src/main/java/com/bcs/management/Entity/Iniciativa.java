@@ -2,7 +2,9 @@ package com.bcs.management.Entity;
 
 import java.time.LocalDate;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType; 
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;  
@@ -16,15 +18,27 @@ import lombok.Setter;
 public class Iniciativa {
     
     @Id 
-    private long id_planview;
+    @GeneratedValue(strategy = GenerationType.IDENTITY) 
+    private long id;
+
+    private long planview;
+
     private String nombre;
+    
     private String estado;
+    
     private double personas;
+    
     private int capacidad;
+    
     private Double porcentaje_proyecto;
+    
     private String descripcion;
+    
     private String seguimiento;
+    
     private LocalDate fecha_inicio;
+    
     private LocalDate fecha_fin;
     
     @ManyToOne(fetch = FetchType.LAZY) 

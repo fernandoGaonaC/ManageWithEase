@@ -12,14 +12,14 @@ import com.bcs.management.Entity.DetalleIniciativa;
 @Repository
 public interface DetalleRepository extends JpaRepository<DetalleIniciativa, Long> {
 
-    @Query("SELECT d FROM DetalleIniciativa d WHERE d.iniciativa.id_planview = :idPlanview")
-    List<DetalleIniciativa> findByIniciativa(@Param("idPlanview") Long idPlanview);
+    @Query("SELECT d FROM DetalleIniciativa d WHERE d.iniciativa.id_iniciativa = :id_iniciativa")
+    List<DetalleIniciativa> findByIniciativa(@Param("id_iniciativa") Long id_iniciativa);
 
 
 
    
-    @Query("SELECT d FROM DetalleIniciativa d WHERE d.talento.usuario = :usuario")
-    List<DetalleIniciativa> findByTalento(@Param("usuario") String usuario);
+    @Query("SELECT d FROM DetalleIniciativa d WHERE d.talento.id = :id")
+    List<DetalleIniciativa> findByTalento(@Param("id") Long id);
 }
 
 

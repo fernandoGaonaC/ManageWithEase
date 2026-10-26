@@ -16,7 +16,7 @@ public class ProyectApplication {
 
 	@Bean
 	public OpenAPI customOpenAPI() {
-		// Al usar una ruta relativa "/", Swagger usará la URL del Codespace en lugar de localhost
+		
 		return new OpenAPI()
 				.servers(List.of(new Server().url("/").description("Entorno Desarrollo")));
 	}
