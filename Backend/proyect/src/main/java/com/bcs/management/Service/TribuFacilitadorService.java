@@ -1,35 +1,89 @@
 package com.bcs.management.Service;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.bcs.management.DTO.TribuFacilitadorDTO;
+import com.bcs.management.Entity.Talento;
+import com.bcs.management.Entity.Tribu;
+import com.bcs.management.Entity.TribuFacilitadores;
+import com.bcs.management.Repository.TalentoRepository;
 import com.bcs.management.Repository.TribuFacilitadoresRepository;
+import com.bcs.management.Repository.TribuRepository;
 
-import jakarta.transaction.Transactional;
-
-@Service 
+@Service
 public class TribuFacilitadorService {
-private final TribuFacilitadoresRepository t_repo;
-public TribuFacilitadorService(TribuFacilitadoresRepository t_repo){
-this.t_repo=t_repo;
-}
-    @Transactional 
-    public void Crear(){
-        t_repo.save(null);
-    }
-    public void ObtenerTodos(){
-        t_repo.findAll();
-    }
-    public void ObtenerPorID(){
-        t_repo.findById(null);
-    }
-    @Transactional 
-    public void Eliminar(){
-        t_repo.deleteAllById(null);
-    }
-    @Transactional 
-    public void Actualizar(){
-        t_repo.findById(null);
-        t_repo.save(null);
+
+    private final TribuFacilitadoresRepository repository;
+    private final TribuRepository tribuRepository;
+    private final TalentoRepository talentoRepository;
+
+    public TribuFacilitadorService(TribuFacilitadoresRepository repository,
+                                   TribuRepository tribuRepository,
+                                   TalentoRepository talentoRepository) {
+        this.repository = repository;
+        this.tribuRepository = tribuRepository;
+        this.talentoRepository = talentoRepository;
     }
 
+    @Transactional(readOnly = true)
+    public List<TribuFacilitadorResponseDTO> obtenerTodos() {
+        return repository.findAll().stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public TribuFacilitadorResponseDTO obtenerPorId(Long id) {
+        return toDTO(buscarEntidad(id));
+    }
+
+    @Transactional
+    public TribuFacilitadorResponseDTO crear(TribuFacilitadorDTO dto) {
+        TribuFacilitadores tribuFacilitador = new TribuFacilitadores();
+        aplicarCampos(tribuFacilitador, dto);
+
+        return toDTO(repository.save(tribuFacilitador));
+    }
+
+    @Transactional
+    public TribuFacilitadorResponseDTO actualizar(Long id, TribuFacilitadorDTO dto) {
+        TribuFacilitadores tribuFacilitador = buscarEntidad(id);
+        aplicarCampos(tribuFacilitador, dto);
+
+        return toDTO(repository.save(tribuFacilitador));
+    }
+
+    @Transactional
+    public void eliminar(Long id) {
+        if (!repository.existsById(id)) {
+            throw new RuntimeException("No se puede eliminar. Registro tribu-facilitador no encontrado con ID: " + id);
+        }
+        repository.deleteById(id);
+    }
+
+    private TribuFacilitadores buscarEntidad(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Registro tribu-facilitador no encontrado con ID: " + id));
+    }
+
+    private void aplicarCampos(TribuFacilitadores tribuFacilitador, TribuFacilitadorDTO dto) {
+        Tribu tribu = tribuRepository.findById(dto.id_tribu())
+                .orElseThrow(() -> new RuntimeException("No se encontró la tribu con ID: " + dto.id_tribu()));
+        Talento estratega = talentoRepository.findByUsuario(dto.id_estratega())
+                .orElseThrow(() -> new RuntimeException("No se encontró el talento estratega con usuario: " + dto.id_estratega()));
+
+        tribuFacilitador.setId_tribu(tribu);
+        tribuFacilitador.setId_estratega(estratega);
+    }
+
+    private TribuFacilitadorResponseDTO toDTO(TribuFacilitadores tribuFacilitador) {
+        return new TribuFacilitadorResponseDTO(
+                tribuFacilitador.getId(),
+                tribuFacilitador.getId_tribu().getId_tribu(),
+                tribuFacilitador.getId_estratega().getUsuario()
+        );
+    }
 }

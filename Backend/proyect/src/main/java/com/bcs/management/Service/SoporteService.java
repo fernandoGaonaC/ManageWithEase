@@ -1,71 +1,83 @@
 package com.bcs.management.Service;
 
 import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bcs.management.DTO.SoporteDTO;
+import com.bcs.management.DTO.SoporteResponseDTO;
 import com.bcs.management.Entity.Soporte;
 import com.bcs.management.Entity.Talento;
 import com.bcs.management.Repository.SoporteRepository;
 import com.bcs.management.Repository.TalentoRepository;
 
-@Service 
+@Service
 public class SoporteService {
 
     private final SoporteRepository repositorio;
-    private final TalentoRepository talentos_repo;
+    private final TalentoRepository talentoRepository;
 
-    public SoporteService(SoporteRepository repositorio, TalentoRepository talentos_repo) {
+    public SoporteService(SoporteRepository repositorio, TalentoRepository talentoRepository) {
         this.repositorio = repositorio;
-        this.talentos_repo = talentos_repo;
-    }  
-
-    public List<Soporte> getAllSoporte() {
-        return repositorio.findAll();
+        this.talentoRepository = talentoRepository;
     }
 
-    public Soporte getSoporteById(Long id) {
-        return repositorio.findById(id)
-                .orElseThrow(() -> new RuntimeException("Soporte no encontrado con el ID: " + id));
+    @Transactional(readOnly = true)
+    public List<SoporteResponseDTO> getAllSoporte() {
+        return repositorio.findAll().stream()
+                .map(this::toDTO)
+                .toList();
     }
 
-    @Transactional 
-    public Soporte createSoporte(SoporteDTO dto) {
-        Talento talento = talentos_repo.findById(dto.id_talento())
-                .orElseThrow(() -> new RuntimeException("No se ha encontrado el talento con este usuario: " + dto.id_talento()));
-        
+    @Transactional(readOnly = true)
+    public SoporteResponseDTO getSoporteById(Long id) {
+        return toDTO(buscarEntidad(id));
+    }
+
+    @Transactional
+    public SoporteResponseDTO createSoporte(SoporteDTO dto) {
         Soporte soporte = new Soporte();
-        soporte.setTalento(talento);        
-        soporte.setFecha_inicio(dto.fecha_inicio());
-        soporte.setFecha_fin(dto.fecha_fin());
-        
-        return repositorio.save(soporte);
+        aplicarCampos(soporte, dto);
+
+        return toDTO(repositorio.save(soporte));
     }
 
-    @Transactional 
-    public Soporte updateSoporte(Long id, SoporteDTO dto) {
-        // 1. Buscamos el soporte existente por el ID de la URL
-        Soporte soporteExistente = repositorio.findById(id)
-                .orElseThrow(() -> new RuntimeException("No se puede actualizar. Soporte no encontrado con ID: " + id));
-        
-        // 2. Buscamos el talento asociado que viene en el DTO por si cambió
-        Talento talento = talentos_repo.findById(dto.id_talento())
-                .orElseThrow(() -> new RuntimeException("No se ha encontrado el talento con este usuario: " + dto.id_talento()));
-        
-    
-        soporteExistente.setTalento(talento);
-        soporteExistente.setFecha_inicio(dto.fecha_inicio());
-        soporteExistente.setFecha_fin(dto.fecha_fin());
-        
-        return repositorio.save(soporteExistente);
+    @Transactional
+    public SoporteResponseDTO updateSoporte(Long id, SoporteDTO dto) {
+        Soporte soporte = buscarEntidad(id);
+        aplicarCampos(soporte, dto);
+
+        return toDTO(repositorio.save(soporte));
     }
 
-    @Transactional 
+    @Transactional
     public void deleteSoporte(Long id) {
         if (!repositorio.existsById(id)) {
             throw new RuntimeException("No se puede eliminar. Soporte no encontrado con ID: " + id);
         }
         repositorio.deleteById(id);
+    }
+
+    private Soporte buscarEntidad(Long id) {
+        return repositorio.findById(id)
+                .orElseThrow(() -> new RuntimeException("Soporte no encontrado con el ID: " + id));
+    }
+
+    private void aplicarCampos(Soporte soporte, SoporteDTO dto) {
+        Talento talento = talentoRepository.findByUsuario(dto.id_talento())
+                .orElseThrow(() -> new RuntimeException("No se ha encontrado el talento con usuario: " + dto.id_talento()));
+        soporte.setTalento(talento);
+        soporte.setFecha_inicio(dto.fecha_inicio());
+        soporte.setFecha_fin(dto.fecha_fin());
+    }
+
+    private SoporteResponseDTO toDTO(Soporte soporte) {
+        return new SoporteResponseDTO(
+                soporte.getId_soporte(),
+                soporte.getFecha_inicio(),
+                soporte.getFecha_fin(),
+                soporte.getTalento().getUsuario()
+        );
     }
 }

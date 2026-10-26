@@ -21,5 +21,4 @@ public class Tribu {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_lider")
     private Talento lider;
-    
 }

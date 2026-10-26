@@ -4,54 +4,83 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.bcs.management.DTO.TribuDTO;
+import com.bcs.management.DTO.Tribu.TribuRequest;
+import com.bcs.management.DTO.Tribu.TribuResponse;
+import com.bcs.management.Entity.Talento;
 import com.bcs.management.Entity.Tribu;
+import com.bcs.management.Mappers.TribuMapper;
+import com.bcs.management.Repository.TalentoRepository;
 import com.bcs.management.Repository.TribuRepository;
 
-@Service 
+@Service
 public class TribuService {
-    
+
     private final TribuRepository repository;
-    
-    public TribuService(TribuRepository repository){
+    private final TalentoRepository talentoRepository;
+    private final TribuMapper mapper; 
+
+   
+    public TribuService(TribuRepository repository, TalentoRepository talentoRepository, TribuMapper mapper) {
         this.repository = repository;
-    }
-  
-    public List<Tribu> getAllTribus(){
-        return repository.findAll();
+        this.talentoRepository = talentoRepository;
+        this.mapper = mapper;
     }
 
-    public Tribu getTribuById(Long id) {
+    @Transactional(readOnly = true)
+    public List<TribuResponse> getAllTribus() {
+        return repository.findAll().stream()
+                .map(mapper::toDTO) 
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public TribuResponse getTribuById(Long id) {
+        return mapper.toDTO(buscarEntidad(id)); 
+    }
+
+    @Transactional
+    public TribuResponse guardar(TribuRequest dto) {
+        
+        Tribu tribu = mapper.toEntity(dto);
+        
+    
+        tribu.setLider(resolverLider(dto.Lider()));
+
+        Tribu tribuGuardada = repository.save(tribu);
+        return mapper.toDTO(tribuGuardada);
+    }
+
+    @Transactional
+    public TribuResponse actualizarTribu(Long id, TribuRequest dto) { 
+        Tribu tribu = buscarEntidad(id);
+        
+
+        tribu.setNombre(dto.nombre());
+        tribu.setLider(resolverLider(dto.Lider()));
+
+        Tribu tribuActualizada = repository.save(tribu);
+        return mapper.toDTO(tribuActualizada);
+    }
+
+    @Transactional
+    public void eliminarTribu(long id) {
+        if (!repository.existsById(id)) {
+            throw new RuntimeException("No se puede eliminar. Tribu no encontrada con ID: " + id);
+        }
+        repository.deleteById(id);
+    }
+
+    private Tribu buscarEntidad(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Tribu no encontrada con el ID: " + id));
     }
 
-    @Transactional 
-    public Tribu guardar(TribuDTO dto){
-        Tribu tri = new Tribu();
-        tri.setId_tribu(dto.id_tribu());
-        tri.setNombre(dto.nombre());
-        return repository.save(tri);
-    }
-
- 
-    @Transactional 
-    public Tribu actualizarTribu(Long id, TribuDTO dto) {
-        Tribu tribuExistente = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("No se puede actualizar. Tribu no encontrada con ID: " + id));
-    
-        // Actualizamos los campos basados en el DTO recibido
-        tribuExistente.setNombre(dto.nombre());
-        
-        return repository.save(tribuExistente);
-    }
-
-    @Transactional 
-    public void eliminarTribu(long id){
-        if (!repository.existsById(id)) {
-            throw new RuntimeException("No se puede eliminar. Tribu no encontrada con ID: " + id);
+    // Corregido para recibir un Long, ya que tu TribuRequest envía un Long Lider
+    private Talento resolverLider(Long idLider) {
+        if (idLider == null) {
+            return null;
         }
-        
-        repository.deleteById(id);
+        return talentoRepository.findById(idLider)
+                .orElseThrow(() -> new RuntimeException("No se encontró el talento líder con ID: " + idLider));
     }
 }

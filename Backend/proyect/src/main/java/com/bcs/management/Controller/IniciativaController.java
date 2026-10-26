@@ -1,56 +1,56 @@
 package com.bcs.management.Controller;
 
 import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.bcs.management.DTO.IniciativaDTO;
-import com.bcs.management.Entity.Iniciativa;
+import com.bcs.management.DTO.IniciativaResponseDTO;
 import com.bcs.management.Service.IniciativaService;
 
-@RestController 
+@RestController
 @RequestMapping("api/iniciativa")
 public class IniciativaController {
-    
+
     private final IniciativaService service;
 
-    public IniciativaController(IniciativaService service){
+    public IniciativaController(IniciativaService service) {
         this.service = service;
     }
 
-    
     @GetMapping("/")
-    public ResponseEntity<List<Iniciativa>> listar(){
-        List<Iniciativa> iniciativas = service.getAllIniciativas();
-        return new ResponseEntity<>(iniciativas, HttpStatus.OK);
+    public ResponseEntity<List<IniciativaResponseDTO>> listar() {
+        return new ResponseEntity<>(service.getAllIniciativas(), HttpStatus.OK);
     }
 
-    
-    @GetMapping("/{id}")
-    public ResponseEntity<Iniciativa> buscarPorId(@PathVariable("id") long id){
-        Iniciativa iniciativa = service.getIniciativaById(id); 
-        return new ResponseEntity<>(iniciativa, HttpStatus.OK);
+    @GetMapping("/{idPlanview}")
+    public ResponseEntity<IniciativaResponseDTO> buscarPorId(@PathVariable("idPlanview") long idPlanview) {
+        return new ResponseEntity<>(service.getIniciativaById(idPlanview), HttpStatus.OK);
     }
 
-   
     @PostMapping("/")
-    public ResponseEntity<Iniciativa> agregar(@RequestBody IniciativaDTO iniciativa){
-        Iniciativa res = service.guardar(iniciativa);
-        return new ResponseEntity<>(res, HttpStatus.CREATED); 
+    public ResponseEntity<IniciativaResponseDTO> agregar(@RequestBody IniciativaDTO dto) {
+        return new ResponseEntity<>(service.guardar(dto), HttpStatus.CREATED);
     }
 
-  
-    @PutMapping("/{id}")
-    public ResponseEntity<Iniciativa> actualizar(@PathVariable long id, @RequestBody IniciativaDTO iniciativaDTO){
-        Iniciativa actualizada = service.actualizarIniciativa(id, iniciativaDTO); 
-        return new ResponseEntity<>(actualizada, HttpStatus.OK);
+    @PutMapping("/{idPlanview}")
+    public ResponseEntity<IniciativaResponseDTO> actualizar(@PathVariable("idPlanview") long idPlanview,
+                                                            @RequestBody IniciativaDTO dto) {
+        return new ResponseEntity<>(service.actualizarIniciativa(idPlanview, dto), HttpStatus.OK);
     }
 
-    
-    @DeleteMapping("/{id}") // Cambiado por la anotación moderna directa
-    public ResponseEntity<Void> eliminar(@PathVariable long id){
-        service.eliminarIniciativa(id);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT); 
+    @DeleteMapping("/{idPlanview}")
+    public ResponseEntity<Void> eliminar(@PathVariable("idPlanview") long idPlanview) {
+        service.eliminarIniciativa(idPlanview);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 }

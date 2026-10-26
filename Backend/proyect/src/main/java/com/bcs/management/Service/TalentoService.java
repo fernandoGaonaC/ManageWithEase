@@ -1,10 +1,12 @@
 package com.bcs.management.Service;
 
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.bcs.management.DTO.TalentoDTO;
+import com.bcs.management.DTO.TalentoResponseDTO;
 import com.bcs.management.Entity.Talento;
 import com.bcs.management.Repository.TalentoRepository;
 
@@ -19,59 +21,73 @@ public class TalentoService {
         this.detalleService = detalleService;
     }
 
-    public List<Talento> getAllTalentos() {
-        List<Talento> talentos = talentoRepository.findAll();
-        talentos.forEach(this::recalcularOcupacion);
-        return talentos;
+    @Transactional(readOnly = true)
+    public List<TalentoResponseDTO> getAllTalentos() {
+        return talentoRepository.findAll().stream()
+                .map(this::toDTO)
+                .toList();
     }
 
-    public Talento getTalentoById(Long id) {
-        Talento talento = talentoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Talento no encontrado con el ID: " + id));
-        recalcularOcupacion(talento);
-        return talento;
-    }
-
-    /** La ocupación es autocalculada: suma de la carga real del talento en sus iniciativas. */
-    private void recalcularOcupacion(Talento talento) {
-        talento.setOcupacion(detalleService.calcularOcupacion(talento.getUsuario()));
+    @Transactional(readOnly = true)
+    public TalentoResponseDTO getTalentoByUsuario(String usuario) {
+        return toDTO(buscarEntidad(usuario));
     }
 
     @Transactional
-    public Talento saveTalento(TalentoDTO dto) {
-        Talento tal = new Talento();
-        tal.setUsuario(dto.usuario());
-        tal.setNombre(dto.nombre());
-        tal.setEmpresa(dto.empresa());
-        tal.setCelular(dto.celular());
-        tal.setCargo(dto.cargo());
-        tal.setOcupacion(detalleService.calcularOcupacion(dto.usuario()));
-        return talentoRepository.save(tal);
-    }
-
-    // 1. CORREGIDO: Ahora recibe TalentoDTO y actualiza todos tus campos de negocio reales
-    @Transactional
-    public Talento updateTalento(Long id, TalentoDTO dto) {
-        // Buscamos el talento en la base de datos usando el String ID (usuario)
-        Talento talentoExistente = talentoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("No se puede actualizar. Talento no encontrado con ID: " + id));
-        
-        // Mapeamos los campos reales confirmados de tu DTO
-        talentoExistente.setNombre(dto.nombre());
-        talentoExistente.setEmpresa(dto.empresa());
-        talentoExistente.setCelular(dto.celular());
-        talentoExistente.setCargo(dto.cargo());
-        talentoExistente.setOcupacion(detalleService.calcularOcupacion(id));
-        // Nota: Normalmente el 'usuario' (ID) no se modifica en un PUT porque es la llave primaria.
-        
-        return talentoRepository.save(talentoExistente);
-    }
-
-    @Transactional 
-    public void deleteTalentoById(String id) {
-        if (!talentoRepository.existsById(id)) {
-            throw new RuntimeException("No se puede eliminar. Talento no encontrado con ID: " + id);
+    public TalentoResponseDTO saveTalento(TalentoDTO dto) {
+        if (dto.usuario() == null || dto.usuario().isBlank()) {
+            throw new RuntimeException("El usuario del talento es obligatorio.");
         }
-        talentoRepository.deleteById(id);
+        if (talentoRepository.existsByUsuario(dto.usuario())) {
+            throw new RuntimeException("Ya existe un talento con el usuario: " + dto.usuario());
+        }
+
+        Talento talento = new Talento();
+        talento.setUsuario(dto.usuario());
+        aplicarCampos(talento, dto);
+        talento.setOcupacion(0.0);
+
+        return toDTO(talentoRepository.save(talento));
+    }
+
+    @Transactional
+    public TalentoResponseDTO updateTalento(String usuario, TalentoDTO dto) {
+        Talento talento = buscarEntidad(usuario);
+        aplicarCampos(talento, dto);
+
+        return toDTO(talentoRepository.save(talento));
+    }
+
+    @Transactional
+    public void deleteTalentoByUsuario(String usuario) {
+        Talento talento = buscarEntidad(usuario);
+        talentoRepository.delete(talento);
+    }
+
+    private Talento buscarEntidad(String usuario) {
+        return talentoRepository.findByUsuario(usuario)
+                .orElseThrow(() -> new RuntimeException("Talento no encontrado con el usuario: " + usuario));
+    }
+
+    private void aplicarCampos(Talento talento, TalentoDTO dto) {
+        talento.setNombre(dto.nombre());
+        talento.setEmpresa(dto.empresa());
+        talento.setCelular(dto.celular());
+        talento.setCargo(dto.cargo());
+        talento.setRol(dto.rol());
+    }
+
+    private TalentoResponseDTO toDTO(Talento talento) {
+        double ocupacion = detalleService.calcularOcupacion(talento.getUsuario());
+        return new TalentoResponseDTO(
+                talento.getId(),
+                talento.getUsuario(),
+                talento.getNombre(),
+                talento.getEmpresa(),
+                talento.getCelular(),
+                ocupacion,
+                talento.getCargo(),
+                talento.getRol()
+        );
     }
 }

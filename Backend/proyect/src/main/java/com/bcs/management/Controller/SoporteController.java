@@ -1,46 +1,50 @@
 package com.bcs.management.Controller;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
 import com.bcs.management.DTO.SoporteDTO;
-import com.bcs.management.Entity.Soporte;
+import com.bcs.management.DTO.SoporteResponseDTO;
 import com.bcs.management.Service.SoporteService;
 
-@RestController 
+@RestController
 @RequestMapping("api/soporte")
 public class SoporteController {
-    
+
     private final SoporteService service;
-    
+
     public SoporteController(SoporteService service) {
         this.service = service;
     }
+
     @GetMapping("/")
-    public ResponseEntity<List<Soporte>> listar() {
-        List<Soporte> soportes = service.getAllSoporte();
-        return new ResponseEntity<>(soportes, HttpStatus.OK);
+    public ResponseEntity<List<SoporteResponseDTO>> listar() {
+        return new ResponseEntity<>(service.getAllSoporte(), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Soporte> obtenerPorId(@PathVariable Long id) {
-        Soporte soporte = service.getSoporteById(id); 
-        return new ResponseEntity<>(soporte, HttpStatus.OK);
+    public ResponseEntity<SoporteResponseDTO> obtenerPorId(@PathVariable Long id) {
+        return new ResponseEntity<>(service.getSoporteById(id), HttpStatus.OK);
     }
 
     @PostMapping("/")
-    public ResponseEntity<Soporte> crear(@RequestBody SoporteDTO soporteDTO) {
-        Soporte nuevoSoporte = service.createSoporte(soporteDTO);
-        return new ResponseEntity<>(nuevoSoporte, HttpStatus.CREATED);
+    public ResponseEntity<SoporteResponseDTO> crear(@RequestBody SoporteDTO dto) {
+        return new ResponseEntity<>(service.createSoporte(dto), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Soporte> actualizar(@PathVariable Long id, @RequestBody SoporteDTO soporteDTO) {
-        Soporte soporteActualizado = service.updateSoporte(id, soporteDTO);
-        return new ResponseEntity<>(soporteActualizado, HttpStatus.OK);
+    public ResponseEntity<SoporteResponseDTO> actualizar(@PathVariable Long id, @RequestBody SoporteDTO dto) {
+        return new ResponseEntity<>(service.updateSoporte(id, dto), HttpStatus.OK);
     }
 
     @DeleteMapping("/{id}")

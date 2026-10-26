@@ -1,73 +1,101 @@
 package com.bcs.management.Service;
 
-import java.util.List; // 1. Cambiado ArrayList por la interfaz List
+import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.bcs.management.DTO.CelulaDTO;
+import com.bcs.management.DTO.Celula.*;
 import com.bcs.management.Entity.Celula;
+import com.bcs.management.Entity.Talento;
 import com.bcs.management.Entity.Tribu;
 import com.bcs.management.Repository.CelulaRepository;
+import com.bcs.management.Repository.TalentoRepository;
 import com.bcs.management.Repository.TribuRepository;
 
-@Service 
+@Service
 public class CelulaService {
-    @Autowired 
+
     private final CelulaRepository repository;
     private final TribuRepository tribuRepository;
-    
-    public CelulaService(CelulaRepository repository, TribuRepository tribuRepository){
+    private final TalentoRepository talentoRepository;
+
+    public CelulaService(CelulaRepository repository,
+                         TribuRepository tribuRepository,
+                         TalentoRepository talentoRepository) {
         this.repository = repository;
         this.tribuRepository = tribuRepository;
+        this.talentoRepository = talentoRepository;
     }
 
-    // 2. Retorna una List limpia sin necesidad de hacer casteos forzados
-    public List<Celula> getAllCelulas(){
-        return repository.findAll();
+    @Transactional(readOnly = true)
+    public List<CelulaResponse> getAllCelulas() {
+        return repository.findAll().stream()
+                .map(this::toDTO)
+                .toList();
     }
 
-    // 3. Método para buscar por ID una sola célula (Útil para el controlador)
-    public Celula getCelulaById(Long id) {
-        return repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Célula no encontrada con ID: " + id));
+    @Transactional(readOnly = true)
+    public CelulaResponse getCelulaById(Long id) {
+        return toDTO(buscarEntidad(id));
     }
 
-    @Transactional 
-    public Celula guardar(CelulaDTO dto){
-        Tribu tribuExistente = tribuRepository.findById(dto.id_tribu())
-            .orElseThrow(() -> new RuntimeException("No se encontró la Tribu con ID: " + dto.id_tribu()));
-        
+    @Transactional
+    public CelulaRequest guardar(CelulaRequest dto) {
         Celula celula = new Celula();
-        celula.setId_celula(dto.id_celula());
         celula.setNombre(dto.nombre());
-        celula.setTribu(tribuExistente);
-        
-        return repository.save(celula);
+        celula.setTribu(resolverTribu(dto.id_tribu()));
+        celula.setId_Lider(resolverLider(dto.id_lider()));
+        celula.setTalentoRequerido(dto.talentoRequerido());
+
+        return toDTO(repository.save(celula));
     }
 
-    // 4. Se agrega el método Actualizar que faltaba implementar
-    @Transactional 
-    public Celula actualizar(Long id, CelulaDTO dto) {
-        Celula celulaExistente = repository.findById(id)
-            .orElseThrow(() -> new RuntimeException("No se puede actualizar. Célula no encontrada con ID: " + id));
-            
-        Tribu tribuExistente = tribuRepository.findById(dto.id_tribu())
-            .orElseThrow(() -> new RuntimeException("No se encontró la Tribu con ID: " + dto.id_tribu()));
-            
-        celulaExistente.setNombre(dto.nombre());
-        celulaExistente.setTribu(tribuExistente);
-        
-        return repository.save(celulaExistente);
+    @Transactional
+    public CelulaResponse actualizar(Long id, CelulaResponse dto) {
+        Celula celula = buscarEntidad(id);
+        celula.setNombre(dto.nombre());
+        celula.setTribu(resolverTribu(dto.id_tribu()));
+        celula.setId_Lider(resolverLider(dto.id_lider()));
+        celula.setTalentoRequerido(dto.talentoRequerido());
+
+        return toDTO(repository.save(celula));
     }
 
-    @Transactional 
-    public void eliminarCelula(long id){
-        // 5. Agregamos validación previa antes de eliminar
+    @Transactional
+    public void eliminarCelula(long id) {
         if (!repository.existsById(id)) {
             throw new RuntimeException("No se puede eliminar. Célula no encontrada con ID: " + id);
         }
         repository.deleteById(id);
+    }
+
+    private Celula buscarEntidad(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Célula no encontrada con ID: " + id));
+    }
+
+    private Tribu resolverTribu(long idTribu) {
+        return tribuRepository.findById(idTribu)
+                .orElseThrow(() -> new RuntimeException("No se encontró la Tribu con ID: " + idTribu));
+    }
+
+    private Talento resolverLider(String usuario) {
+        if (usuario == null || usuario.isBlank()) {
+            return null;
+        }
+        return talentoRepository.findByUsuario(usuario)
+                .orElseThrow(() -> new RuntimeException("No se encontró el talento líder con usuario: " + usuario));
+    }
+
+    private CelulaResponse toDTO(Celula celula) {
+        String idLider = celula.getId_Lider() != null ? celula.getId_Lider().getUsuario() : null;
+        return new CelulaResponseDTO(
+                celula.getId_celula(),
+                celula.getNombre(),
+                idLider,
+                celula.getTribu().getId_tribu(),
+                celula.getTalentoRequerido()
+        );
     }
 }

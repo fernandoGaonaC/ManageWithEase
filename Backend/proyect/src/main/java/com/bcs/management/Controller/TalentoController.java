@@ -1,14 +1,23 @@
 package com.bcs.management.Controller;
 
-import org.springframework.web.bind.annotation.*;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import com.bcs.management.Service.TalentoService;
-import com.bcs.management.DTO.TalentoDTO;
-import com.bcs.management.Entity.Talento;
 import java.util.List;
 
-@RestController 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.bcs.management.DTO.TalentoDTO;
+import com.bcs.management.DTO.TalentoResponseDTO;
+import com.bcs.management.Service.TalentoService;
+
+@RestController
 @RequestMapping("/api/talentos")
 public class TalentoController {
 
@@ -19,32 +28,29 @@ public class TalentoController {
     }
 
     @GetMapping("/")
-    public ResponseEntity<List<Talento>> obtenerTalentos() { 
-        List<Talento> talentos = talentoService.getAllTalentos();
-        return new ResponseEntity<>(talentos, HttpStatus.OK);
+    public ResponseEntity<List<TalentoResponseDTO>> obtenerTalentos() {
+        return new ResponseEntity<>(talentoService.getAllTalentos(), HttpStatus.OK);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<Talento> obtenerTalentoPorId(@PathVariable("id") Long id) { 
-        Talento talento = talentoService.getTalentoById(id);
-        return new ResponseEntity<>(talento, HttpStatus.OK);
+    @GetMapping("/{usuario}")
+    public ResponseEntity<TalentoResponseDTO> obtenerTalentoPorUsuario(@PathVariable("usuario") String usuario) {
+        return new ResponseEntity<>(talentoService.getTalentoByUsuario(usuario), HttpStatus.OK);
     }
 
     @PostMapping("/")
-    public ResponseEntity<Talento> agregarTalentos(@RequestBody TalentoDTO talento) {
-        Talento nuevoTalento = talentoService.saveTalento(talento);
-        return new ResponseEntity<>(nuevoTalento, HttpStatus.CREATED);
+    public ResponseEntity<TalentoResponseDTO> agregarTalentos(@RequestBody TalentoDTO dto) {
+        return new ResponseEntity<>(talentoService.saveTalento(dto), HttpStatus.CREATED);
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Talento> actualizarTalentos(@PathVariable("id") Long id, @RequestBody TalentoDTO talentoDTO) { 
-        Talento talentoActualizado = talentoService.updateTalento(id, talentoDTO);
-        return new ResponseEntity<>(talentoActualizado, HttpStatus.OK);
+    @PutMapping("/{usuario}")
+    public ResponseEntity<TalentoResponseDTO> actualizarTalentos(@PathVariable("usuario") String usuario,
+                                                                 @RequestBody TalentoDTO dto) {
+        return new ResponseEntity<>(talentoService.updateTalento(usuario, dto), HttpStatus.OK);
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminarTalentos(@PathVariable("id") String id) {
-        talentoService.deleteTalentoById(id);
+    @DeleteMapping("/{usuario}")
+    public ResponseEntity<Void> eliminarTalentos(@PathVariable("usuario") String usuario) {
+        talentoService.deleteTalentoByUsuario(usuario);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 }

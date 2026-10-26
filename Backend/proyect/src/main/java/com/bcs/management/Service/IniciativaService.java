@@ -3,102 +3,74 @@ package com.bcs.management.Service;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bcs.management.DTO.IniciativaDTO;
+import com.bcs.management.DTO.IniciativaResponseDTO;
 import com.bcs.management.Entity.Celula;
 import com.bcs.management.Entity.Iniciativa;
 import com.bcs.management.Entity.Talento;
+import com.bcs.management.Repository.CelulaRepository;
 import com.bcs.management.Repository.IniciativaRepository;
 import com.bcs.management.Repository.TalentoRepository;
-import com.bcs.management.Repository.CelulaRepository;
 
-@Service 
+@Service
 public class IniciativaService {
-    
+
     private final IniciativaRepository repository;
-    private final CelulaRepository cel_repo;
-    private final TalentoRepository tal_repo;
-    
-    public IniciativaService(IniciativaRepository repository, CelulaRepository cel_repo, TalentoRepository tal_repo) {
+    private final CelulaRepository celulaRepository;
+    private final TalentoRepository talentoRepository;
+
+    public IniciativaService(IniciativaRepository repository,
+                             CelulaRepository celulaRepository,
+                             TalentoRepository talentoRepository) {
         this.repository = repository;
-        this.cel_repo = cel_repo;
-        this.tal_repo = tal_repo;
-    }
-    
-    public List<Iniciativa> getAllIniciativas() {
-        List<Iniciativa> iniciativas = repository.findAll();
-        iniciativas.forEach(this::recalcularPorcentajeProyecto);
-        return iniciativas;
+        this.celulaRepository = celulaRepository;
+        this.talentoRepository = talentoRepository;
     }
 
-    public Iniciativa getIniciativaById(long id) {
-        Iniciativa iniciativa = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Iniciativa no encontrada con el ID: " + id));
-        recalcularPorcentajeProyecto(iniciativa);
-        return iniciativa;
+    @Transactional(readOnly = true)
+    public List<IniciativaResponseDTO> getAllIniciativas() {
+        return repository.findAll().stream()
+                .peek(this::recalcularPorcentajeProyecto)
+                .map(this::toDTO)
+                .toList();
     }
 
-    @Transactional 
-    public Iniciativa guardar(IniciativaDTO dto) {
-        Talento tal = tal_repo.findById(dto.id_talento())
-                .orElseThrow(() -> new RuntimeException("No se ha encontrado el talento"));
-        
-        // 1. CORREGIDO: Se añade el punto y coma faltante al final
-        Celula cel = cel_repo.findById(dto.id_celula())
-                .orElseThrow(() -> new RuntimeException("No se ha encontrado la célula correspondiente")); 
-        
-        Iniciativa ini = new Iniciativa();
-        ini.setId_planview(dto.id_planview());
-        ini.setNombre(dto.nombre());
-        ini.setEstado(dto.estado());
-        ini.setPersonas(dto.personas());
-        ini.setCapacidad(dto.capacidad());
-        ini.setDescripcion(dto.descripcion());
-        ini.setSeguimiento(dto.seguimiento());
-        ini.setFecha_inicio(dto.fecha_inicio());       
-        ini.setFecha_fin(dto.fecha_fin());
-        ini.setTalento(tal);
-        ini.setCelula(cel);
-        recalcularPorcentajeProyecto(ini);
-        
-        return repository.save(ini);
+    @Transactional(readOnly = true)
+    public IniciativaResponseDTO getIniciativaById(long idPlanview) {
+        return toDTO(buscarEntidad(idPlanview));
     }
 
-    @Transactional 
-   
-    public Iniciativa actualizarIniciativa(long id, IniciativaDTO dto) {
-        Iniciativa iniciativaExistente = repository.findById(id)
-                .orElseThrow(() -> new RuntimeException("No se puede actualizar. Iniciativa no encontrada con ID: " + id));
-        
-        Talento tal = tal_repo.findById(dto.id_talento())
-                .orElseThrow(() -> new RuntimeException("No se ha encontrado el talento para actualizar"));
-        
-        Celula cel = cel_repo.findById(dto.id_celula())
-                .orElseThrow(() -> new RuntimeException("No se ha encontrado la célula para actualizar"));
-        
-       
-        iniciativaExistente.setNombre(dto.nombre());
-        iniciativaExistente.setEstado(dto.estado());
-        iniciativaExistente.setPersonas(dto.personas());
-        iniciativaExistente.setCapacidad(dto.capacidad());
-        iniciativaExistente.setDescripcion(dto.descripcion());
-        iniciativaExistente.setSeguimiento(dto.seguimiento());
-        iniciativaExistente.setFecha_inicio(dto.fecha_inicio());       
-        iniciativaExistente.setFecha_fin(dto.fecha_fin());
-        iniciativaExistente.setTalento(tal);
-        iniciativaExistente.setCelula(cel);
-        recalcularPorcentajeProyecto(iniciativaExistente);
-        
-        return repository.save(iniciativaExistente);
+    @Transactional
+    public IniciativaResponseDTO guardar(IniciativaDTO dto) {
+        if (repository.existsByPlanview(dto.id_planview())) {
+            throw new RuntimeException("Ya existe una iniciativa con el ID Planview: " + dto.id_planview());
+        }
+
+        Iniciativa iniciativa = new Iniciativa();
+        iniciativa.setPlanview(dto.id_planview());
+        aplicarCampos(iniciativa, dto);
+
+        return toDTO(repository.save(iniciativa));
     }
 
-    /**
-     * Avance del proyecto = días transcurridos desde la fecha de inicio hasta hoy
-     * dividido entre la duración total del plazo (fecha_fin - fecha_inicio).
-     * Se acota al rango [0, 1]: si supera el 100% vale 1 y si es negativo vale 0.
-     */
+    @Transactional
+    public IniciativaResponseDTO actualizarIniciativa(long idPlanview, IniciativaDTO dto) {
+        Iniciativa iniciativa = buscarEntidad(idPlanview);
+        aplicarCampos(iniciativa, dto);
+
+        return toDTO(repository.save(iniciativa));
+    }
+
+    @Transactional
+    public void eliminarIniciativa(long idPlanview) {
+        Iniciativa iniciativa = buscarEntidad(idPlanview);
+        repository.delete(iniciativa);
+    }
+
     public double calcularPorcentajeProyecto(Iniciativa iniciativa) {
         LocalDate inicio = iniciativa.getFecha_inicio();
         LocalDate fin = iniciativa.getFecha_fin();
@@ -122,11 +94,55 @@ public class IniciativaService {
         iniciativa.setPorcentaje_proyecto(calcularPorcentajeProyecto(iniciativa));
     }
 
-    @Transactional 
-    public void eliminarIniciativa(long id) {
-        if (!repository.existsById(id)) {
-            throw new RuntimeException("No se puede eliminar. Iniciativa no encontrada con ID: " + id);
+    private Iniciativa buscarEntidad(long idPlanview) {
+        Iniciativa iniciativa = repository.findByPlanview(idPlanview)
+                .orElseThrow(() -> new RuntimeException("Iniciativa no encontrada con el ID Planview: " + idPlanview));
+        recalcularPorcentajeProyecto(iniciativa);
+        return iniciativa;
+    }
+
+    private void aplicarCampos(Iniciativa iniciativa, IniciativaDTO dto) {
+        iniciativa.setNombre(dto.nombre());
+        iniciativa.setEstado(dto.estado());
+        iniciativa.setPersonas(dto.personas());
+        iniciativa.setCapacidad(dto.capacidad());
+        iniciativa.setDescripcion(dto.descripcion());
+        iniciativa.setSeguimiento(dto.seguimiento());
+        iniciativa.setFecha_inicio(dto.fecha_inicio());
+        iniciativa.setFecha_fin(dto.fecha_fin());
+        iniciativa.setTalento(resolverTalento(dto.id_talento()));
+        iniciativa.setCelula(resolverCelula(dto.id_celula()));
+        recalcularPorcentajeProyecto(iniciativa);
+    }
+
+    private Talento resolverTalento(String usuario) {
+        return talentoRepository.findByUsuario(usuario)
+                .orElseThrow(() -> new RuntimeException("No se encontró el talento con usuario: " + usuario));
+    }
+
+    private Celula resolverCelula(Long idCelula) {
+        if (idCelula == null) {
+            throw new RuntimeException("El ID de la célula es obligatorio.");
         }
-        repository.deleteById(id);
+        return celulaRepository.findById(idCelula)
+                .orElseThrow(() -> new RuntimeException("No se encontró la célula con ID: " + idCelula));
+    }
+
+    private IniciativaResponseDTO toDTO(Iniciativa iniciativa) {
+        return new IniciativaResponseDTO(
+                iniciativa.getId(),
+                iniciativa.getPlanview(),
+                iniciativa.getNombre(),
+                iniciativa.getEstado(),
+                iniciativa.getPersonas(),
+                iniciativa.getCapacidad(),
+                iniciativa.getPorcentaje_proyecto(),
+                iniciativa.getDescripcion(),
+                iniciativa.getSeguimiento(),
+                iniciativa.getFecha_inicio(),
+                iniciativa.getFecha_fin(),
+                iniciativa.getTalento().getUsuario(),
+                iniciativa.getCelula().getId_celula()
+        );
     }
 }
