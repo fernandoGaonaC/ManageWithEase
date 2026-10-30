@@ -41,7 +41,17 @@
 
         <ng-container matColumnDef="tribu">
           <th mat-header-cell *matHeaderCellDef>Tribu</th>
-          <td mat-cell *matCellDef="let celula">{{ celula.tribu?.nombre ?? '—' }}</td>
+          <td mat-cell *matCellDef="let celula">{{ tribuNombre(celula) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="lider">
+          <th mat-header-cell *matHeaderCellDef>Líder</th>
+          <td mat-cell *matCellDef="let celula">{{ liderNombre(celula) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="talento_requerido">
+          <th mat-header-cell *matHeaderCellDef>Talentos requeridos</th>
+          <td mat-cell *matCellDef="let celula">{{ celula.talento_requerido }}</td>
         </ng-container>
 
         <ng-container matColumnDef="acciones">

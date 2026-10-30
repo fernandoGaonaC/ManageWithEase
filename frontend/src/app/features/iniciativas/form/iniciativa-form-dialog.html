@@ -50,11 +50,11 @@
       <mat-form-field appearance="outline">
         <mat-label>Lider</mat-label>
         <mat-select formControlName="id_talento">
-          @for (talento of talentos(); track talento.usuario) {
-            <mat-option [value]="talento.usuario">{{ talento.nombre }} ({{ talento.usuario }})</mat-option>
+          @for (talento of talentos(); track talento.id) {
+            <mat-option [value]="talento.id">{{ talento.nombre }} ({{ talento.usuario }})</mat-option>
           }
         </mat-select>
-        @if (form.controls.id_talento.hasError('required')) {
+        @if (form.controls.id_talento.hasError('min') || form.controls.id_talento.hasError('required')) {
           <mat-error>Selecciona un talento.</mat-error>
         }
       </mat-form-field>

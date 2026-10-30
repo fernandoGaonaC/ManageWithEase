@@ -5,8 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.bcs.management.DTO.DetalleIniciativaDTO;
-import com.bcs.management.DTO.DetalleIniciativaResponseDTO;
+import com.bcs.management.DTO.Detalle.DetalleRequest;
+import com.bcs.management.DTO.Detalle.DetalleResponse;
 import com.bcs.management.Entity.DetalleIniciativa;
 import com.bcs.management.Entity.Iniciativa;
 import com.bcs.management.Entity.Talento;
@@ -33,33 +33,33 @@ public class DetalleService {
     }
 
     @Transactional(readOnly = true)
-    public List<DetalleIniciativaResponseDTO> listarDetalles() {
+    public List<DetalleResponse> listarDetalles() {
         return detalleRepository.findAll().stream()
                 .map(this::toDTO)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<DetalleIniciativaResponseDTO> listarPorIniciativa(Long idPlanview) {
+    public List<DetalleResponse> listarPorIniciativa(Long idPlanview) {
         return detalleRepository.findByIniciativaPlanview(idPlanview).stream()
                 .map(this::toDTO)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public List<DetalleIniciativaResponseDTO> listarPorTalento(String usuario) {
-        return detalleRepository.findByTalentoUsuario(usuario).stream()
+    public List<DetalleResponse> listarPorTalento(Long idTalento) {
+        return detalleRepository.findByTalentoId(idTalento).stream()
                 .map(this::toDTO)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public DetalleIniciativaResponseDTO buscarPorId(Long id) {
+    public DetalleResponse buscarPorId(Long id) {
         return toDTO(buscarEntidad(id));
     }
 
     @Transactional
-    public DetalleIniciativaResponseDTO guardar(DetalleIniciativaDTO dto) {
+    public DetalleResponse guardar(DetalleRequest dto) {
         DetalleIniciativa detalle = new DetalleIniciativa();
         aplicarCampos(detalle, dto);
 
@@ -67,7 +67,7 @@ public class DetalleService {
     }
 
     @Transactional
-    public DetalleIniciativaResponseDTO actualizar(Long id, DetalleIniciativaDTO dto) {
+    public DetalleResponse actualizar(Long id, DetalleRequest dto) {
         DetalleIniciativa detalle = buscarEntidad(id);
         aplicarCampos(detalle, dto);
 
@@ -83,31 +83,31 @@ public class DetalleService {
     }
 
     @Transactional(readOnly = true)
-    public double calcularOcupacion(String usuario) {
-        return detalleRepository.findByTalentoUsuario(usuario).stream()
+    public double calcularOcupacion(Long idTalento) {
+        return detalleRepository.findByTalentoId(idTalento).stream()
                 .mapToDouble(detalle -> calcularCargaReal(
                         detalle.getPorcentaje_participacion(),
                         detalle.getIniciativa()))
                 .sum();
     }
 
-    public DetalleIniciativaResponseDTO toDTO(DetalleIniciativa detalle) {
-        return new DetalleIniciativaResponseDTO(
+    public DetalleResponse toDTO(DetalleIniciativa detalle) {
+        return new DetalleResponse(
                 detalle.getId(),
                 detalle.getIniciativa().getPlanview(),
-                detalle.getTalento().getUsuario(),
+                detalle.getTalento().getId(),
                 detalle.getPorcentaje_participacion(),
                 calcularCargaReal(detalle.getPorcentaje_participacion(), detalle.getIniciativa())
         );
     }
 
-    private void aplicarCampos(DetalleIniciativa detalle, DetalleIniciativaDTO dto) {
+    private void aplicarCampos(DetalleIniciativa detalle, DetalleRequest dto) {
         Iniciativa iniciativa = iniciativaRepository.findByPlanview(dto.id_planview())
                 .orElseThrow(() -> new RuntimeException("Iniciativa no encontrada con el ID Planview: " + dto.id_planview()));
-        Talento talento = talentoRepository.findByUsuario(dto.usuario())
-                .orElseThrow(() -> new RuntimeException("Talento no encontrado con el usuario: " + dto.usuario()));
+        Talento talento = talentoRepository.findById(dto.id_talento())
+                .orElseThrow(() -> new RuntimeException("Talento no encontrado con el ID: " + dto.id_talento()));
 
-        validarCargaDisponible(dto.usuario(), dto.porcentaje_participacion(), detalle.getId());
+        validarCargaDisponible(dto.id_talento(), dto.porcentaje_participacion(), detalle.getId());
 
         detalle.setIniciativa(iniciativa);
         detalle.setTalento(talento);
@@ -125,12 +125,12 @@ public class DetalleService {
         return porcentajeParticipacion * (1 - avance);
     }
 
-    private void validarCargaDisponible(String usuario, double porcentaje, Long idActual) {
+    private void validarCargaDisponible(Long idTalento, double porcentaje, Long idActual) {
         if (porcentaje < 0) {
             throw new RuntimeException("El porcentaje de participación no puede ser negativo.");
         }
 
-        double asignado = detalleRepository.findByTalentoUsuario(usuario).stream()
+        double asignado = detalleRepository.findByTalentoId(idTalento).stream()
                 .filter(detalle -> idActual == null || !idActual.equals(detalle.getId()))
                 .mapToDouble(DetalleIniciativa::getPorcentaje_participacion)
                 .sum();

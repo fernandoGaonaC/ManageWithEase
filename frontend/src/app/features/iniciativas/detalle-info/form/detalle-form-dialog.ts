@@ -45,7 +45,7 @@ export class DetalleFormDialog implements OnInit {
   readonly asignadoPrevio = signal(0);
 
   readonly form = this.fb.group({
-    usuario: this.fb.nonNullable.control('', [Validators.required]),
+    id_talento: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
     porcentaje_participacion: this.fb.nonNullable.control(0, [Validators.min(0)]),
   });
 
@@ -53,7 +53,7 @@ export class DetalleFormDialog implements OnInit {
     const detalle = this.data.detalle;
     if (detalle) {
       this.form.reset({
-        usuario: detalle.usuario,
+        id_talento: detalle.id_talento,
         porcentaje_participacion: detalle.porcentaje_participacion,
       });
     }
@@ -65,16 +65,16 @@ export class DetalleFormDialog implements OnInit {
       error: () => this.error.set('No se pudieron cargar los talentos disponibles.'),
     });
 
-    this.form.controls.usuario.valueChanges.subscribe((usuario) =>
-      this.actualizarDisponibilidad(usuario),
+    this.form.controls.id_talento.valueChanges.subscribe((idTalento) =>
+      this.actualizarDisponibilidad(idTalento),
     );
-    this.actualizarDisponibilidad(this.form.controls.usuario.value);
+    this.actualizarDisponibilidad(this.form.controls.id_talento.value);
   }
 
-  private actualizarDisponibilidad(usuario: string): void {
+  private actualizarDisponibilidad(idTalento: number): void {
     const control = this.form.controls.porcentaje_participacion;
 
-    if (!usuario) {
+    if (!idTalento) {
       this.disponible.set(null);
       this.asignadoPrevio.set(0);
       control.setValidators([Validators.min(0)]);
@@ -83,9 +83,9 @@ export class DetalleFormDialog implements OnInit {
     }
 
     const propioId = this.data.detalle?.id;
-    this.api.getDetallesPorTalento(usuario).subscribe({
+    this.api.getDetallesPorTalento(idTalento).subscribe({
       next: (detalles) => {
-        if (this.form.controls.usuario.value !== usuario) {
+        if (this.form.controls.id_talento.value !== idTalento) {
           return;
         }
 

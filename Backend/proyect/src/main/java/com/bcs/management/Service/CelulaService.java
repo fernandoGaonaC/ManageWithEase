@@ -5,7 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.bcs.management.DTO.Celula.*;
+import com.bcs.management.DTO.Celula.CelulaRequest;
+import com.bcs.management.DTO.Celula.CelulaResponse;
 import com.bcs.management.Entity.Celula;
 import com.bcs.management.Entity.Talento;
 import com.bcs.management.Entity.Tribu;
@@ -41,23 +42,23 @@ public class CelulaService {
     }
 
     @Transactional
-    public CelulaRequest guardar(CelulaRequest dto) {
+    public CelulaResponse guardar(CelulaRequest dto) {
         Celula celula = new Celula();
         celula.setNombre(dto.nombre());
         celula.setTribu(resolverTribu(dto.id_tribu()));
         celula.setId_Lider(resolverLider(dto.id_lider()));
-        celula.setTalentoRequerido(dto.talentoRequerido());
+        celula.setTalentoRequerido(dto.talento_requerido());
 
         return toDTO(repository.save(celula));
     }
 
     @Transactional
-    public CelulaResponse actualizar(Long id, CelulaResponse dto) {
+    public CelulaResponse actualizar(Long id, CelulaRequest dto) {
         Celula celula = buscarEntidad(id);
         celula.setNombre(dto.nombre());
         celula.setTribu(resolverTribu(dto.id_tribu()));
         celula.setId_Lider(resolverLider(dto.id_lider()));
-        celula.setTalentoRequerido(dto.talentoRequerido());
+        celula.setTalentoRequerido(dto.talento_requerido());
 
         return toDTO(repository.save(celula));
     }
@@ -80,17 +81,17 @@ public class CelulaService {
                 .orElseThrow(() -> new RuntimeException("No se encontró la Tribu con ID: " + idTribu));
     }
 
-    private Talento resolverLider(String usuario) {
-        if (usuario == null || usuario.isBlank()) {
+    private Talento resolverLider(Long idLider) {
+        if (idLider == null) {
             return null;
         }
-        return talentoRepository.findByUsuario(usuario)
-                .orElseThrow(() -> new RuntimeException("No se encontró el talento líder con usuario: " + usuario));
+        return talentoRepository.findById(idLider)
+                .orElseThrow(() -> new RuntimeException("No se encontró el talento líder con ID: " + idLider));
     }
 
     private CelulaResponse toDTO(Celula celula) {
-        String idLider = celula.getId_Lider() != null ? celula.getId_Lider().getUsuario() : null;
-        return new CelulaResponseDTO(
+        Long idLider = celula.getId_Lider() != null ? celula.getId_Lider().getId() : null;
+        return new CelulaResponse(
                 celula.getId_celula(),
                 celula.getNombre(),
                 idLider,

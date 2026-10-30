@@ -1,0 +1,43 @@
+<mat-card
+  class="card kpi-card"
+  [class.kpi-card-interactive]="!!link()"
+  [routerLink]="link() ?? null"
+>
+  <div class="kpi-header">
+    <div class="min-w-0 flex-1">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="kpi-label">{{ label() }}</span>
+        @if (badge()) {
+          <span [class]="badgeClasses()">{{ badge() }}</span>
+        }
+      </div>
+      <div class="kpi-value">{{ value() }}</div>
+      @if (subtitle()) {
+        <p class="mt-1 mb-0 text-xs text-muted">{{ subtitle() }}</p>
+      }
+    </div>
+
+    <span [class]="iconClasses()" aria-hidden="true">
+      <mat-icon>{{ icon() }}</mat-icon>
+    </span>
+  </div>
+
+  @if (clampedProgress() !== null) {
+    <div class="flex flex-col gap-1.5">
+      <div class="progress-track" role="progressbar" [attr.aria-valuenow]="clampedProgress()" aria-valuemin="0" aria-valuemax="100">
+        <div [class]="progressClasses()" [style.width.%]="clampedProgress()"></div>
+      </div>
+    </div>
+  }
+
+  @if (footerLabel() || footerValue()) {
+    <div class="kpi-footer">
+      @if (footerLabel()) {
+        <span>{{ footerLabel() }}</span>
+      }
+      @if (footerValue()) {
+        <span class="font-semibold text-ink">{{ footerValue() }}</span>
+      }
+    </div>
+  }
+</mat-card>

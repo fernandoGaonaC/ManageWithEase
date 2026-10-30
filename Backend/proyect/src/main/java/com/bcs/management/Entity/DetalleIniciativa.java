@@ -18,7 +18,7 @@ public class DetalleIniciativa {
     private Iniciativa iniciativa;
 
     @ManyToOne
-    @JoinColumn(name = "usuario", nullable = false)     
+    @JoinColumn(name = "id_talento", nullable = false)
     private Talento talento;
 
     private double porcentaje_participacion;

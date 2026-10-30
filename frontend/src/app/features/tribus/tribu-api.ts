@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../core/api.config';
-import { Tribu } from './tribu.model';
+import { Tribu, TribuPayload } from './tribu.model';
 
 @Service()
 export class TribuApi {
@@ -17,11 +17,11 @@ export class TribuApi {
     return this.http.get<Tribu>(`${this.baseUrl}/${id}`);
   }
 
-  create(tribu: Tribu): Observable<Tribu> {
+  create(tribu: TribuPayload): Observable<Tribu> {
     return this.http.post<Tribu>(`${this.baseUrl}/`, tribu);
   }
 
-  update(id: number, tribu: Tribu): Observable<Tribu> {
+  update(id: number, tribu: TribuPayload): Observable<Tribu> {
     return this.http.put<Tribu>(`${this.baseUrl}/${id}`, tribu);
   }
 

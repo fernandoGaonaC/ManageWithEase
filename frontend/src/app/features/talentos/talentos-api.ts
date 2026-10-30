@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../core/api.config';
-import { Talento } from './talento.model';
+import { Talento, TalentoPayload } from './talento.model';
 
 @Service()
 export class TalentoApi {
@@ -13,19 +13,19 @@ export class TalentoApi {
     return this.http.get<Talento[]>(`${this.baseUrl}/`);
   }
 
-  getTalento(usuario: string): Observable<Talento> {
-    return this.http.get<Talento>(`${this.baseUrl}/${usuario}`);
+  getTalento(id: number): Observable<Talento> {
+    return this.http.get<Talento>(`${this.baseUrl}/${id}`);
   }
 
-  create(talento: Talento): Observable<Talento> {
+  create(talento: TalentoPayload): Observable<Talento> {
     return this.http.post<Talento>(`${this.baseUrl}/`, talento);
   }
 
-  update(usuario: string, talento: Talento): Observable<Talento> {
-    return this.http.put<Talento>(`${this.baseUrl}/${usuario}`, talento);
+  update(id: number, talento: TalentoPayload): Observable<Talento> {
+    return this.http.put<Talento>(`${this.baseUrl}/${id}`, talento);
   }
 
-  delete(usuario: string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${usuario}`);
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 }

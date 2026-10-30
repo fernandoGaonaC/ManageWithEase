@@ -50,10 +50,9 @@ export class IniciativaFormDialog implements OnInit {
     nombre: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(120)]),
     estado: this.fb.nonNullable.control('Nueva', [Validators.required]),
     id_celula: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
-    id_talento: this.fb.nonNullable.control('', [Validators.required]),
+    id_talento: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
     personas: this.fb.nonNullable.control(0, [Validators.min(0)]),
     capacidad: this.fb.nonNullable.control(0, [Validators.min(0)]),
-    porcentaje_proyecto: this.fb.nonNullable.control(0, [Validators.min(0)]),
     fecha_inicio: this.fb.control<Date | null>(null),
     fecha_fin: this.fb.control<Date | null>(null),
     descripcion: this.fb.nonNullable.control(''),
@@ -67,11 +66,10 @@ export class IniciativaFormDialog implements OnInit {
         id_planview: iniciativa.id_planview,
         nombre: iniciativa.nombre,
         estado: iniciativa.estado,
-        id_celula: iniciativa.celula?.id_celula ?? 0,
-        id_talento: iniciativa.talento?.usuario ?? '',
+        id_celula: iniciativa.id_celula,
+        id_talento: iniciativa.id_talento,
         personas: iniciativa.personas,
         capacidad: iniciativa.capacidad,
-        porcentaje_proyecto: iniciativa.porcentaje_proyecto ?? 0,
         fecha_inicio: this.parseDate(iniciativa.fecha_inicio),
         fecha_fin: this.parseDate(iniciativa.fecha_fin),
         descripcion: iniciativa.descripcion ?? '',
@@ -128,7 +126,7 @@ export class IniciativaFormDialog implements OnInit {
   }
 
   /** Convierte `YYYY-MM-DD` (backend) a un Date local, sin desfase de zona horaria. */
-  private parseDate(value?: string): Date | null {
+  private parseDate(value?: string | null): Date | null {
     if (!value) {
       return null;
     }

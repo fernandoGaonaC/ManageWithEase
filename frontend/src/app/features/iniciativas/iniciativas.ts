@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe, PercentPipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
@@ -11,6 +11,10 @@ import { IniciativaFormDialog } from './form/iniciativa-form-dialog';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { estadoBadgeClass } from '../../shared/estado-badge';
 import { IniciativaChart } from './chart/iniciativa-chart/iniciativa-chart';
+import { CelulaApi } from '../celulas/celula-api';
+import { Celula } from '../celulas/celula.model';
+import { TalentoApi } from '../talentos/talentos-api';
+import { Talento } from '../talentos/talento.model';
 @Component({
   selector: 'app-iniciativas-feature',
   imports: [DatePipe, PercentPipe, MatTableModule, MatIconModule, IniciativaChart],
@@ -19,11 +23,15 @@ import { IniciativaChart } from './chart/iniciativa-chart/iniciativa-chart';
 })
 export class IniciativasFeature implements OnInit {
   private readonly api = inject(IniciativaApi);
+  private readonly celulaApi = inject(CelulaApi);
+  private readonly talentoApi = inject(TalentoApi);
   private readonly snack = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
 
   readonly iniciativas = signal<Iniciativa[]>([]);
+  readonly celulas = signal<Celula[]>([]);
+  readonly talentos = signal<Talento[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly columnas = [
@@ -38,8 +46,29 @@ export class IniciativasFeature implements OnInit {
     'acciones',
   ];
 
+  private readonly nombresCelula = computed(
+    () => new Map(this.celulas().map((celula) => [celula.id_celula, celula.nombre])),
+  );
+  private readonly nombresTalento = computed(
+    () => new Map(this.talentos().map((talento) => [talento.id, talento.nombre])),
+  );
+
   ngOnInit(): void {
     this.load();
+    this.celulaApi.getCelulas().subscribe({
+      next: (data) => this.celulas.set(data),
+    });
+    this.talentoApi.getTalentos().subscribe({
+      next: (data) => this.talentos.set(data),
+    });
+  }
+
+  celulaNombre(iniciativa: Iniciativa): string {
+    return this.nombresCelula().get(iniciativa.id_celula) ?? `Célula #${iniciativa.id_celula}`;
+  }
+
+  talentoNombre(iniciativa: Iniciativa): string {
+    return this.nombresTalento().get(iniciativa.id_talento) ?? `Talento #${iniciativa.id_talento}`;
   }
 
   load(): void {

@@ -8,6 +8,8 @@ import { Soporte } from './soporte.model';
 import { SoporteFormDialog } from './soporte-form-dialog';
 import { SoporteEventAction, SoporteEventData, SoporteEventDialog } from './soporte-event-dialog';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
+import { TalentoApi } from '../talentos/talentos-api';
+import { Talento } from '../talentos/talento.model';
 import { FullCalendarModule, CalendarOptions, EventClickInfo, EventInput } from '@fullcalendar/angular';
 import themePlugin from '@fullcalendar/angular/themes/monarch';
 import dayGridPlugin from '@fullcalendar/angular/daygrid';
@@ -20,25 +22,38 @@ import esLocale from 'fullcalendar/locales/es';
 })
 export class SoporteFeature implements OnInit {
   private readonly api = inject(SoporteApi);
+  private readonly talentoApi = inject(TalentoApi);
   private readonly snack = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
 
   readonly soportes = signal<Soporte[]>([]);
+  readonly talentos = signal<Talento[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly columnas = ['id_soporte', 'talento', 'fecha_inicio', 'fecha_fin', 'acciones'];
 
+  private readonly talentosPorId = computed(
+    () => new Map(this.talentos().map((talento) => [talento.id, talento])),
+  );
+
   readonly eventos = computed<EventInput[]>(() =>
-    this.soportes().map((soporte) => ({
-      id: String(soporte.id_soporte),
-      title: soporte.talento
-        ? `${soporte.talento.nombre} (${soporte.talento.empresa})`
-        : `Soporte #${soporte.id_soporte}`,
-      start: soporte.fecha_inicio,
-      end: siguienteDia(soporte.fecha_fin),
-      allDay: true,
-      extendedProps: { soporte },
-    })),
+    this.soportes()
+      .filter((soporte): soporte is Soporte & { fecha_inicio: string; fecha_fin: string } =>
+        Boolean(soporte.fecha_inicio && soporte.fecha_fin),
+      )
+      .map((soporte) => {
+        const talento = this.talentosPorId().get(soporte.id_talento);
+        return {
+          id: String(soporte.id_soporte),
+          title: talento
+            ? `${talento.nombre} (${talento.empresa})`
+            : `Soporte #${soporte.id_soporte}`,
+          start: soporte.fecha_inicio,
+          end: siguienteDia(soporte.fecha_fin),
+          allDay: true,
+          extendedProps: { soporte },
+        };
+      }),
   );
 
   calendarOptions: CalendarOptions = {
@@ -56,6 +71,9 @@ export class SoporteFeature implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    this.talentoApi.getTalentos().subscribe({
+      next: (data) => this.talentos.set(data),
+    });
   }
 
   load(): void {
@@ -81,7 +99,7 @@ export class SoporteFeature implements OnInit {
 
     this.dialog
       .open<SoporteEventDialog, SoporteEventData, SoporteEventAction | null>(SoporteEventDialog, {
-        data: { soporte },
+        data: { soporte, talento: this.talentosPorId().get(soporte.id_talento) ?? null },
         width: '460px',
         maxWidth: '95vw',
       })

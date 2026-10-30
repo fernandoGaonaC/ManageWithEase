@@ -5,8 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.bcs.management.DTO.EspecialidadDTO;
-import com.bcs.management.DTO.EspecialidadResponseDTO;
+import com.bcs.management.DTO.Especialidad.EspecialidadRequest;
+import com.bcs.management.DTO.Especialidad.EspecialidadResponse;
 import com.bcs.management.Entity.Especialidad;
 import com.bcs.management.Repository.EspecialidadRepository;
 
@@ -20,19 +20,19 @@ public class EspecialidadService {
     }
 
     @Transactional(readOnly = true)
-    public List<EspecialidadResponseDTO> obtenerTodos() {
+    public List<EspecialidadResponse> obtenerTodos() {
         return repository.findAll().stream()
                 .map(this::toDTO)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public EspecialidadResponseDTO obtenerPorId(Long id) {
+    public EspecialidadResponse obtenerPorId(Long id) {
         return toDTO(buscarEntidad(id));
     }
 
     @Transactional
-    public EspecialidadResponseDTO crear(EspecialidadDTO dto) {
+    public EspecialidadResponse crear(EspecialidadRequest dto) {
         Especialidad especialidad = new Especialidad();
         aplicarCampos(especialidad, dto);
 
@@ -40,7 +40,7 @@ public class EspecialidadService {
     }
 
     @Transactional
-    public EspecialidadResponseDTO actualizar(Long id, EspecialidadDTO dto) {
+    public EspecialidadResponse actualizar(Long id, EspecialidadRequest dto) {
         Especialidad especialidad = buscarEntidad(id);
         aplicarCampos(especialidad, dto);
 
@@ -60,13 +60,13 @@ public class EspecialidadService {
                 .orElseThrow(() -> new RuntimeException("Especialidad no encontrada con el ID: " + id));
     }
 
-    private void aplicarCampos(Especialidad especialidad, EspecialidadDTO dto) {
+    private void aplicarCampos(Especialidad especialidad, EspecialidadRequest dto) {
         especialidad.setNombre(dto.nombre());
         especialidad.setArea(dto.area());
     }
 
-    private EspecialidadResponseDTO toDTO(Especialidad especialidad) {
-        return new EspecialidadResponseDTO(
+    private EspecialidadResponse toDTO(Especialidad especialidad) {
+        return new EspecialidadResponse(
                 especialidad.getId(),
                 especialidad.getNombre(),
                 especialidad.getArea()

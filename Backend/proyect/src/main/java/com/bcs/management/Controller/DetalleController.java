@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.bcs.management.DTO.DetalleIniciativaDTO;
-import com.bcs.management.DTO.DetalleIniciativaResponseDTO;
+import com.bcs.management.DTO.Detalle.DetalleRequest;
+import com.bcs.management.DTO.Detalle.DetalleResponse;
 import com.bcs.management.Service.DetalleService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("api/detalle")
@@ -28,33 +30,33 @@ public class DetalleController {
     }
 
     @GetMapping("/")
-    public ResponseEntity<List<DetalleIniciativaResponseDTO>> listar() {
+    public ResponseEntity<List<DetalleResponse>> listar() {
         return new ResponseEntity<>(service.listarDetalles(), HttpStatus.OK);
     }
 
     @GetMapping("/iniciativa/{idPlanview}")
-    public ResponseEntity<List<DetalleIniciativaResponseDTO>> listarPorIniciativa(@PathVariable Long idPlanview) {
+    public ResponseEntity<List<DetalleResponse>> listarPorIniciativa(@PathVariable Long idPlanview) {
         return new ResponseEntity<>(service.listarPorIniciativa(idPlanview), HttpStatus.OK);
     }
 
-    @GetMapping("/conteo/{usuario}")
-    public ResponseEntity<List<DetalleIniciativaResponseDTO>> listarPorTalento(@PathVariable String usuario) {
-        return new ResponseEntity<>(service.listarPorTalento(usuario), HttpStatus.OK);
+    @GetMapping("/talento/{idTalento}")
+    public ResponseEntity<List<DetalleResponse>> listarPorTalento(@PathVariable Long idTalento) {
+        return new ResponseEntity<>(service.listarPorTalento(idTalento), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<DetalleIniciativaResponseDTO> buscar(@PathVariable Long id) {
+    public ResponseEntity<DetalleResponse> buscar(@PathVariable Long id) {
         return new ResponseEntity<>(service.buscarPorId(id), HttpStatus.OK);
     }
 
     @PostMapping("/")
-    public ResponseEntity<DetalleIniciativaResponseDTO> agregar(@RequestBody DetalleIniciativaDTO dto) {
+    public ResponseEntity<DetalleResponse> agregar(@Valid @RequestBody DetalleRequest dto) {
         return new ResponseEntity<>(service.guardar(dto), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<DetalleIniciativaResponseDTO> actualizar(@PathVariable Long id,
-                                                                   @RequestBody DetalleIniciativaDTO dto) {
+    public ResponseEntity<DetalleResponse> actualizar(@PathVariable Long id,
+                                                      @Valid @RequestBody DetalleRequest dto) {
         return new ResponseEntity<>(service.actualizar(id, dto), HttpStatus.OK);
     }
 

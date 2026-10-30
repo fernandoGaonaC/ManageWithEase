@@ -15,7 +15,7 @@ public interface DetalleRepository extends JpaRepository<DetalleIniciativa, Long
     @Query("SELECT d FROM DetalleIniciativa d WHERE d.iniciativa.planview = :planview")
     List<DetalleIniciativa> findByIniciativaPlanview(@Param("planview") Long planview);
 
-    @Query("SELECT d FROM DetalleIniciativa d WHERE d.talento.usuario = :usuario")
-    List<DetalleIniciativa> findByTalentoUsuario(@Param("usuario") String usuario);
+    @Query("SELECT d FROM DetalleIniciativa d WHERE d.talento.id = :idTalento")
+    List<DetalleIniciativa> findByTalentoId(@Param("idTalento") Long idTalento);
 
 }

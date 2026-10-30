@@ -29,11 +29,17 @@ export class DetalleInfo implements OnInit {
   readonly talentos = signal<Talento[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly columnas = ['usuario', 'porcentaje_participacion', 'carga_real', 'acciones'];
+  readonly columnas = ['id_talento', 'porcentaje_participacion', 'carga_real', 'acciones'];
 
-  private readonly nombresPorUsuario = computed(() => {
-    const map = new Map<string, string>();
-    this.talentos().forEach((talento) => map.set(talento.usuario, talento.nombre));
+  private readonly nombresPorId = computed(() => {
+    const map = new Map<number, string>();
+    this.talentos().forEach((talento) => map.set(talento.id, talento.nombre));
+    return map;
+  });
+
+  private readonly usuariosPorId = computed(() => {
+    const map = new Map<number, string>();
+    this.talentos().forEach((talento) => map.set(talento.id, talento.usuario));
     return map;
   });
 
@@ -50,8 +56,12 @@ export class DetalleInfo implements OnInit {
     });
   }
 
-  talentoNombre(usuario: string): string {
-    return this.nombresPorUsuario().get(usuario) ?? usuario;
+  talentoNombre(idTalento: number): string {
+    return this.nombresPorId().get(idTalento) ?? `Talento #${idTalento}`;
+  }
+
+  talentoUsuario(idTalento: number): string {
+    return this.usuariosPorId().get(idTalento) ?? '';
   }
 
   load(idIniciativa: number = this.idIniciativa()): void {
@@ -108,7 +118,7 @@ export class DetalleInfo implements OnInit {
       .open(ConfirmDialog, {
         data: {
           title: 'Eliminar detalle',
-          message: `¿Seguro que deseas eliminar la asignación de "${this.talentoNombre(detalle.usuario)}"?`,
+          message: `¿Seguro que deseas eliminar la asignación de "${this.talentoNombre(detalle.id_talento)}"?`,
         },
       })
       .afterClosed()

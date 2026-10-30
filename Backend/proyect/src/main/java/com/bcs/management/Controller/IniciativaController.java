@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.bcs.management.DTO.IniciativaDTO;
-import com.bcs.management.DTO.IniciativaResponseDTO;
+import com.bcs.management.DTO.Iniciativa.IniciativaRequest;
+import com.bcs.management.DTO.Iniciativa.IniciativaResponse;
 import com.bcs.management.Service.IniciativaService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("api/iniciativa")
@@ -28,23 +30,23 @@ public class IniciativaController {
     }
 
     @GetMapping("/")
-    public ResponseEntity<List<IniciativaResponseDTO>> listar() {
+    public ResponseEntity<List<IniciativaResponse>> listar() {
         return new ResponseEntity<>(service.getAllIniciativas(), HttpStatus.OK);
     }
 
     @GetMapping("/{idPlanview}")
-    public ResponseEntity<IniciativaResponseDTO> buscarPorId(@PathVariable("idPlanview") long idPlanview) {
+    public ResponseEntity<IniciativaResponse> buscarPorId(@PathVariable("idPlanview") long idPlanview) {
         return new ResponseEntity<>(service.getIniciativaById(idPlanview), HttpStatus.OK);
     }
 
     @PostMapping("/")
-    public ResponseEntity<IniciativaResponseDTO> agregar(@RequestBody IniciativaDTO dto) {
+    public ResponseEntity<IniciativaResponse> agregar(@Valid @RequestBody IniciativaRequest dto) {
         return new ResponseEntity<>(service.guardar(dto), HttpStatus.CREATED);
     }
 
     @PutMapping("/{idPlanview}")
-    public ResponseEntity<IniciativaResponseDTO> actualizar(@PathVariable("idPlanview") long idPlanview,
-                                                            @RequestBody IniciativaDTO dto) {
+    public ResponseEntity<IniciativaResponse> actualizar(@PathVariable("idPlanview") long idPlanview,
+                                                         @Valid @RequestBody IniciativaRequest dto) {
         return new ResponseEntity<>(service.actualizarIniciativa(idPlanview, dto), HttpStatus.OK);
     }
 

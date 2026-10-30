@@ -10,7 +10,6 @@ public class Especialidad {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    
     private String Nombre;
     
     private String Area;

@@ -1,16 +1,12 @@
 export interface TalentoCelula {
   id: number;
-  celula: {
-    id_celula: number;
-    nombre: string;
-  };
-  talento: {
-    usuario: string;
-    nombre: string;
-  };
+  id_celula: number;
+  id_talento: number;
+  rol_celula?: string | null;
 }
 
 export interface TalentoCelulaPayload {
   id_celula: number;
-  id_talento: string;
+  id_talento: number;
+  rol_celula?: string | null;
 }

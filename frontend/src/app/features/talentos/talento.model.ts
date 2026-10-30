@@ -1,8 +1,19 @@
 export interface Talento {
+  id: number;
   usuario: string;
   nombre: string;
   empresa: string;
-  canal: string;
   celular: string;
   ocupacion?: number | null;
+  cargo?: string | null;
+  rol?: string | null;
+}
+
+export interface TalentoPayload {
+  usuario: string;
+  nombre: string;
+  empresa: string;
+  celular: string;
+  cargo: string;
+  rol: string;
 }

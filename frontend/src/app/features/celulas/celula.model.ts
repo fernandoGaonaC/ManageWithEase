@@ -1,15 +1,16 @@
-import { Tribu } from '../tribus/tribu.model';
-
 export interface Celula {
   id_celula: number;
   nombre: string;
-  tribu?: Tribu;
+  id_lider: number | null;
+  id_tribu: number;
+  talento_requerido: number;
 }
 
 export interface CelulaPayload {
-  id_celula: number;
   nombre: string;
+  id_lider: number;
   id_tribu: number;
+  talento_requerido: number;
 }
 
 export interface ConteoCelula {

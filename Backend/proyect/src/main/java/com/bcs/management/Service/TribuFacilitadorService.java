@@ -5,7 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.bcs.management.DTO.TribuFacilitadorDTO;
+import com.bcs.management.DTO.TribuFacilitador.TribuFacilRequest;
+import com.bcs.management.DTO.TribuFacilitador.TribuFacilResponse;
 import com.bcs.management.Entity.Talento;
 import com.bcs.management.Entity.Tribu;
 import com.bcs.management.Entity.TribuFacilitadores;
@@ -29,19 +30,19 @@ public class TribuFacilitadorService {
     }
 
     @Transactional(readOnly = true)
-    public List<TribuFacilitadorResponseDTO> obtenerTodos() {
+    public List<TribuFacilResponse> obtenerTodos() {
         return repository.findAll().stream()
                 .map(this::toDTO)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public TribuFacilitadorResponseDTO obtenerPorId(Long id) {
+    public TribuFacilResponse obtenerPorId(Long id) {
         return toDTO(buscarEntidad(id));
     }
 
     @Transactional
-    public TribuFacilitadorResponseDTO crear(TribuFacilitadorDTO dto) {
+    public TribuFacilResponse crear(TribuFacilRequest dto) {
         TribuFacilitadores tribuFacilitador = new TribuFacilitadores();
         aplicarCampos(tribuFacilitador, dto);
 
@@ -49,7 +50,7 @@ public class TribuFacilitadorService {
     }
 
     @Transactional
-    public TribuFacilitadorResponseDTO actualizar(Long id, TribuFacilitadorDTO dto) {
+    public TribuFacilResponse actualizar(Long id, TribuFacilRequest dto) {
         TribuFacilitadores tribuFacilitador = buscarEntidad(id);
         aplicarCampos(tribuFacilitador, dto);
 
@@ -69,21 +70,21 @@ public class TribuFacilitadorService {
                 .orElseThrow(() -> new RuntimeException("Registro tribu-facilitador no encontrado con ID: " + id));
     }
 
-    private void aplicarCampos(TribuFacilitadores tribuFacilitador, TribuFacilitadorDTO dto) {
+    private void aplicarCampos(TribuFacilitadores tribuFacilitador, TribuFacilRequest dto) {
         Tribu tribu = tribuRepository.findById(dto.id_tribu())
                 .orElseThrow(() -> new RuntimeException("No se encontró la tribu con ID: " + dto.id_tribu()));
-        Talento estratega = talentoRepository.findByUsuario(dto.id_estratega())
-                .orElseThrow(() -> new RuntimeException("No se encontró el talento estratega con usuario: " + dto.id_estratega()));
+        Talento estratega = talentoRepository.findById(dto.id_estratega())
+                .orElseThrow(() -> new RuntimeException("No se encontró el talento estratega con ID: " + dto.id_estratega()));
 
         tribuFacilitador.setId_tribu(tribu);
         tribuFacilitador.setId_estratega(estratega);
     }
 
-    private TribuFacilitadorResponseDTO toDTO(TribuFacilitadores tribuFacilitador) {
-        return new TribuFacilitadorResponseDTO(
+    private TribuFacilResponse toDTO(TribuFacilitadores tribuFacilitador) {
+        return new TribuFacilResponse(
                 tribuFacilitador.getId(),
                 tribuFacilitador.getId_tribu().getId_tribu(),
-                tribuFacilitador.getId_estratega().getUsuario()
+                tribuFacilitador.getId_estratega().getId()
         );
     }
 }

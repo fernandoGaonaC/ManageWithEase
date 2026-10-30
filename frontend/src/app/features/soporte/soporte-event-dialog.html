@@ -5,9 +5,9 @@
     <div class="detail-item detail-item-full">
       <dt>Talento</dt>
       <dd>
-        {{ data.soporte.talento?.nombre ?? '—' }}
-        @if (data.soporte.talento?.empresa) {
-          <span class="detail-muted">· {{ data.soporte.talento?.empresa }}</span>
+        {{ data.talento?.nombre ?? 'Talento #' + data.soporte.id_talento }}
+        @if (data.talento?.empresa) {
+          <span class="detail-muted">· {{ data.talento?.empresa }}</span>
         }
       </dd>
     </div>

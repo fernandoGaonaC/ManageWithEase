@@ -1,0 +1,24 @@
+@if (error()) {
+  <div class="alert alert-error">
+    <mat-icon>error_outline</mat-icon>
+    <span>{{ error() }}</span>
+  </div>
+}
+
+<div class="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
+  @for (kpi of kpis(); track kpi.id) {
+    <app-kpi-card
+      [label]="kpi.label"
+      [value]="kpi.value"
+      [subtitle]="kpi.subtitle ?? null"
+      [icon]="kpi.icon"
+      [tone]="kpi.tone ?? 'accent'"
+      [progress]="kpi.progress ?? null"
+      [badge]="kpi.badge ?? null"
+      [badgeTone]="kpi.badgeTone ?? null"
+      [footerLabel]="kpi.footerLabel ?? null"
+      [footerValue]="kpi.footerValue ?? null"
+      [link]="kpi.link ?? null"
+    />
+  }
+</div>

@@ -36,8 +36,9 @@ export class TalentoFormDialog {
     usuario: ['', [Validators.required, Validators.maxLength(40)]],
     nombre: ['', [Validators.required, Validators.maxLength(80)]],
     empresa: ['', [Validators.required, Validators.maxLength(80)]],
-    canal: ['', Validators.maxLength(80)],
     celular: ['', Validators.maxLength(30)],
+    cargo: ['', Validators.maxLength(80)],
+    rol: ['', Validators.maxLength(80)],
   });
 
   constructor() {
@@ -47,8 +48,9 @@ export class TalentoFormDialog {
         usuario: talento.usuario,
         nombre: talento.nombre,
         empresa: talento.empresa,
-        canal: talento.canal,
         celular: talento.celular,
+        cargo: talento.cargo ?? '',
+        rol: talento.rol ?? '',
       });
       this.form.controls.usuario.disable();
     }
@@ -65,7 +67,7 @@ export class TalentoFormDialog {
     this.saving.set(true);
     this.error.set(null);
 
-    const request = talento ? this.api.update(talento.usuario, value) : this.api.create(value);
+    const request = talento ? this.api.update(talento.id, value) : this.api.create(value);
     request.subscribe({
       next: () => {
         this.saving.set(false);

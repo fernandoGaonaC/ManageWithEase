@@ -12,14 +12,14 @@
     <div class="field-grid">
       <mat-form-field appearance="outline" class="field-full">
         <mat-label>Talento</mat-label>
-        <mat-select formControlName="usuario">
-          @for (talento of talentos(); track talento.usuario) {
-            <mat-option [value]="talento.usuario"
+        <mat-select formControlName="id_talento">
+          @for (talento of talentos(); track talento.id) {
+            <mat-option [value]="talento.id"
               >{{ talento.nombre }} ({{ talento.usuario }})</mat-option
             >
           }
         </mat-select>
-        @if (form.controls.usuario.hasError('required')) {
+        @if (form.controls.id_talento.hasError('min') || form.controls.id_talento.hasError('required')) {
           <mat-error>Selecciona un talento.</mat-error>
         }
       </mat-form-field>

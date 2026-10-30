@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.bcs.management.DTO.CelulaEstrategaDTO;
-import com.bcs.management.DTO.CelulaEstrategaResponseDTO;
+import com.bcs.management.DTO.CelulaEstratega.C_EstrategaRequest;
+import com.bcs.management.DTO.CelulaEstratega.C_EstrategaResponse;
 import com.bcs.management.Service.CelulaEstrategaService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/celula-estratega")
@@ -28,23 +30,23 @@ public class CelulaEstrategaController {
     }
 
     @GetMapping("/")
-    public ResponseEntity<List<CelulaEstrategaResponseDTO>> listar() {
+    public ResponseEntity<List<C_EstrategaResponse>> listar() {
         return new ResponseEntity<>(service.obtenerTodos(), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CelulaEstrategaResponseDTO> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<C_EstrategaResponse> buscarPorId(@PathVariable Long id) {
         return new ResponseEntity<>(service.obtenerPorId(id), HttpStatus.OK);
     }
 
     @PostMapping("/")
-    public ResponseEntity<CelulaEstrategaResponseDTO> guardar(@RequestBody CelulaEstrategaDTO dto) {
+    public ResponseEntity<C_EstrategaResponse> guardar(@Valid @RequestBody C_EstrategaRequest dto) {
         return new ResponseEntity<>(service.crear(dto), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<CelulaEstrategaResponseDTO> actualizar(@PathVariable Long id,
-                                                                 @RequestBody CelulaEstrategaDTO dto) {
+    public ResponseEntity<C_EstrategaResponse> actualizar(@PathVariable Long id,
+                                                          @Valid @RequestBody C_EstrategaRequest dto) {
         return new ResponseEntity<>(service.actualizar(id, dto), HttpStatus.OK);
     }
 

@@ -7,8 +7,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.bcs.management.DTO.IniciativaDTO;
-import com.bcs.management.DTO.IniciativaResponseDTO;
+import com.bcs.management.DTO.Iniciativa.IniciativaRequest;
+import com.bcs.management.DTO.Iniciativa.IniciativaResponse;
 import com.bcs.management.Entity.Celula;
 import com.bcs.management.Entity.Iniciativa;
 import com.bcs.management.Entity.Talento;
@@ -32,7 +32,7 @@ public class IniciativaService {
     }
 
     @Transactional(readOnly = true)
-    public List<IniciativaResponseDTO> getAllIniciativas() {
+    public List<IniciativaResponse> getAllIniciativas() {
         return repository.findAll().stream()
                 .peek(this::recalcularPorcentajeProyecto)
                 .map(this::toDTO)
@@ -40,12 +40,12 @@ public class IniciativaService {
     }
 
     @Transactional(readOnly = true)
-    public IniciativaResponseDTO getIniciativaById(long idPlanview) {
+    public IniciativaResponse getIniciativaById(long idPlanview) {
         return toDTO(buscarEntidad(idPlanview));
     }
 
     @Transactional
-    public IniciativaResponseDTO guardar(IniciativaDTO dto) {
+    public IniciativaResponse guardar(IniciativaRequest dto) {
         if (repository.existsByPlanview(dto.id_planview())) {
             throw new RuntimeException("Ya existe una iniciativa con el ID Planview: " + dto.id_planview());
         }
@@ -58,7 +58,7 @@ public class IniciativaService {
     }
 
     @Transactional
-    public IniciativaResponseDTO actualizarIniciativa(long idPlanview, IniciativaDTO dto) {
+    public IniciativaResponse actualizarIniciativa(long idPlanview, IniciativaRequest dto) {
         Iniciativa iniciativa = buscarEntidad(idPlanview);
         aplicarCampos(iniciativa, dto);
 
@@ -101,7 +101,7 @@ public class IniciativaService {
         return iniciativa;
     }
 
-    private void aplicarCampos(Iniciativa iniciativa, IniciativaDTO dto) {
+    private void aplicarCampos(Iniciativa iniciativa, IniciativaRequest dto) {
         iniciativa.setNombre(dto.nombre());
         iniciativa.setEstado(dto.estado());
         iniciativa.setPersonas(dto.personas());
@@ -115,9 +115,9 @@ public class IniciativaService {
         recalcularPorcentajeProyecto(iniciativa);
     }
 
-    private Talento resolverTalento(String usuario) {
-        return talentoRepository.findByUsuario(usuario)
-                .orElseThrow(() -> new RuntimeException("No se encontró el talento con usuario: " + usuario));
+    private Talento resolverTalento(Long idTalento) {
+        return talentoRepository.findById(idTalento)
+                .orElseThrow(() -> new RuntimeException("No se encontró el talento con ID: " + idTalento));
     }
 
     private Celula resolverCelula(Long idCelula) {
@@ -128,8 +128,8 @@ public class IniciativaService {
                 .orElseThrow(() -> new RuntimeException("No se encontró la célula con ID: " + idCelula));
     }
 
-    private IniciativaResponseDTO toDTO(Iniciativa iniciativa) {
-        return new IniciativaResponseDTO(
+    private IniciativaResponse toDTO(Iniciativa iniciativa) {
+        return new IniciativaResponse(
                 iniciativa.getId(),
                 iniciativa.getPlanview(),
                 iniciativa.getNombre(),
@@ -141,7 +141,7 @@ public class IniciativaService {
                 iniciativa.getSeguimiento(),
                 iniciativa.getFecha_inicio(),
                 iniciativa.getFecha_fin(),
-                iniciativa.getTalento().getUsuario(),
+                iniciativa.getTalento().getId(),
                 iniciativa.getCelula().getId_celula()
         );
     }

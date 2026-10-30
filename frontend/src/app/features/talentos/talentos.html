@@ -42,9 +42,14 @@
           <td mat-cell *matCellDef="let talento">{{ talento.empresa }}</td>
         </ng-container>
 
-        <ng-container matColumnDef="canal">
-          <th mat-header-cell *matHeaderCellDef>Canal</th>
-          <td mat-cell *matCellDef="let talento">{{ talento.canal }}</td>
+        <ng-container matColumnDef="cargo">
+          <th mat-header-cell *matHeaderCellDef>Cargo</th>
+          <td mat-cell *matCellDef="let talento">{{ talento.cargo || '-' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="rol">
+          <th mat-header-cell *matHeaderCellDef>Rol</th>
+          <td mat-cell *matCellDef="let talento">{{ talento.rol || '-' }}</td>
         </ng-container>
 
         <ng-container matColumnDef="celular">

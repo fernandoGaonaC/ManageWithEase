@@ -14,9 +14,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.bcs.management.DTO.CelulaConteoDTO;
-import com.bcs.management.DTO.TalentoCelulaDTO;
-import com.bcs.management.DTO.TalentoCelulaResponseDTO;
+import com.bcs.management.DTO.TalentoCelula.TalentoCelulaRequest;
+import com.bcs.management.DTO.TalentoCelula.TalentoCelulaResponse;
 import com.bcs.management.Service.TalentoCelulaService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("api/talentoCel")
@@ -29,23 +31,23 @@ public class TalentoCelulaController {
     }
 
     @GetMapping("/")
-    public ResponseEntity<List<TalentoCelulaResponseDTO>> listar() {
+    public ResponseEntity<List<TalentoCelulaResponse>> listar() {
         return new ResponseEntity<>(service.listarTodo(), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TalentoCelulaResponseDTO> obtenerPorId(@PathVariable Long id) {
+    public ResponseEntity<TalentoCelulaResponse> obtenerPorId(@PathVariable Long id) {
         return new ResponseEntity<>(service.buscarPorId(id), HttpStatus.OK);
     }
 
     @PostMapping("/")
-    public ResponseEntity<TalentoCelulaResponseDTO> agregar(@RequestBody TalentoCelulaDTO dto) {
+    public ResponseEntity<TalentoCelulaResponse> agregar(@Valid @RequestBody TalentoCelulaRequest dto) {
         return new ResponseEntity<>(service.agregar(dto), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TalentoCelulaResponseDTO> actualizar(@PathVariable Long id,
-                                                               @RequestBody TalentoCelulaDTO dto) {
+    public ResponseEntity<TalentoCelulaResponse> actualizar(@PathVariable Long id,
+                                                            @Valid @RequestBody TalentoCelulaRequest dto) {
         return new ResponseEntity<>(service.actualizar(id, dto), HttpStatus.OK);
     }
 
@@ -61,7 +63,7 @@ public class TalentoCelulaController {
     }
 
     @GetMapping("/celula/{idCelula}")
-    public ResponseEntity<List<TalentoCelulaResponseDTO>> obtenerPorCelula(@PathVariable Long idCelula) {
+    public ResponseEntity<List<TalentoCelulaResponse>> obtenerPorCelula(@PathVariable Long idCelula) {
         return ResponseEntity.ok(service.obtenerPorCelula(idCelula));
     }
 }

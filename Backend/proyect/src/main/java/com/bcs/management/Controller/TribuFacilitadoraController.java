@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.bcs.management.DTO.TribuFacilitadorDTO;
-import com.bcs.management.DTO.TribuFacilitadorResponseDTO;
+import com.bcs.management.DTO.TribuFacilitador.TribuFacilRequest;
+import com.bcs.management.DTO.TribuFacilitador.TribuFacilResponse;
 import com.bcs.management.Service.TribuFacilitadorService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/tribu-facilitador")
@@ -28,23 +30,23 @@ public class TribuFacilitadoraController {
     }
 
     @GetMapping("/")
-    public ResponseEntity<List<TribuFacilitadorResponseDTO>> listar() {
+    public ResponseEntity<List<TribuFacilResponse>> listar() {
         return new ResponseEntity<>(service.obtenerTodos(), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TribuFacilitadorResponseDTO> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<TribuFacilResponse> buscarPorId(@PathVariable Long id) {
         return new ResponseEntity<>(service.obtenerPorId(id), HttpStatus.OK);
     }
 
     @PostMapping("/")
-    public ResponseEntity<TribuFacilitadorResponseDTO> guardar(@RequestBody TribuFacilitadorDTO dto) {
+    public ResponseEntity<TribuFacilResponse> guardar(@Valid @RequestBody TribuFacilRequest dto) {
         return new ResponseEntity<>(service.crear(dto), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TribuFacilitadorResponseDTO> actualizar(@PathVariable Long id,
-                                                                  @RequestBody TribuFacilitadorDTO dto) {
+    public ResponseEntity<TribuFacilResponse> actualizar(@PathVariable Long id,
+                                                         @Valid @RequestBody TribuFacilRequest dto) {
         return new ResponseEntity<>(service.actualizar(id, dto), HttpStatus.OK);
     }
 

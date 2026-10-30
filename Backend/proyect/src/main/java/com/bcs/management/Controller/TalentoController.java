@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.bcs.management.DTO.TalentoDTO;
-import com.bcs.management.DTO.TalentoResponseDTO;
+import com.bcs.management.DTO.Talento.TalentoRequest;
+import com.bcs.management.DTO.Talento.TalentoResponse;
 import com.bcs.management.Service.TalentoService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/talentos")
@@ -28,29 +30,29 @@ public class TalentoController {
     }
 
     @GetMapping("/")
-    public ResponseEntity<List<TalentoResponseDTO>> obtenerTalentos() {
+    public ResponseEntity<List<TalentoResponse>> obtenerTalentos() {
         return new ResponseEntity<>(talentoService.getAllTalentos(), HttpStatus.OK);
     }
 
-    @GetMapping("/{usuario}")
-    public ResponseEntity<TalentoResponseDTO> obtenerTalentoPorUsuario(@PathVariable("usuario") String usuario) {
-        return new ResponseEntity<>(talentoService.getTalentoByUsuario(usuario), HttpStatus.OK);
+    @GetMapping("/{id}")
+    public ResponseEntity<TalentoResponse> obtenerTalentoPorId(@PathVariable("id") Long id) {
+        return new ResponseEntity<>(talentoService.getTalentoById(id), HttpStatus.OK);
     }
 
     @PostMapping("/")
-    public ResponseEntity<TalentoResponseDTO> agregarTalentos(@RequestBody TalentoDTO dto) {
+    public ResponseEntity<TalentoResponse> agregarTalentos(@Valid @RequestBody TalentoRequest dto) {
         return new ResponseEntity<>(talentoService.saveTalento(dto), HttpStatus.CREATED);
     }
 
-    @PutMapping("/{usuario}")
-    public ResponseEntity<TalentoResponseDTO> actualizarTalentos(@PathVariable("usuario") String usuario,
-                                                                 @RequestBody TalentoDTO dto) {
-        return new ResponseEntity<>(talentoService.updateTalento(usuario, dto), HttpStatus.OK);
+    @PutMapping("/{id}")
+    public ResponseEntity<TalentoResponse> actualizarTalentos(@PathVariable("id") Long id,
+                                                              @Valid @RequestBody TalentoRequest dto) {
+        return new ResponseEntity<>(talentoService.updateTalento(id, dto), HttpStatus.OK);
     }
 
-    @DeleteMapping("/{usuario}")
-    public ResponseEntity<Void> eliminarTalentos(@PathVariable("usuario") String usuario) {
-        talentoService.deleteTalentoByUsuario(usuario);
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminarTalentos(@PathVariable("id") Long id) {
+        talentoService.deleteTalento(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 }

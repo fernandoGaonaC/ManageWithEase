@@ -13,8 +13,8 @@ import { TalentoInfoFeature } from '../../../../features/talentos/talento-info/t
 export class TalentoInfo {
   private readonly route = inject(ActivatedRoute);
 
-  readonly usuario = toSignal(
-    this.route.paramMap.pipe(map((params) => params.get('usuario') ?? '')),
-    { initialValue: '' },
+  readonly id = toSignal(
+    this.route.paramMap.pipe(map((params) => Number(params.get('id')))),
+    { initialValue: 0 },
   );
 }

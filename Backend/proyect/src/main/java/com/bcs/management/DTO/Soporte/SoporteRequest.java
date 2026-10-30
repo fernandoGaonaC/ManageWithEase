@@ -1,5 +1,26 @@
 package com.bcs.management.DTO.Soporte;
 
-public record SoporteRequest() {
+import java.time.LocalDate;
 
+import com.bcs.management.Entity.Soporte;
+
+import jakarta.validation.constraints.NotNull;
+
+public record SoporteRequest(
+    LocalDate fecha_inicio,
+
+    LocalDate fecha_fin,
+
+    /* ID del talento que recibe el soporte. */
+    @NotNull(message = "El ID del talento es obligatorio")
+    Long id_talento
+) {
+
+    /* Mapea los campos simples. El talento lo resuelve el servicio. */
+    public Soporte toEntity() {
+        Soporte soporte = new Soporte();
+        soporte.setFecha_inicio(fecha_inicio);
+        soporte.setFecha_fin(fecha_fin);
+        return soporte;
+    }
 }

@@ -5,8 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.bcs.management.DTO.TalentoEspecialidadDTO;
-import com.bcs.management.DTO.TalentoEspecialidadResponseDTO;
+import com.bcs.management.DTO.TalentoEspecialidad.TalentoEspecialRequest;
+import com.bcs.management.DTO.TalentoEspecialidad.TalentoEspecialResponse;
 import com.bcs.management.Entity.Especialidad;
 import com.bcs.management.Entity.Talento;
 import com.bcs.management.Entity.TalentoEspecialidad;
@@ -30,19 +30,19 @@ public class TalentoEspecialidadService {
     }
 
     @Transactional(readOnly = true)
-    public List<TalentoEspecialidadResponseDTO> obtenerTodos() {
+    public List<TalentoEspecialResponse> obtenerTodos() {
         return repository.findAll().stream()
                 .map(this::toDTO)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public TalentoEspecialidadResponseDTO obtenerPorId(Long id) {
+    public TalentoEspecialResponse obtenerPorId(Long id) {
         return toDTO(buscarEntidad(id));
     }
 
     @Transactional
-    public TalentoEspecialidadResponseDTO crear(TalentoEspecialidadDTO dto) {
+    public TalentoEspecialResponse crear(TalentoEspecialRequest dto) {
         TalentoEspecialidad talentoEspecialidad = new TalentoEspecialidad();
         aplicarCampos(talentoEspecialidad, dto);
 
@@ -50,7 +50,7 @@ public class TalentoEspecialidadService {
     }
 
     @Transactional
-    public TalentoEspecialidadResponseDTO actualizar(Long id, TalentoEspecialidadDTO dto) {
+    public TalentoEspecialResponse actualizar(Long id, TalentoEspecialRequest dto) {
         TalentoEspecialidad talentoEspecialidad = buscarEntidad(id);
         aplicarCampos(talentoEspecialidad, dto);
 
@@ -70,9 +70,9 @@ public class TalentoEspecialidadService {
                 .orElseThrow(() -> new RuntimeException("Registro talento-especialidad no encontrado con ID: " + id));
     }
 
-    private void aplicarCampos(TalentoEspecialidad talentoEspecialidad, TalentoEspecialidadDTO dto) {
-        Talento talento = talentoRepository.findByUsuario(dto.id_talento())
-                .orElseThrow(() -> new RuntimeException("No se encontró el talento con usuario: " + dto.id_talento()));
+    private void aplicarCampos(TalentoEspecialidad talentoEspecialidad, TalentoEspecialRequest dto) {
+        Talento talento = talentoRepository.findById(dto.id_talento())
+                .orElseThrow(() -> new RuntimeException("No se encontró el talento con ID: " + dto.id_talento()));
         Especialidad especialidad = especialidadRepository.findById(dto.id_especialidad())
                 .orElseThrow(() -> new RuntimeException("No se encontró la especialidad con ID: " + dto.id_especialidad()));
 
@@ -80,10 +80,10 @@ public class TalentoEspecialidadService {
         talentoEspecialidad.setEspecialidad(especialidad);
     }
 
-    private TalentoEspecialidadResponseDTO toDTO(TalentoEspecialidad talentoEspecialidad) {
-        return new TalentoEspecialidadResponseDTO(
+    private TalentoEspecialResponse toDTO(TalentoEspecialidad talentoEspecialidad) {
+        return new TalentoEspecialResponse(
                 talentoEspecialidad.getId(),
-                talentoEspecialidad.getTalento().getUsuario(),
+                talentoEspecialidad.getTalento().getId(),
                 talentoEspecialidad.getEspecialidad().getId()
         );
     }

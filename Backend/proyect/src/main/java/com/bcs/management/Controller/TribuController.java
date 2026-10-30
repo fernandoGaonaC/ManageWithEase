@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.bcs.management.DTO.TribuDTO;
-import com.bcs.management.DTO.TribuResponseDTO;
+import com.bcs.management.DTO.Tribu.TribuRequest;
+import com.bcs.management.DTO.Tribu.TribuResponse;
 import com.bcs.management.Service.TribuService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/tribu")
@@ -28,22 +30,23 @@ public class TribuController {
     }
 
     @GetMapping("/")
-    public ResponseEntity<List<TribuResponseDTO>> obtenerTribus() {
+    public ResponseEntity<List<TribuResponse>> obtenerTribus() {
         return new ResponseEntity<>(tribuService.getAllTribus(), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TribuResponseDTO> obtenerTribuPorId(@PathVariable("id") Long id) {
+    public ResponseEntity<TribuResponse> obtenerTribuPorId(@PathVariable("id") Long id) {
         return new ResponseEntity<>(tribuService.getTribuById(id), HttpStatus.OK);
     }
 
     @PostMapping("/")
-    public ResponseEntity<TribuResponseDTO> agregarTribu(@RequestBody TribuDTO dto) {
+    public ResponseEntity<TribuResponse> agregarTribu(@Valid @RequestBody TribuRequest dto) {
         return new ResponseEntity<>(tribuService.guardar(dto), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TribuResponseDTO> actualizarTribu(@PathVariable("id") Long id, @RequestBody TribuDTO dto) {
+    public ResponseEntity<TribuResponse> actualizarTribu(@PathVariable("id") Long id,
+                                                         @Valid @RequestBody TribuRequest dto) {
         return new ResponseEntity<>(tribuService.actualizarTribu(id, dto), HttpStatus.OK);
     }
 

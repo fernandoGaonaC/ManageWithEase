@@ -17,6 +17,6 @@ export const routes: Routes = [
     {path:"celulas", component:Celulas},
     {path:"tribus",component:Tribus},
     {path:"soporte", component:Soporte},
-    {path:"talento/:usuario",component:TalentoInfo},
+    {path:"talento/:id",component:TalentoInfo},
     {path:"celula/:id", component:CelulaDetallePage}
 ];

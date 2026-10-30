@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -7,6 +7,8 @@ import { TribuApi } from './tribu-api';
 import { Tribu } from './tribu.model';
 import { TribuFormDialog } from './tribu-form-dialog';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
+import { TalentoApi } from '../talentos/talentos-api';
+import { Talento } from '../talentos/talento.model';
 
 @Component({
   selector: 'app-tribus-feature',
@@ -16,16 +18,32 @@ import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 })
 export class TribusFeature implements OnInit {
   private readonly api = inject(TribuApi);
+  private readonly talentoApi = inject(TalentoApi);
   private readonly snack = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
 
   readonly tribus = signal<Tribu[]>([]);
+  readonly talentos = signal<Talento[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly columns = ['id_tribu', 'nombre', 'acciones'];
+  readonly columns = ['id_tribu', 'nombre', 'lider', 'acciones'];
+
+  private readonly nombresPorId = computed(
+    () => new Map(this.talentos().map((talento) => [talento.id, talento.nombre])),
+  );
 
   ngOnInit(): void {
     this.load();
+    this.talentoApi.getTalentos().subscribe({
+      next: (data) => this.talentos.set(data),
+    });
+  }
+
+  liderNombre(tribu: Tribu): string {
+    if (!tribu.id_lider) {
+      return 'Sin líder';
+    }
+    return this.nombresPorId().get(tribu.id_lider) ?? `Talento #${tribu.id_lider}`;
   }
 
   load(): void {

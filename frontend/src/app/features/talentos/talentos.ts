@@ -23,7 +23,7 @@ export class TalentosFeature implements OnInit {
   readonly talentos = signal<Talento[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly columns = ['usuario', 'nombre', 'empresa', 'canal', 'celular', 'ocupacion', 'acciones'];
+  readonly columns = ['usuario', 'nombre', 'empresa', 'cargo', 'rol', 'celular', 'ocupacion', 'acciones'];
 
   ngOnInit(): void {
     this.load();
@@ -43,9 +43,8 @@ export class TalentosFeature implements OnInit {
       },
     });
   }
-  openTalento(Talento: Talento): void {
-    console.log('flag');
-    this.router.navigate(['/talento', Talento.usuario]);
+  openTalento(talento: Talento): void {
+    this.router.navigate(['/talento', talento.id]);
   }
 
   openCreate(): void {
@@ -95,7 +94,7 @@ export class TalentosFeature implements OnInit {
         if (!confirmed) {
           return;
         }
-        this.api.delete(talento.usuario).subscribe({
+        this.api.delete(talento.id).subscribe({
           next: () => {
             this.notify('Talento eliminado.');
             this.load();

@@ -6,8 +6,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bcs.management.DTO.CelulaConteoDTO;
-import com.bcs.management.DTO.TalentoCelulaDTO;
-import com.bcs.management.DTO.TalentoCelulaResponseDTO;
+import com.bcs.management.DTO.TalentoCelula.TalentoCelulaRequest;
+import com.bcs.management.DTO.TalentoCelula.TalentoCelulaResponse;
 import com.bcs.management.Entity.Celula;
 import com.bcs.management.Entity.Talento;
 import com.bcs.management.Entity.TalentoCelula;
@@ -31,19 +31,19 @@ public class TalentoCelulaService {
     }
 
     @Transactional(readOnly = true)
-    public List<TalentoCelulaResponseDTO> listarTodo() {
+    public List<TalentoCelulaResponse> listarTodo() {
         return talentoCelulaRepository.findAll().stream()
                 .map(this::toDTO)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public TalentoCelulaResponseDTO buscarPorId(Long id) {
+    public TalentoCelulaResponse buscarPorId(Long id) {
         return toDTO(buscarEntidad(id));
     }
 
     @Transactional
-    public TalentoCelulaResponseDTO agregar(TalentoCelulaDTO dto) {
+    public TalentoCelulaResponse agregar(TalentoCelulaRequest dto) {
         TalentoCelula talentoCelula = new TalentoCelula();
         aplicarCampos(talentoCelula, dto);
 
@@ -51,7 +51,7 @@ public class TalentoCelulaService {
     }
 
     @Transactional
-    public TalentoCelulaResponseDTO actualizar(Long id, TalentoCelulaDTO dto) {
+    public TalentoCelulaResponse actualizar(Long id, TalentoCelulaRequest dto) {
         TalentoCelula talentoCelula = buscarEntidad(id);
         aplicarCampos(talentoCelula, dto);
 
@@ -72,7 +72,7 @@ public class TalentoCelulaService {
     }
 
     @Transactional(readOnly = true)
-    public List<TalentoCelulaResponseDTO> obtenerPorCelula(Long idCelula) {
+    public List<TalentoCelulaResponse> obtenerPorCelula(Long idCelula) {
         return talentoCelulaRepository.findByCelulaIdCelula(idCelula).stream()
                 .map(this::toDTO)
                 .toList();
@@ -83,22 +83,22 @@ public class TalentoCelulaService {
                 .orElseThrow(() -> new RuntimeException("No se ha encontrado el registro talento-célula con ID: " + id));
     }
 
-    private void aplicarCampos(TalentoCelula talentoCelula, TalentoCelulaDTO dto) {
+    private void aplicarCampos(TalentoCelula talentoCelula, TalentoCelulaRequest dto) {
         Celula celula = celulaRepository.findById(dto.id_celula())
                 .orElseThrow(() -> new RuntimeException("No se encontró la célula con ID: " + dto.id_celula()));
-        Talento talento = talentoRepository.findByUsuario(dto.id_talento())
-                .orElseThrow(() -> new RuntimeException("No se encontró el talento con usuario: " + dto.id_talento()));
+        Talento talento = talentoRepository.findById(dto.id_talento())
+                .orElseThrow(() -> new RuntimeException("No se encontró el talento con ID: " + dto.id_talento()));
 
         talentoCelula.setCelula(celula);
         talentoCelula.setTalento(talento);
-        talentoCelula.setRolCelula(dto.rolCelula());
+        talentoCelula.setRolCelula(dto.rol_celula());
     }
 
-    private TalentoCelulaResponseDTO toDTO(TalentoCelula talentoCelula) {
-        return new TalentoCelulaResponseDTO(
+    private TalentoCelulaResponse toDTO(TalentoCelula talentoCelula) {
+        return new TalentoCelulaResponse(
                 talentoCelula.getId(),
                 talentoCelula.getCelula().getId_celula(),
-                talentoCelula.getTalento().getUsuario(),
+                talentoCelula.getTalento().getId(),
                 talentoCelula.getRolCelula()
         );
     }

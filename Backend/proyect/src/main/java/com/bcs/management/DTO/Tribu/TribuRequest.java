@@ -1,15 +1,23 @@
 package com.bcs.management.DTO.Tribu;
 
+import com.bcs.management.Entity.Tribu;
+
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 public record TribuRequest(
-    @NotBlank(message = "debe tener un nombre valido") 
+    @NotBlank(message = "Debe tener un nombre válido")
+    @Size(max = 100, message = "El nombre no puede superar los 100 caracteres")
     String nombre,
-    @NotNull(message = "debe de estar asociado a un lider")
-    @Positive(message = "El ID del líder debe ser un número positivo") 
-    Long Lider
+
+    /* ID del talento que lidera la tribu. */
+    Long id_lider
 ) {
 
+    /* Mapea los campos simples. El líder lo resuelve el servicio. */
+    public Tribu toEntity() {
+        Tribu tribu = new Tribu();
+        tribu.setNombre(nombre);
+        return tribu;
+    }
 }

@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.bcs.management.DTO.TalentoEspecialidadDTO;
-import com.bcs.management.DTO.TalentoEspecialidadResponseDTO;
+import com.bcs.management.DTO.TalentoEspecialidad.TalentoEspecialRequest;
+import com.bcs.management.DTO.TalentoEspecialidad.TalentoEspecialResponse;
 import com.bcs.management.Service.TalentoEspecialidadService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/talento-especialidad")
@@ -28,23 +30,23 @@ public class TalentoEspecialidadController {
     }
 
     @GetMapping("/")
-    public ResponseEntity<List<TalentoEspecialidadResponseDTO>> listar() {
+    public ResponseEntity<List<TalentoEspecialResponse>> listar() {
         return new ResponseEntity<>(service.obtenerTodos(), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<TalentoEspecialidadResponseDTO> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<TalentoEspecialResponse> buscarPorId(@PathVariable Long id) {
         return new ResponseEntity<>(service.obtenerPorId(id), HttpStatus.OK);
     }
 
     @PostMapping("/")
-    public ResponseEntity<TalentoEspecialidadResponseDTO> guardar(@RequestBody TalentoEspecialidadDTO dto) {
+    public ResponseEntity<TalentoEspecialResponse> guardar(@Valid @RequestBody TalentoEspecialRequest dto) {
         return new ResponseEntity<>(service.crear(dto), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TalentoEspecialidadResponseDTO> actualizar(@PathVariable Long id,
-                                                                    @RequestBody TalentoEspecialidadDTO dto) {
+    public ResponseEntity<TalentoEspecialResponse> actualizar(@PathVariable Long id,
+                                                              @Valid @RequestBody TalentoEspecialRequest dto) {
         return new ResponseEntity<>(service.actualizar(id, dto), HttpStatus.OK);
     }
 

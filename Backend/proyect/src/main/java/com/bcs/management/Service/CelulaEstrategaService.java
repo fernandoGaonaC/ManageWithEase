@@ -5,8 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.bcs.management.DTO.CelulaEstrategaDTO;
-import com.bcs.management.DTO.CelulaEstrategaResponseDTO;
+import com.bcs.management.DTO.CelulaEstratega.C_EstrategaRequest;
+import com.bcs.management.DTO.CelulaEstratega.C_EstrategaResponse;
 import com.bcs.management.Entity.Celula;
 import com.bcs.management.Entity.CelulaEstrategas;
 import com.bcs.management.Entity.Talento;
@@ -30,19 +30,19 @@ public class CelulaEstrategaService {
     }
 
     @Transactional(readOnly = true)
-    public List<CelulaEstrategaResponseDTO> obtenerTodos() {
+    public List<C_EstrategaResponse> obtenerTodos() {
         return repository.findAll().stream()
                 .map(this::toDTO)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public CelulaEstrategaResponseDTO obtenerPorId(Long id) {
+    public C_EstrategaResponse obtenerPorId(Long id) {
         return toDTO(buscarEntidad(id));
     }
 
     @Transactional
-    public CelulaEstrategaResponseDTO crear(CelulaEstrategaDTO dto) {
+    public C_EstrategaResponse crear(C_EstrategaRequest dto) {
         CelulaEstrategas celulaEstratega = new CelulaEstrategas();
         aplicarCampos(celulaEstratega, dto);
 
@@ -50,7 +50,7 @@ public class CelulaEstrategaService {
     }
 
     @Transactional
-    public CelulaEstrategaResponseDTO actualizar(Long id, CelulaEstrategaDTO dto) {
+    public C_EstrategaResponse actualizar(Long id, C_EstrategaRequest dto) {
         CelulaEstrategas celulaEstratega = buscarEntidad(id);
         aplicarCampos(celulaEstratega, dto);
 
@@ -70,21 +70,21 @@ public class CelulaEstrategaService {
                 .orElseThrow(() -> new RuntimeException("Registro célula-estratega no encontrado con ID: " + id));
     }
 
-    private void aplicarCampos(CelulaEstrategas celulaEstratega, CelulaEstrategaDTO dto) {
+    private void aplicarCampos(CelulaEstrategas celulaEstratega, C_EstrategaRequest dto) {
         Celula celula = celulaRepository.findById(dto.id_celula())
                 .orElseThrow(() -> new RuntimeException("No se encontró la célula con ID: " + dto.id_celula()));
-        Talento estratega = talentoRepository.findByUsuario(dto.id_estratega())
-                .orElseThrow(() -> new RuntimeException("No se encontró el talento estratega con usuario: " + dto.id_estratega()));
+        Talento estratega = talentoRepository.findById(dto.id_estratega())
+                .orElseThrow(() -> new RuntimeException("No se encontró el talento estratega con ID: " + dto.id_estratega()));
 
         celulaEstratega.setId_celula(celula);
         celulaEstratega.setId_Estratega(estratega);
     }
 
-    private CelulaEstrategaResponseDTO toDTO(CelulaEstrategas celulaEstratega) {
-        return new CelulaEstrategaResponseDTO(
+    private C_EstrategaResponse toDTO(CelulaEstrategas celulaEstratega) {
+        return new C_EstrategaResponse(
                 celulaEstratega.getId(),
                 celulaEstratega.getId_celula().getId_celula(),
-                celulaEstratega.getId_Estratega().getUsuario()
+                celulaEstratega.getId_Estratega().getId()
         );
     }
 }

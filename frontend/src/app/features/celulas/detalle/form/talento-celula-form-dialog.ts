@@ -41,14 +41,14 @@ export class TalentoCelulaFormDialog implements OnInit {
   readonly error = signal<string | null>(null);
 
   readonly form = this.fb.group({
-    id_talento: this.fb.nonNullable.control('', [Validators.required]),
+    id_talento: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
   });
 
   constructor() {
     const talentoCelula = this.data.talentoCelula;
     if (talentoCelula) {
       this.form.reset({
-        id_talento: talentoCelula.talento?.usuario ?? '',
+        id_talento: talentoCelula.id_talento,
       });
     }
   }

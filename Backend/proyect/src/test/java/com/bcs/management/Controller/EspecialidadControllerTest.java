@@ -12,8 +12,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.bcs.management.DTO.EspecialidadDTO;
-import com.bcs.management.DTO.EspecialidadResponseDTO;
+import com.bcs.management.DTO.Especialidad.EspecialidadRequest;
+import com.bcs.management.DTO.Especialidad.EspecialidadResponse;
 import com.bcs.management.Service.EspecialidadService;
 
 @WebMvcTest(EspecialidadController.class)
@@ -27,8 +27,8 @@ class EspecialidadControllerTest {
 
     @Test
     void testCrear() throws Exception {
-        when(especialidadService.crear(any(EspecialidadDTO.class)))
-                .thenReturn(new EspecialidadResponseDTO(1L, "Backend", "Tecnología"));
+        when(especialidadService.crear(any(EspecialidadRequest.class)))
+                .thenReturn(new EspecialidadResponse(1L, "Backend", "Tecnología"));
 
         var jsonRequestBody = """
                 {

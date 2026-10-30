@@ -41,7 +41,7 @@ export class SoporteFormDialog implements OnInit {
   readonly error = signal<string | null>(null);
 
   readonly form = this.fb.group({
-    id_talento: this.fb.nonNullable.control('', [Validators.required]),
+    id_talento: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
     fecha_inicio: this.fb.control<Date | null>(null),
     fecha_fin: this.fb.control<Date | null>(null),
   });
@@ -50,7 +50,7 @@ export class SoporteFormDialog implements OnInit {
     const soporte = this.data.soporte;
     if (soporte) {
       this.form.reset({
-        id_talento: soporte.talento?.usuario ?? '',
+        id_talento: soporte.id_talento,
         fecha_inicio: this.parseDate(soporte.fecha_inicio),
         fecha_fin: this.parseDate(soporte.fecha_fin),
       });
@@ -98,7 +98,7 @@ export class SoporteFormDialog implements OnInit {
   }
 
   /** Convierte `YYYY-MM-DD` (backend) a un Date local, sin desfase de zona horaria. */
-  private parseDate(value?: string): Date | null {
+  private parseDate(value?: string | null): Date | null {
     if (!value) {
       return null;
     }

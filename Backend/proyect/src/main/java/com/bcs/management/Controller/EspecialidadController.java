@@ -13,9 +13,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.bcs.management.DTO.EspecialidadDTO;
-import com.bcs.management.DTO.EspecialidadResponseDTO;
+import com.bcs.management.DTO.Especialidad.EspecialidadRequest;
+import com.bcs.management.DTO.Especialidad.EspecialidadResponse;
 import com.bcs.management.Service.EspecialidadService;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/especialidades")
@@ -28,22 +30,23 @@ public class EspecialidadController {
     }
 
     @GetMapping("/")
-    public ResponseEntity<List<EspecialidadResponseDTO>> listar() {
+    public ResponseEntity<List<EspecialidadResponse>> listar() {
         return new ResponseEntity<>(service.obtenerTodos(), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<EspecialidadResponseDTO> buscarPorId(@PathVariable Long id) {
+    public ResponseEntity<EspecialidadResponse> buscarPorId(@PathVariable Long id) {
         return new ResponseEntity<>(service.obtenerPorId(id), HttpStatus.OK);
     }
 
     @PostMapping("/")
-    public ResponseEntity<EspecialidadResponseDTO> guardar(@RequestBody EspecialidadDTO dto) {
+    public ResponseEntity<EspecialidadResponse> guardar(@Valid @RequestBody EspecialidadRequest dto) {
         return new ResponseEntity<>(service.crear(dto), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<EspecialidadResponseDTO> actualizar(@PathVariable Long id, @RequestBody EspecialidadDTO dto) {
+    public ResponseEntity<EspecialidadResponse> actualizar(@PathVariable Long id,
+                                                           @Valid @RequestBody EspecialidadRequest dto) {
         return new ResponseEntity<>(service.actualizar(id, dto), HttpStatus.OK);
     }
 

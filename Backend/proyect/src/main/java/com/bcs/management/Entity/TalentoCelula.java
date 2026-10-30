@@ -18,7 +18,7 @@ public class TalentoCelula {
     private Celula celula;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "usuario", nullable = false)   
+    @JoinColumn(name = "id_talento", nullable = false)
     private Talento talento;
     
     private String RolCelula;

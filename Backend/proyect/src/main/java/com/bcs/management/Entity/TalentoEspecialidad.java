@@ -18,11 +18,11 @@ public class TalentoEspecialidad {
 private  Long id;
 
 @ManyToOne
-@JoinColumn(name="usuario",nullable = false)
+@JoinColumn(name="id_talento",nullable = false)
 private Talento talento;
 
 @ManyToOne 
-@JoinColumn(name="Especialidad",nullable = false)
+@JoinColumn(name="id_especialidad",nullable = false)
 private Especialidad especialidad;
 
 }

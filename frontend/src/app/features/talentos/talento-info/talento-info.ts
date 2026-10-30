@@ -23,7 +23,7 @@ export class TalentoInfoFeature {
   private readonly iniciativaApi = inject(IniciativaApi);
   private readonly router = inject(Router);
 
-  readonly usuario = input.required<string>();
+  readonly id = input.required<number>();
 
   readonly talento = signal<Talento | null>(null);
   readonly detalles = signal<Detalle[]>([]);
@@ -69,20 +69,20 @@ export class TalentoInfoFeature {
 
   constructor() {
     effect(() => {
-      const usuario = this.usuario();
-      if (usuario) {
-        this.load(usuario);
+      const id = this.id();
+      if (id) {
+        this.load(id);
       }
     });
   }
 
-  load(usuario: string = this.usuario()): void {
+  load(id: number = this.id()): void {
     this.loading.set(true);
     this.error.set(null);
 
     forkJoin({
-      talento: this.talentoApi.getTalento(usuario),
-      detalles: this.detalleApi.getDetallesPorTalento(usuario),
+      talento: this.talentoApi.getTalento(id),
+      detalles: this.detalleApi.getDetallesPorTalento(id),
       iniciativas: this.iniciativaApi.getIniciativas().pipe(catchError(() => of([]))),
     }).subscribe({
       next: ({ talento, detalles, iniciativas }) => {

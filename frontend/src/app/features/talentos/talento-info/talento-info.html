@@ -13,7 +13,7 @@
       <div>
         <h1 class="page-title">{{ talento()?.nombre ?? 'Talento' }}</h1>
         <p class="page-subtitle">
-          {{ talento()?.usuario ?? usuario() }} · Perfil y participación en iniciativas
+          {{ talento()?.usuario ?? '#' + id() }} · Perfil y participación en iniciativas
         </p>
       </div>
     </div>
@@ -52,12 +52,16 @@
             <dd>{{ t.empresa || '—' }}</dd>
           </div>
           <div class="detail-item">
-            <dt>Canal</dt>
-            <dd>{{ t.canal || '—' }}</dd>
+            <dt>Cargo</dt>
+            <dd>{{ t.cargo || '-' }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Rol</dt>
+            <dd>{{ t.rol || '-' }}</dd>
           </div>
           <div class="detail-item">
             <dt>Celular</dt>
-            <dd>{{ t.celular || '—' }}</dd>
+            <dd>{{ t.celular || '-' }}</dd>
           </div>
           <div class="detail-item">
             <dt>Ocupación</dt>

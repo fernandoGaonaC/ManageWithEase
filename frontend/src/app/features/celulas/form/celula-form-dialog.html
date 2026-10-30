@@ -11,14 +11,6 @@
 
     <div class="field-grid">
       <mat-form-field appearance="outline">
-        <mat-label>ID</mat-label>
-        <input matInput type="number" formControlName="id_celula" />
-        @if (form.controls.id_celula.hasError('required')) {
-          <mat-error>El ID es obligatorio.</mat-error>
-        }
-      </mat-form-field>
-
-      <mat-form-field appearance="outline">
         <mat-label>Nombre</mat-label>
         <input matInput formControlName="nombre" />
         @if (form.controls.nombre.hasError('required')) {
@@ -35,6 +27,26 @@
         </mat-select>
         @if (form.controls.id_tribu.hasError('min')) {
           <mat-error>Selecciona una tribu.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Líder</mat-label>
+        <mat-select formControlName="id_lider">
+          @for (talento of talentos(); track talento.id) {
+            <mat-option [value]="talento.id">{{ talento.nombre }} ({{ talento.usuario }})</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.id_lider.hasError('min') || form.controls.id_lider.hasError('required')) {
+          <mat-error>Selecciona un líder.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Talentos requeridos</mat-label>
+        <input matInput type="number" formControlName="talento_requerido" />
+        @if (form.controls.talento_requerido.hasError('min')) {
+          <mat-error>El número de talentos no puede ser negativo.</mat-error>
         }
       </mat-form-field>
     </div>

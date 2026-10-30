@@ -1,4 +1,4 @@
-import { Component, OnInit, effect, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, input, signal } from '@angular/core';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -30,6 +30,10 @@ export class CelulaDetalle implements OnInit {
   readonly error = signal<string | null>(null);
   readonly columnas = ['talento', 'acciones'];
 
+  private readonly talentosPorId = computed(
+    () => new Map(this.talentos().map((talento) => [talento.id, talento])),
+  );
+
   constructor() {
     effect(() => {
       const id = this.idCelula();
@@ -44,11 +48,11 @@ export class CelulaDetalle implements OnInit {
   }
 
   talentoNombre(tc: TalentoCelula): string {
-    return tc.talento?.nombre ?? tc.talento?.usuario ?? 'Desconocido';
+    return this.talentosPorId().get(tc.id_talento)?.nombre ?? `Talento #${tc.id_talento}`;
   }
 
   talentoUsuario(tc: TalentoCelula): string {
-    return tc.talento?.usuario ?? '';
+    return this.talentosPorId().get(tc.id_talento)?.usuario ?? '';
   }
 
   load(idCelula: number = this.idCelula()): void {

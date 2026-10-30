@@ -5,8 +5,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.bcs.management.DTO.TalentoDTO;
-import com.bcs.management.DTO.TalentoResponseDTO;
+import com.bcs.management.DTO.Talento.TalentoRequest;
+import com.bcs.management.DTO.Talento.TalentoResponse;
 import com.bcs.management.Entity.Talento;
 import com.bcs.management.Repository.TalentoRepository;
 
@@ -22,19 +22,19 @@ public class TalentoService {
     }
 
     @Transactional(readOnly = true)
-    public List<TalentoResponseDTO> getAllTalentos() {
+    public List<TalentoResponse> getAllTalentos() {
         return talentoRepository.findAll().stream()
                 .map(this::toDTO)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public TalentoResponseDTO getTalentoByUsuario(String usuario) {
-        return toDTO(buscarEntidad(usuario));
+    public TalentoResponse getTalentoById(Long id) {
+        return toDTO(buscarEntidad(id));
     }
 
     @Transactional
-    public TalentoResponseDTO saveTalento(TalentoDTO dto) {
+    public TalentoResponse saveTalento(TalentoRequest dto) {
         if (dto.usuario() == null || dto.usuario().isBlank()) {
             throw new RuntimeException("El usuario del talento es obligatorio.");
         }
@@ -51,25 +51,25 @@ public class TalentoService {
     }
 
     @Transactional
-    public TalentoResponseDTO updateTalento(String usuario, TalentoDTO dto) {
-        Talento talento = buscarEntidad(usuario);
+    public TalentoResponse updateTalento(Long id, TalentoRequest dto) {
+        Talento talento = buscarEntidad(id);
         aplicarCampos(talento, dto);
 
         return toDTO(talentoRepository.save(talento));
     }
 
     @Transactional
-    public void deleteTalentoByUsuario(String usuario) {
-        Talento talento = buscarEntidad(usuario);
+    public void deleteTalento(Long id) {
+        Talento talento = buscarEntidad(id);
         talentoRepository.delete(talento);
     }
 
-    private Talento buscarEntidad(String usuario) {
-        return talentoRepository.findByUsuario(usuario)
-                .orElseThrow(() -> new RuntimeException("Talento no encontrado con el usuario: " + usuario));
+    private Talento buscarEntidad(Long id) {
+        return talentoRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Talento no encontrado con el ID: " + id));
     }
 
-    private void aplicarCampos(Talento talento, TalentoDTO dto) {
+    private void aplicarCampos(Talento talento, TalentoRequest dto) {
         talento.setNombre(dto.nombre());
         talento.setEmpresa(dto.empresa());
         talento.setCelular(dto.celular());
@@ -77,9 +77,9 @@ public class TalentoService {
         talento.setRol(dto.rol());
     }
 
-    private TalentoResponseDTO toDTO(Talento talento) {
-        double ocupacion = detalleService.calcularOcupacion(talento.getUsuario());
-        return new TalentoResponseDTO(
+    private TalentoResponse toDTO(Talento talento) {
+        double ocupacion = detalleService.calcularOcupacion(talento.getId());
+        return new TalentoResponse(
                 talento.getId(),
                 talento.getUsuario(),
                 talento.getNombre(),

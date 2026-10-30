@@ -1,19 +1,17 @@
-import { Celula } from '../celulas/celula.model';
-import { Talento } from '../talentos/talento.model';
-
 export interface Iniciativa {
+  id: number;
   id_planview: number;
   nombre: string;
   estado: string;
   personas: number;
   capacidad: number;
   porcentaje_proyecto?: number | null;
-  descripcion: string;
-  seguimiento: string;
-  fecha_inicio: string;
-  fecha_fin: string;
-  celula?: Celula;
-  talento?: Talento;
+  descripcion: string | null;
+  seguimiento: string | null;
+  fecha_inicio: string | null;
+  fecha_fin: string | null;
+  id_talento: number;
+  id_celula: number;
 }
 
 export interface IniciativaPayload {
@@ -22,11 +20,10 @@ export interface IniciativaPayload {
   estado: string;
   personas: number;
   capacidad: number;
-  porcentaje_proyecto: number | null;
   descripcion: string;
   seguimiento: string;
   fecha_inicio: string | null;
   fecha_fin: string | null;
-  id_talento: string;
+  id_talento: number;
   id_celula: number;
 }

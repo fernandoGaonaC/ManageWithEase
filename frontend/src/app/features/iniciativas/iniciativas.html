@@ -60,12 +60,12 @@
 
           <ng-container matColumnDef="celula">
             <th mat-header-cell *matHeaderCellDef>Célula</th>
-            <td mat-cell *matCellDef="let iniciativa">{{ iniciativa.celula?.nombre ?? '—' }}</td>
+            <td mat-cell *matCellDef="let iniciativa">{{ celulaNombre(iniciativa) }}</td>
           </ng-container>
 
           <ng-container matColumnDef="talento">
             <th mat-header-cell *matHeaderCellDef>Líder</th>
-            <td mat-cell *matCellDef="let iniciativa">{{ iniciativa.talento?.nombre ?? '—' }}</td>
+            <td mat-cell *matCellDef="let iniciativa">{{ talentoNombre(iniciativa) }}</td>
           </ng-container>
 
           <ng-container matColumnDef="fecha_inicio">

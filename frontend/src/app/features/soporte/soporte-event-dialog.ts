@@ -3,11 +3,13 @@ import { DatePipe } from '@angular/common';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { Soporte } from './soporte.model';
+import { Talento } from '../talentos/talento.model';
 
 export type SoporteEventAction = 'edit' | 'delete';
 
 export interface SoporteEventData {
   soporte: Soporte;
+  talento: Talento | null;
 }
 
 @Component({
