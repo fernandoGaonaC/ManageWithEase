@@ -47,8 +47,8 @@ export class TalentoFormDialog {
       this.form.reset({
         usuario: talento.usuario,
         nombre: talento.nombre,
-        empresa: talento.empresa,
-        celular: talento.celular,
+        empresa: talento.empresa ?? '',
+        celular: talento.celular ?? '',
         cargo: talento.cargo ?? '',
         rol: talento.rol ?? '',
       });

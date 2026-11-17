@@ -47,10 +47,7 @@ export class Dashboard implements OnInit {
     // 1. KPI: Dotación de células
     const conteoMap = new Map(conteos.map((c) => [c.idCelula, c.totalTalentos]));
     const totalRequeridos = celulas.reduce((acc, c) => acc + (c.talento_requerido ?? 0), 0);
-    const totalAsignados = celulas.reduce(
-      (acc, c) => acc + (conteoMap.get(c.id_celula) ?? 0),
-      0,
-    );
+    const totalAsignados = celulas.reduce((acc, c) => acc + (conteoMap.get(c.id_celula) ?? 0), 0);
     const coberturaCelulas =
       totalRequeridos > 0 ? Math.round((totalAsignados / totalRequeridos) * 100) : 0;
     const deficitTotal = celulas.reduce((acc, c) => {
@@ -87,8 +84,7 @@ export class Dashboard implements OnInit {
               100,
           )
         : 0;
-    const iniciativasTone: KpiTone =
-      vencidas > 0 ? 'danger' : enRiesgo > 0 ? 'warning' : 'accent';
+    const iniciativasTone: KpiTone = vencidas > 0 ? 'danger' : enRiesgo > 0 ? 'warning' : 'accent';
 
     // 3. KPI: Capacidad y carga de talento
     const ocupaciones = talentos.map((t) => Math.max(0, t.ocupacion ?? 0));
@@ -104,18 +100,20 @@ export class Dashboard implements OnInit {
     // 4. KPI: Guardia y soporte activo hoy
     const ocupacionPorTalento = new Map(talentos.map((t) => [t.id, t.ocupacion ?? 0]));
     const guardiasHoy = soportes.filter(
-      (s) => s.fecha_inicio <= hoy && s.fecha_fin >= hoy,
+      (s) =>
+        s.fecha_inicio != null &&
+        s.fecha_fin != null &&
+        s.fecha_inicio <= hoy &&
+        s.fecha_fin >= hoy,
     );
-    const proximosTurnos = soportes.filter((s) => s.fecha_inicio > hoy).length;
+    const proximosTurnos = soportes.filter(
+      (s) => s.fecha_inicio != null && s.fecha_inicio > hoy,
+    ).length;
     const conflictosCarga = guardiasHoy.filter(
       (s) => (ocupacionPorTalento.get(s.id_talento) ?? 0) > 75,
     ).length;
     const soporteTone: KpiTone =
-      conflictosCarga > 0
-        ? 'danger'
-        : guardiasHoy.length === 0
-          ? 'warning'
-          : 'success';
+      conflictosCarga > 0 ? 'danger' : guardiasHoy.length === 0 ? 'warning' : 'success';
 
     // 5. KPI: Gobernanza de liderazgo (Tribus + Células con líder)
     const tribusConLider = tribus.filter((t) => t.id_lider != null).length;
@@ -137,8 +135,7 @@ export class Dashboard implements OnInit {
     // 6. KPI: Capacidad asignada en iniciativas activas
     const totalPersonasIniciativas = activas.reduce((acc, i) => acc + (i.personas ?? 0), 0);
     const totalCapacidad = activas.reduce((acc, i) => acc + (i.capacidad ?? 0), 0);
-    const ratioPorCelula =
-      celulas.length > 0 ? (activas.length / celulas.length).toFixed(1) : '0';
+    const ratioPorCelula = celulas.length > 0 ? (activas.length / celulas.length).toFixed(1) : '0';
     const ratioPersonasPlantilla =
       talentos.length > 0
         ? Math.min(100, Math.round((totalPersonasIniciativas / talentos.length) * 100))
@@ -167,11 +164,7 @@ export class Dashboard implements OnInit {
         tone: iniciativasTone,
         progress: avancePromedio,
         badge:
-          vencidas > 0
-            ? `${vencidas} vencidas`
-            : enRiesgo > 0
-              ? `${enRiesgo} en riesgo`
-              : 'Al día',
+          vencidas > 0 ? `${vencidas} vencidas` : enRiesgo > 0 ? `${enRiesgo} en riesgo` : 'Al día',
         footerLabel: 'Portafolio total',
         footerValue: `${iniciativas.length} (${completadas} cerradas)`,
         link: '/iniciativas',
@@ -224,7 +217,7 @@ export class Dashboard implements OnInit {
         id: 'capacidad-proyectos',
         label: 'Demanda en proyectos',
         value: `${totalPersonasIniciativas} cupos`,
-        subtitle: `Capacidad declarada: ${totalCapacidad} pts`,
+        subtitle: `Capacidad declarada: ${totalCapacidad} hrs`,
         icon: 'insights',
         tone: 'accent',
         progress: ratioPersonasPlantilla,

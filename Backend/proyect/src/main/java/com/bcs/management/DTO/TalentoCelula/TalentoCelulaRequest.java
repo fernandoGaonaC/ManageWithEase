@@ -8,7 +8,7 @@ public record TalentoCelulaRequest(
     @NotNull(message = "El ID de la célula es obligatorio")
     Long id_celula,
 
-    /* Usuario del talento asignado a la célula. */
+
     @NotNull(message = "El ID del talento es obligatorio")
     Long id_talento,
 

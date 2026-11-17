@@ -89,7 +89,6 @@ export class IniciativasFeature implements OnInit {
   }
 
   openDetalle(iniciativa: Iniciativa): void {
-    console.log('flag');
     this.router.navigate(['/iniciativas', iniciativa.id_planview]);
   }
 

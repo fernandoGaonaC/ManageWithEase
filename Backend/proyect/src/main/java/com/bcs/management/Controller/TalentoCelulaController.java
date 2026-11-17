@@ -46,8 +46,7 @@ public class TalentoCelulaController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TalentoCelulaResponse> actualizar(@PathVariable Long id,
-                                                            @Valid @RequestBody TalentoCelulaRequest dto) {
+    public ResponseEntity<TalentoCelulaResponse> actualizar(@PathVariable Long id,@Valid @RequestBody TalentoCelulaRequest dto) {
         return new ResponseEntity<>(service.actualizar(id, dto), HttpStatus.OK);
     }
 

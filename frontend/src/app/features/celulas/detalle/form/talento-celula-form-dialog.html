@@ -13,14 +13,24 @@
       <mat-label>Talento</mat-label>
       <mat-select formControlName="id_talento">
         @for (talento of talentos(); track talento.id) {
-          <mat-option [value]="talento.id"
-            >{{ talento.nombre }} ({{ talento.usuario }})</mat-option
-          >
+          <mat-option [value]="talento.id">{{ talento.nombre }} ({{ talento.usuario }})</mat-option>
+         
         }
       </mat-select>
-      @if (form.controls.id_talento.hasError('min') || form.controls.id_talento.hasError('required')) {
+      @if (
+        form.controls.id_talento.hasError('min') || form.controls.id_talento.hasError('required')
+      ) {
         <mat-error>Selecciona un talento.</mat-error>
       }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="field-full">
+      <mat-label>Rol en la célula</mat-label>
+      <input
+        matInput
+        formControlName="rol_celula"
+        placeholder="ej. Desarrollador, QA, Líder técnico"
+      />
     </mat-form-field>
   </div>
 

@@ -28,7 +28,7 @@ export class CelulaDetalle implements OnInit {
   readonly talentos = signal<Talento[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly columnas = ['talento', 'acciones'];
+  readonly columnas = ['talento', 'rol_celula', 'acciones'];
 
   private readonly talentosPorId = computed(
     () => new Map(this.talentos().map((talento) => [talento.id, talento])),
@@ -64,7 +64,9 @@ export class CelulaDetalle implements OnInit {
         this.loading.set(false);
       },
       error: () => {
-        this.error.set('No se pudieron cargar los integrantes. Verifica que el backend esté activo.');
+        this.error.set(
+          'No se pudieron cargar los integrantes. Verifica que el backend esté activo.',
+        );
         this.loading.set(false);
       },
     });

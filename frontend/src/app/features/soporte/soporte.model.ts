@@ -1,7 +1,7 @@
 export interface Soporte {
   id_soporte: number;
-  fecha_inicio: string;
-  fecha_fin: string;
+  fecha_inicio: string | null;
+  fecha_fin: string | null;
   id_talento: number;
 }
 

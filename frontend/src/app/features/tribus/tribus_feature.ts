@@ -26,7 +26,7 @@ export class TribusFeature implements OnInit {
   readonly talentos = signal<Talento[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly columns = ['id_tribu', 'nombre', 'lider', 'acciones'];
+  readonly columns = ['id_tribu', 'nombre', 'Codigo', 'lider', 'acciones'];
 
   private readonly nombresPorId = computed(
     () => new Map(this.talentos().map((talento) => [talento.id, talento.nombre])),
@@ -63,7 +63,12 @@ export class TribusFeature implements OnInit {
 
   openCreate(): void {
     this.dialog
-      .open(TribuFormDialog, { data: { tribu: null }, width: '560px', maxWidth: '95vw', maxHeight: '90vh' })
+      .open(TribuFormDialog, {
+        data: { tribu: null },
+        width: '560px',
+        maxWidth: '95vw',
+        maxHeight: '90vh',
+      })
       .afterClosed()
       .subscribe((saved) => {
         if (saved) {
@@ -75,7 +80,12 @@ export class TribusFeature implements OnInit {
 
   openEdit(tribu: Tribu): void {
     this.dialog
-      .open(TribuFormDialog, { data: { tribu }, width: '560px', maxWidth: '95vw', maxHeight: '90vh' })
+      .open(TribuFormDialog, {
+        data: { tribu },
+        width: '560px',
+        maxWidth: '95vw',
+        maxHeight: '90vh',
+      })
       .afterClosed()
       .subscribe((saved) => {
         if (saved) {

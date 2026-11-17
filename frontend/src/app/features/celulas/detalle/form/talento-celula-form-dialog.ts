@@ -42,6 +42,7 @@ export class TalentoCelulaFormDialog implements OnInit {
 
   readonly form = this.fb.group({
     id_talento: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
+    rol_celula: this.fb.nonNullable.control(''),
   });
 
   constructor() {
@@ -49,6 +50,7 @@ export class TalentoCelulaFormDialog implements OnInit {
     if (talentoCelula) {
       this.form.reset({
         id_talento: talentoCelula.id_talento,
+        rol_celula: talentoCelula.rol_celula ?? '',
       });
     }
   }
@@ -66,9 +68,11 @@ export class TalentoCelulaFormDialog implements OnInit {
       return;
     }
 
+    const value = this.form.getRawValue();
     const payload: TalentoCelulaPayload = {
       id_celula: this.data.idCelula,
-      ...this.form.getRawValue(),
+      id_talento: value.id_talento,
+      rol_celula: value.rol_celula || null,
     };
 
     this.saving.set(true);
@@ -85,7 +89,9 @@ export class TalentoCelulaFormDialog implements OnInit {
       },
       error: (err: HttpErrorResponse) => {
         this.saving.set(false);
-        this.error.set(err.error?.message ?? 'No se pudo guardar la asignación. Intenta nuevamente.');
+        this.error.set(
+          err.error?.message ?? 'No se pudo guardar la asignación. Intenta nuevamente.',
+        );
       },
     });
   }

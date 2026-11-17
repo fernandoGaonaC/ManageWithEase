@@ -33,7 +33,7 @@ public class TribuServiceTest {
 
     @Test
     void guardar_DeberiaCrearTribuExitosamente_CuandoLosDatosSonValidos() {
-        var dto = new TribuRequest("tribu_prueba", 7L);
+        var dto = new TribuRequest("tribu_prueba", 7L, "COD123");
 
         var liderSimulado = new Talento();
         liderSimulado.setId(7L);
@@ -49,6 +49,7 @@ public class TribuServiceTest {
         assertThat(resultado.id_tribu()).isEqualTo(11111L);
         assertThat(resultado.nombre()).isEqualTo("tribu_prueba");
         assertThat(resultado.id_lider()).isEqualTo(7L);
+        assertThat(resultado.Codigo()).isEqualTo("COD123");
 
         verify(tRepo).obtenerUltimoId();
         verify(talentoRepo).findById(7L);

@@ -19,7 +19,7 @@ import { MatIconModule } from '@angular/material/icon';
   templateUrl: './iniciativa-avance-chart.html',
 })
 export class IniciativaAvanceChart implements AfterViewInit, OnDestroy {
-  /** Avance del proyecto en escala 0..1. */
+
   avance = input<number>(0);
   subtitulo = input<string>('');
 
@@ -28,8 +28,7 @@ export class IniciativaAvanceChart implements AfterViewInit, OnDestroy {
 
   readonly view = signal<[number, number]>([480, 360]);
 
-  readonly label = 'Total';
-  readonly gradient = false;
+  readonly gradient = true;
 
   readonly data = computed(() => {
     const avance = Math.max(0, Math.min(1, this.avance() ?? 0));
@@ -45,7 +44,6 @@ export class IniciativaAvanceChart implements AfterViewInit, OnDestroy {
     name: 'avanceTheme',
     selectable: false,
     group: ScaleType.Ordinal,
-    // Acento para el avance y un gris tenue (similar al fondo) para el complemento.
     domain: ['#2563eb', '#e2e8f0'],
   };
 

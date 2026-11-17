@@ -9,15 +9,16 @@ public record TribuRequest(
     @NotBlank(message = "Debe tener un nombre válido")
     @Size(max = 100, message = "El nombre no puede superar los 100 caracteres")
     String nombre,
-
-    /* ID del talento que lidera la tribu. */
-    Long id_lider
+    Long id_lider,
+    @Size(max = 10, message = "El código no puede superar los 10 caracteres")
+    String Codigo
 ) {
 
-    /* Mapea los campos simples. El líder lo resuelve el servicio. */
+    
     public Tribu toEntity() {
         Tribu tribu = new Tribu();
         tribu.setNombre(nombre);
+        tribu.setCodigo(Codigo);
         return tribu;
     }
 }

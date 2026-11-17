@@ -13,7 +13,7 @@ public class CorsConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**") 
-                        .allowedOrigins("http://localhost:4200") 
+                        .allowedOrigins("https://uncanny-spooky-incantation-r7wpq49q69ph554q-4200.app.github.dev") 
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH") 
                         .allowedHeaders("*") 
                         .allowCredentials(true) 

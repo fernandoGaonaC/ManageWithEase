@@ -25,31 +25,35 @@ export interface ConfirmDialogData {
       </div>
     </div>
   `,
-  styles: [
-    `
-      .confirm {
-        padding: 8px;
-        min-width: 320px;
-      }
-      .confirm-title {
-        margin: 0 0 8px;
-        font-size: 1.125rem;
-        font-weight: 700;
-        color: var(--color-ink);
-      }
-      .confirm-message {
-        margin: 0 0 24px;
-        font-size: 0.875rem;
-        line-height: 1.5;
-        color: var(--color-muted);
-      }
-      .confirm-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 12px;
-      }
-    `,
-  ],
+styles: [
+  `
+    .confirm {
+      padding: 20px 24px;
+      width: 100%;
+      max-width: 420px;
+      box-sizing: border-box;
+    }
+    .confirm-title {
+      margin: 0 0 10px;
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+    .confirm-message {
+      margin: 0 0 24px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--color-muted);
+    }
+    .confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+    }
+  `,
+],
+
 })
 export class ConfirmDialog {
   readonly data = inject<ConfirmDialogData>(MAT_DIALOG_DATA);

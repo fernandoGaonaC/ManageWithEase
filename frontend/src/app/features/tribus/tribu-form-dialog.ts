@@ -41,6 +41,7 @@ export class TribuFormDialog implements OnInit {
   readonly form = this.fb.group({
     nombre: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(80)]),
     id_lider: this.fb.control<number | null>(null),
+    Codigo: this.fb.nonNullable.control('', [Validators.maxLength(10),Validators.required]),
   });
 
   constructor() {
@@ -49,6 +50,7 @@ export class TribuFormDialog implements OnInit {
       this.form.reset({
         nombre: tribu.nombre,
         id_lider: tribu.id_lider ?? null,
+        Codigo: tribu.Codigo ?? '',
       });
     }
   }
@@ -70,6 +72,7 @@ export class TribuFormDialog implements OnInit {
     const payload: TribuPayload = {
       nombre: value.nombre,
       id_lider: value.id_lider ?? null,
+      Codigo: value.Codigo || null,
     };
     const tribu = this.data.tribu;
     this.saving.set(true);

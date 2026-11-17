@@ -15,9 +15,8 @@ import lombok.Setter;
 public class Tribu {
     @Id 
     private long id_tribu;
-    
     private String nombre;
-
+    private String Codigo;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_lider")
     private Talento lider;

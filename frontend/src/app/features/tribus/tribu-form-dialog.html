@@ -19,11 +19,24 @@
       </mat-form-field>
 
       <mat-form-field appearance="outline">
+        <mat-label>Código</mat-label>
+        <input matInput formControlName="Codigo" maxlength="10" placeholder="ej. TEC-01" />
+        @if (form.controls.Codigo.hasError('maxlength')) {
+          <mat-error>El código no puede superar los 10 caracteres.</mat-error>
+        }
+        @if (form.controls.Codigo.hasError('required')) {
+          <mat-error>El código es obligatorio.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
         <mat-label>Líder</mat-label>
         <mat-select formControlName="id_lider">
           <mat-option [value]="null">Sin líder</mat-option>
           @for (talento of talentos(); track talento.id) {
-            <mat-option [value]="talento.id">{{ talento.nombre }} ({{ talento.usuario }})</mat-option>
+            <mat-option [value]="talento.id"
+              >{{ talento.nombre }} ({{ talento.usuario }})</mat-option
+            >
           }
         </mat-select>
       </mat-form-field>

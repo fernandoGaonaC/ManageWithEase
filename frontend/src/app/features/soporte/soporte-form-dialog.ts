@@ -39,13 +39,16 @@ export class SoporteFormDialog implements OnInit {
   readonly talentos = signal<Talento[]>([]);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
+  readonly hoy = new Date(new Date().setHours(0, 0, 0, 0));
 
   readonly form = this.fb.group({
     id_talento: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
-    fecha_inicio: this.fb.control<Date | null>(null),
-    fecha_fin: this.fb.control<Date | null>(null),
+    fecha_inicio: this.fb.control<Date | null>(null, [Validators.required]),
+    fecha_fin: this.fb.control<Date | null>(null,[Validators.required]),
   });
-
+get minFechaFin(): Date {
+  return this.form.controls.fecha_inicio.value ?? this.hoy;
+}
   constructor() {
     const soporte = this.data.soporte;
     if (soporte) {

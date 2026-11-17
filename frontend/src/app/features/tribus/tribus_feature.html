@@ -37,6 +37,11 @@
           <td mat-cell *matCellDef="let tribu">{{ tribu.nombre }}</td>
         </ng-container>
 
+        <ng-container matColumnDef="Codigo">
+          <th mat-header-cell *matHeaderCellDef>Código</th>
+          <td mat-cell *matCellDef="let tribu">{{ tribu.Codigo || '—' }}</td>
+        </ng-container>
+
         <ng-container matColumnDef="lider">
           <th mat-header-cell *matHeaderCellDef>Líder</th>
           <td mat-cell *matCellDef="let tribu">{{ liderNombre(tribu) }}</td>

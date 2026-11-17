@@ -39,10 +39,9 @@ public class TribuService {
     public TribuResponse guardar(TribuRequest dto) {
         Tribu tribu = dto.toEntity();
 
-        /* El id de la tribu no llega en el request: se calcula el siguiente disponible. */
         tribu.setId_tribu(repository.obtenerUltimoId() + 1);
         tribu.setLider(resolverLider(dto.id_lider()));
-
+        tribu.setCodigo(dto.Codigo());
         Tribu tribuGuardada = repository.save(tribu);
         return toDTO(tribuGuardada);
     }
@@ -50,10 +49,9 @@ public class TribuService {
     @Transactional
     public TribuResponse actualizarTribu(Long id, TribuRequest dto) {
         Tribu tribu = buscarEntidad(id);
-
         tribu.setNombre(dto.nombre());
         tribu.setLider(resolverLider(dto.id_lider()));
-
+        tribu.setCodigo(dto.Codigo());
         Tribu tribuActualizada = repository.save(tribu);
         return toDTO(tribuActualizada);
     }
@@ -84,7 +82,8 @@ public class TribuService {
         return new TribuResponse(
                 tribu.getId_tribu(),
                 tribu.getNombre(),
-                idLider
+                idLider,
+                tribu.getCodigo()
         );
     }
 }

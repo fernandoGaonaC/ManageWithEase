@@ -141,10 +141,10 @@ export class SoporteFeature implements OnInit {
     this.dialog
       .open(ConfirmDialog, {
         data: {
-          title: 'Eliminar soporte',
-          message: `¿Seguro que deseas eliminar el soporte #${soporte.id_soporte}? Esta acción no se puede deshacer.`,
+                    title: 'Eliminar soporte',
+          message: `¿Seguro que deseas eliminar el soporte #${soporte.id_soporte}? Esta acción no se puede deshacer.`, 
         },
-      })
+         width:"640px",maxWidth: '95vw', maxHeight: '90vh'})
       .afterClosed()
       .subscribe((confirmed) => {
         if (!confirmed) {

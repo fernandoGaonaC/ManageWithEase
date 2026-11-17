@@ -24,16 +24,36 @@
 
       <mat-form-field appearance="outline">
         <mat-label>Fecha inicio</mat-label>
-        <input matInput [matDatepicker]="pickerInicio" formControlName="fecha_inicio" />
+        <input 
+        matInput 
+        [matDatepicker]="pickerInicio"
+        [min]="hoy"
+        formControlName="fecha_inicio" />
         <mat-datepicker-toggle matIconSuffix [for]="pickerInicio"></mat-datepicker-toggle>
         <mat-datepicker #pickerInicio></mat-datepicker>
+        @if (form.controls.fecha_inicio.hasError('required')) {
+          <mat-error>Selecciona una fecha de inicio.</mat-error>
+        }
+        @if (form.controls.fecha_inicio.hasError('matDatepickerMin')) {
+         <mat-error>La fecha no puede ser anterior a hoy.</mat-error>
+       }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>Fecha fin</mat-label>
-        <input matInput [matDatepicker]="pickerFin" formControlName="fecha_fin" />
+        <input
+         matInput 
+         [matDatepicker]="pickerFin" 
+         [min]="minFechaFin"
+         formControlName="fecha_fin" />
         <mat-datepicker-toggle matIconSuffix [for]="pickerFin"></mat-datepicker-toggle>
         <mat-datepicker #pickerFin></mat-datepicker>
+        @if (form.controls.fecha_fin.hasError('required')) {
+          <mat-error>Selecciona una fecha de fin.</mat-error>
+        }
+        @if (form.controls.fecha_fin.hasError('matDatepickerMin')) {
+    <mat-error>La fecha fin no puede ser anterior a la fecha de inicio.</mat-error>
+  }
       </mat-form-field>
     </div>
   </div>
