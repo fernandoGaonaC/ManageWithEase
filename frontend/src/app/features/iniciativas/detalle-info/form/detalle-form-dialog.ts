@@ -46,7 +46,7 @@ export class DetalleFormDialog implements OnInit {
 
   readonly form = this.fb.group({
     id_talento: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
-    porcentaje_participacion: this.fb.nonNullable.control(0, [Validators.min(0)]),
+    porcentaje_participacion:this.fb.nonNullable.control(0, [Validators.required, Validators.min(10), Validators.max(100)]), 
   });
 
   constructor() {
@@ -77,7 +77,7 @@ export class DetalleFormDialog implements OnInit {
     if (!idTalento) {
       this.disponible.set(null);
       this.asignadoPrevio.set(0);
-      control.setValidators([Validators.min(0)]);
+      control.setValidators([Validators.required, Validators.min(10), Validators.max(100)]);
       control.updateValueAndValidity();
       return;
     }

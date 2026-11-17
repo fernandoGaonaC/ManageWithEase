@@ -24,7 +24,6 @@ export class TalentoInfoFeature {
   private readonly router = inject(Router);
 
   readonly id = input.required<number>();
-
   readonly talento = signal<Talento | null>(null);
   readonly detalles = signal<Detalle[]>([]);
   readonly iniciativas = signal<Iniciativa[]>([]);
@@ -39,20 +38,35 @@ export class TalentoInfoFeature {
 
   readonly chartData = computed<TalentoChartDatum[]>(() => {
     const acumulado = new Map<number, number>();
+    let totalOcupado = 0;
+
     this.detalles().forEach((detalle) => {
       if (detalle.porcentaje_participacion <= 0) {
         return;
       }
+
+      totalOcupado += detalle.porcentaje_participacion;
       acumulado.set(
         detalle.id_planview,
         (acumulado.get(detalle.id_planview) ?? 0) + detalle.porcentaje_participacion,
       );
     });
 
-    return Array.from(acumulado, ([idPlanview, value]) => ({
+    const datosGrafica: TalentoChartDatum[] = Array.from(acumulado, ([idPlanview, value]) => ({
       name: this.nombresPorIniciativa().get(idPlanview) ?? `Iniciativa #${idPlanview}`,
       value,
     }));
+
+    const disponible = Math.max(0, 100 - totalOcupado);
+
+    if (disponible > 0) {
+      datosGrafica.push({
+        name: 'Disponible',
+        value: disponible,
+      });
+    }
+
+    return datosGrafica;
   });
 
   readonly iniciativasAsignadas = computed(

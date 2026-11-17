@@ -42,7 +42,7 @@ export class TalentoCelulaFormDialog implements OnInit {
 
   readonly form = this.fb.group({
     id_talento: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
-    rol_celula: this.fb.nonNullable.control(''),
+    rol_celula: this.fb.nonNullable.control('',[Validators.required]),
   });
 
   constructor() {

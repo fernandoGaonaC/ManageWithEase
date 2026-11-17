@@ -36,27 +36,28 @@ export class IniciativaFormDialog implements OnInit {
   private readonly talentoApi = inject(TalentoApi);
   private readonly fb = inject(FormBuilder);
   private readonly ref = inject(MatDialogRef<IniciativaFormDialog, boolean>);
+  
   readonly data = inject<IniciativaFormData>(MAT_DIALOG_DATA);
-
   readonly isEdit = this.data.iniciativa !== null;
   readonly celulas = signal<Celula[]>([]);
   readonly talentos = signal<Talento[]>([]);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
   readonly estados = ['Nueva', 'En progreso', 'En riesgo', 'Completada', 'Cancelada'];
+  readonly hoy = new Date(new Date().setHours(0, 0, 0, 0))
 
   readonly form = this.fb.group({
     id_planview: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
-    nombre: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(120)]),
-    estado: this.fb.nonNullable.control('Nueva', [Validators.required]),
-    id_celula: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
-    id_talento: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
-    personas: this.fb.nonNullable.control(0, [Validators.min(0)]),
-    capacidad: this.fb.nonNullable.control(0, [Validators.min(0)]),
-    fecha_inicio: this.fb.control<Date | null>(null),
-    fecha_fin: this.fb.control<Date | null>(null),
-    descripcion: this.fb.nonNullable.control(''),
-    seguimiento: this.fb.nonNullable.control(''),
+    nombre:      this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(120)]),
+    estado:      this.fb.nonNullable.control('seleccione', [Validators.required]),
+    id_celula:   this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
+    id_talento:  this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
+    personas:    this.fb.nonNullable.control(0, [Validators.min(1),Validators.required]),
+    capacidad:   this.fb.nonNullable.control(0, [Validators.min(1),Validators.required]),
+    fecha_inicio:this.fb.control<Date | null>(null),
+    fecha_fin:   this.fb.control<Date | null>(null),
+    descripcion: this.fb.nonNullable.control('', [Validators.maxLength(500), Validators.required]),
+    seguimiento: this.fb.nonNullable.control('', [Validators.maxLength(500), Validators.required]),
   });
 
   constructor() {

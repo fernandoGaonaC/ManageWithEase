@@ -3,7 +3,7 @@
 <form [formGroup]="form" (ngSubmit)="save()">
   <div mat-dialog-content>
     @if (error()) {
-      <div class="alert alert-error mb-4">
+      <div class="alert alert-error mb-4" role="alert">
         <mat-icon>error_outline</mat-icon>
         <span>{{ error() }}</span>
       </div>
@@ -12,9 +12,12 @@
     <div class="field-grid">
       <mat-form-field appearance="outline">
         <mat-label>Usuario</mat-label>
-        <input matInput formControlName="usuario" placeholder="ej. jperez" />
+        <input matInput formControlName="usuario" placeholder="ej. jperez" maxlength="8" />
         @if (form.controls.usuario.hasError('required')) {
           <mat-error>El usuario es obligatorio.</mat-error>
+        }
+        @if (form.controls.usuario.hasError('maxlength')) {
+          <mat-error>El usuario no puede tener más de 8 caracteres.</mat-error>
         }
       </mat-form-field>
 
@@ -37,23 +40,35 @@
       <mat-form-field appearance="outline">
         <mat-label>Cargo</mat-label>
         <input matInput formControlName="cargo" />
+        @if (form.controls.cargo.hasError('required')) {
+          <mat-error>El cargo es obligatorio.</mat-error>
+        }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>Rol</mat-label>
         <input matInput formControlName="rol" />
+        @if (form.controls.rol.hasError('required')) {
+          <mat-error>El rol es obligatorio.</mat-error>
+        }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>Celular</mat-label>
-        <input matInput formControlName="celular" />
+        <input matInput type="tel" formControlName="celular" maxlength="10" />
+        @if (form.controls.celular.hasError('required')) {
+          <mat-error>El celular es obligatorio.</mat-error>
+        }
+        @if (form.controls.celular.hasError('maxlength')) {
+          <mat-error>El celular no puede tener más de 10 dígitos.</mat-error>
+        }
       </mat-form-field>
     </div>
   </div>
 
-  <div mat-dialog-actions class="dialog-actions">
+  <div mat-dialog-actions align="end" class="dialog-actions">
     <button type="button" class="btn btn-secondary" (click)="cancel()">Cancelar</button>
-    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+    <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
       {{ saving() ? 'Guardando…' : 'Guardar' }}
     </button>
   </div>

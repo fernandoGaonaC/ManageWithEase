@@ -32,13 +32,14 @@ export class TalentoFormDialog {
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
 
+  // Asegúrate de que estas longitudes coincidan con tu HTML
   readonly form = this.fb.nonNullable.group({
-    usuario: ['', [Validators.required, Validators.maxLength(40)]],
-    nombre: ['', [Validators.required, Validators.maxLength(80)]],
-    empresa: ['', [Validators.required, Validators.maxLength(80)]],
-    celular: ['', Validators.maxLength(30)],
-    cargo: ['', Validators.maxLength(80)],
-    rol: ['', Validators.maxLength(80)],
+    usuario: ['', [Validators.required, Validators.maxLength(8), Validators.required]],
+    nombre: ['', [Validators.required, Validators.maxLength(80),Validators.required]],
+    empresa: ['', [Validators.required, Validators.maxLength(80),Validators.required]],
+    celular: ['', [Validators.maxLength(10),Validators.required]],
+    cargo: ['', [Validators.maxLength(80), Validators.required]],
+    rol: ['', [Validators.maxLength(80), Validators.required]],
   });
 
   constructor() {
@@ -62,12 +63,22 @@ export class TalentoFormDialog {
       return;
     }
 
-    const value = this.form.getRawValue();
+    const raw = this.form.getRawValue();
+    const payload = {
+      usuario: raw.usuario.trim(),
+      nombre: raw.nombre.trim(),
+      empresa: raw.empresa.trim(),
+      celular: raw.celular.trim(),
+      cargo: raw.cargo.trim(),
+      rol: raw.rol.trim(),
+    };
+
     const talento = this.data.talento;
     this.saving.set(true);
     this.error.set(null);
+    this.ref.disableClose = true;
 
-    const request = talento ? this.api.update(talento.id, value) : this.api.create(value);
+    const request = talento ? this.api.update(talento.id, payload) : this.api.create(payload);
     request.subscribe({
       next: () => {
         this.saving.set(false);
@@ -75,12 +86,15 @@ export class TalentoFormDialog {
       },
       error: () => {
         this.saving.set(false);
+        this.ref.disableClose = false;
         this.error.set('No se pudo guardar el talento. Intenta nuevamente.');
       },
     });
   }
 
   cancel(): void {
-    this.ref.close(false);
+    if (!this.saving()) {
+      this.ref.close(false);
+    }
   }
 }
