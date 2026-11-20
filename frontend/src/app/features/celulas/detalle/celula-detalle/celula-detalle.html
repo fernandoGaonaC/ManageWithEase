@@ -3,16 +3,35 @@
     <div>
       <h2 class="section-title">Integrantes de la célula</h2>
       <p class="section-subtitle">
-        Célula #{{ idCelula() }} · {{ talentosCelula().length }} integrante(s)
+        Célula #{{ idCelula() }} · {{ talentosCelula().length }}
+        @if (talentoRequerido() != null) {
+          de {{ talentoRequerido() }}
+        }
+        integrante(s)
       </p>
     </div>
     <div class="section-actions">
-      <button type="button" class="btn btn-primary" (click)="openCreate()">
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="!puedeAgregar()"
+        [title]="
+          puedeAgregar() ? 'Añadir integrante' : 'Se alcanzó la cantidad de talentos requeridos'
+        "
+        (click)="openCreate()"
+      >
         <mat-icon>add</mat-icon>
         Añadir integrante
       </button>
     </div>
   </div>
+
+  @if (!puedeAgregar()) {
+    <div class="alert alert-info m-4">
+      <mat-icon>groups</mat-icon>
+      <span>La célula alcanzó su capacidad de {{ talentoRequerido() }} talento(s).</span>
+    </div>
+  }
 
   @if (error()) {
     <div class="alert alert-error m-4">
@@ -60,6 +79,76 @@
 
         <tr mat-header-row *matHeaderRowDef="columnas"></tr>
         <tr mat-row *matRowDef="let row; columns: columnas"></tr>
+      </table>
+    </div>
+  }
+</div>
+
+<div class="card table-card mt-6">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Estrategas de la célula</h2>
+      <p class="section-subtitle">
+        Célula #{{ idCelula() }} · {{ estrategas().length }} estratega(s)
+      </p>
+    </div>
+    <div class="section-actions">
+      <button type="button" class="btn btn-primary" (click)="openCreateEstratega()">
+        <mat-icon>add</mat-icon>
+        Añadir estratega
+      </button>
+    </div>
+  </div>
+
+  @if (errorEstrategas()) {
+    <div class="alert alert-error m-4">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ errorEstrategas() }}</span>
+    </div>
+  }
+
+  @if (loadingEstrategas()) {
+    <div class="empty-state"><span>Cargando estrategas…</span></div>
+  } @else if (estrategas().length === 0) {
+    <div class="empty-state">
+      <mat-icon>psychology</mat-icon>
+      <span>Esta célula aún no tiene estrategas asignados.</span>
+    </div>
+  } @else {
+    <div class="overflow-x-auto">
+      <table mat-table class="data-table" [dataSource]="estrategas()">
+        <ng-container matColumnDef="estratega">
+          <th mat-header-cell *matHeaderCellDef>Estratega</th>
+          <td mat-cell *matCellDef="let estratega">
+            {{ estrategaNombre(estratega) }}
+            <span class="detail-muted">· {{ estrategaUsuario(estratega) }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef class="text-right">Acciones</th>
+          <td mat-cell *matCellDef="let estratega" class="text-right">
+            <button
+              type="button"
+              class="btn-icon"
+              (click)="openEditEstratega(estratega)"
+              aria-label="Editar"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button
+              type="button"
+              class="btn-icon btn-icon-danger"
+              (click)="removeEstratega(estratega)"
+              aria-label="Eliminar"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnasEstrategas"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnasEstrategas"></tr>
       </table>
     </div>
   }

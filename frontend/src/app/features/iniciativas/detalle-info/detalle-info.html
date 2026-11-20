@@ -3,16 +3,33 @@
     <div>
       <h2 class="section-title">Asignaciones de talentos</h2>
       <p class="section-subtitle">
-        Iniciativa #{{ idIniciativa() }} · {{ detalles().length }} registro(s)
+        Iniciativa #{{ idIniciativa() }} · {{ detalles().length }}
+        @if (personasPermitidas() != null) {
+          de {{ personasPermitidas() }}
+        }
+        persona(s) asignada(s)
       </p>
     </div>
     <div class="section-actions">
-      <button type="button" class="btn btn-primary" (click)="openCreate()">
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="!puedeAgregar()"
+        [title]="puedeAgregar() ? 'Agregar talento' : 'Se alcanzó la cantidad de personas permitida'"
+        (click)="openCreate()"
+      >
         <mat-icon>add</mat-icon>
-        Nuevo detalle
+        agregar Talento
       </button>
     </div>
   </div>
+
+  @if (!puedeAgregar()) {
+    <div class="alert alert-info m-4">
+      <mat-icon>groups</mat-icon>
+      <span>La iniciativa alcanzó su capacidad de {{ personasPermitidas() }} persona(s).</span>
+    </div>
+  }
 
   @if (error()) {
     <div class="alert alert-error m-4">

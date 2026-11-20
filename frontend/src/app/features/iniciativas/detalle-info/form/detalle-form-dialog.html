@@ -14,9 +14,12 @@
         <mat-label>Talento</mat-label>
         <mat-select formControlName="id_talento">
           @for (talento of talentos(); track talento.id) {
-            <mat-option [value]="talento.id"
-              >{{ talento.nombre }} ({{ talento.usuario }})</mat-option
-            >
+            <mat-option [value]="talento.id" [disabled]="talentoOcupado(talento.id)">
+              {{ talento.nombre }} ({{ talento.usuario }})
+              @if (talentoOcupado(talento.id)) {
+                · Ya asignado
+              }
+            </mat-option>
           }
         </mat-select>
         @if (form.controls.id_talento.hasError('min') || form.controls.id_talento.hasError('required')) {

@@ -91,8 +91,30 @@ public class IniciativaService {
     }
 
     private void recalcularPorcentajeProyecto(Iniciativa iniciativa) {
-        iniciativa.setPorcentaje_proyecto(calcularPorcentajeProyecto(iniciativa));
+        double avance = calcularPorcentajeProyecto(iniciativa);
+        iniciativa.setPorcentaje_proyecto(avance);
+
+        if (avance >= 1.0 && !esCompletada(iniciativa.getEstado())) {
+            iniciativa.setEstado("Completada");
+        }
     }
+
+
+    public boolean estaCulminada(Iniciativa iniciativa) {
+        if (calcularPorcentajeProyecto(iniciativa) >= 1.0) {
+            return true;
+        }
+        return esCompletada(iniciativa.getEstado()) || esCompletada(iniciativa.getSeguimiento());
+    }
+
+    private boolean esCompletada(String valor) {
+        if (valor == null) {
+            return false;
+        }
+        String normalizado = valor.trim().toLowerCase();
+        return normalizado.equals("completada") || normalizado.equals("completado");
+    }
+
 
     private Iniciativa buscarEntidad(long idPlanview) {
         Iniciativa iniciativa = repository.findByPlanview(idPlanview)

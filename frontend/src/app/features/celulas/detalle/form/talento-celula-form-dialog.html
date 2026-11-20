@@ -23,12 +23,13 @@
 
     <mat-form-field appearance="outline" class="field-full">
       <mat-label>Rol en la célula</mat-label>
-      <input
-        matInput
-        formControlName="rol_celula"
-        placeholder="ej. Desarrollador, QA, Líder técnico"
-
-      />
+     <mat-select formControlName="rol_celula">
+          @for (role of roles(); track role) {
+            <mat-option [value]="role"
+              >{{ role }}</mat-option
+            >
+          }
+        </mat-select>
       @if (form.controls.rol_celula.hasError('required')) {
         <mat-error>El rol en la célula es obligatorio.</mat-error>
       }

@@ -10,6 +10,8 @@ import { DetalleFormDialog } from './form/detalle-form-dialog';
 import { ConfirmDialog } from '../../../shared/confirm-dialog/confirm-dialog';
 import { TalentoApi } from '../../talentos/talentos-api';
 import { Talento } from '../../talentos/talento.model';
+import { IniciativaApi } from '../iniciativa-api';
+import { Iniciativa } from '../iniciativa.model';
 
 @Component({
   selector: 'app-detalle-info',
@@ -20,6 +22,7 @@ import { Talento } from '../../talentos/talento.model';
 export class DetalleInfo implements OnInit {
   private readonly api = inject(DetalleApi);
   private readonly talentoApi = inject(TalentoApi);
+  private readonly iniciativaApi = inject(IniciativaApi);
   private readonly snack = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
 
@@ -27,9 +30,17 @@ export class DetalleInfo implements OnInit {
 
   readonly detalles = signal<Detalle[]>([]);
   readonly talentos = signal<Talento[]>([]);
+  readonly iniciativa = signal<Iniciativa | null>(null);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
   readonly columnas = ['id_talento', 'porcentaje_participacion', 'carga_real', 'acciones'];
+
+  readonly personasPermitidas = computed(() => this.iniciativa()?.personas ?? null);
+
+  readonly puedeAgregar = computed(() => {
+    const personas = this.personasPermitidas();
+    return personas == null || this.detalles().length < personas;
+  });
 
   private readonly nombresPorId = computed(() => {
     const map = new Map<number, string>();
@@ -46,6 +57,7 @@ export class DetalleInfo implements OnInit {
   constructor() {
     effect(() => {
       const id = this.idIniciativa();
+      this.loadIniciativa(id);
       this.load(id);
     });
   }
@@ -79,7 +91,18 @@ export class DetalleInfo implements OnInit {
     });
   }
 
+  private loadIniciativa(idIniciativa: number): void {
+    this.iniciativaApi.getIniciativa(idIniciativa).subscribe({
+      next: (data) => this.iniciativa.set(data),
+      error: () => this.iniciativa.set(null),
+    });
+  }
+
   openCreate(): void {
+    if (!this.puedeAgregar()) {
+      this.notify('La iniciativa ya alcanzó la cantidad de personas permitida.', true);
+      return;
+    }
     this.dialog
       .open(DetalleFormDialog, {
         data: { detalle: null, idIniciativa: this.idIniciativa() },

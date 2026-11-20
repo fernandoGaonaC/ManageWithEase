@@ -39,6 +39,7 @@ export class DetalleFormDialog implements OnInit {
 
   readonly isEdit = this.data.detalle !== null;
   readonly talentos = signal<Talento[]>([]);
+  readonly talentosAsignados = signal<Set<number>>(new Set());
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
   readonly disponible = signal<number | null>(null);
@@ -69,6 +70,20 @@ export class DetalleFormDialog implements OnInit {
       this.actualizarDisponibilidad(idTalento),
     );
     this.actualizarDisponibilidad(this.form.controls.id_talento.value);
+
+    this.api.getDetalles(this.data.idIniciativa).subscribe({
+      next: (detalles) => {
+        const ids = detalles
+          .filter((detalle) => detalle.id !== this.data.detalle?.id)
+          .map((detalle) => detalle.id_talento);
+        this.talentosAsignados.set(new Set(ids));
+      },
+      error: () => this.talentosAsignados.set(new Set()),
+    });
+  }
+
+  talentoOcupado(idTalento: number): boolean {
+    return this.talentosAsignados().has(idTalento);
   }
 
   private actualizarDisponibilidad(idTalento: number): void {
@@ -90,7 +105,7 @@ export class DetalleFormDialog implements OnInit {
         }
 
         const asignado = detalles
-          .filter((detalle) => detalle.id !== propioId)
+          .filter((detalle) => detalle.id !== propioId && detalle.carga_real > 0)
           .reduce((total, detalle) => total + detalle.porcentaje_participacion, 0);
         const restante = Math.max(0, 100 - asignado);
 

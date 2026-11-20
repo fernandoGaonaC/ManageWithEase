@@ -1,12 +1,18 @@
 package com.bcs.management.Service;
 
+import java.util.Comparator;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bcs.management.DTO.Talento.TalentoRequest;
 import com.bcs.management.DTO.Talento.TalentoResponse;
+import com.bcs.management.DTO.Talento.TalentoSeguimiento;
 import com.bcs.management.Entity.Talento;
 import com.bcs.management.Repository.TalentoRepository;
 
@@ -26,6 +32,47 @@ public class TalentoService {
         return talentoRepository.findAll().stream()
                 .map(this::toDTO)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<TalentoSeguimiento> getAllTalentos(Pageable pageable) {
+        List<TalentoSeguimiento> talentos = talentoRepository.findAll().stream()
+                .map(this::toSeguimientoDTO)
+                .sorted(comparador(pageable.getSort()))
+                .toList();
+
+        int desde = (int) Math.min(pageable.getOffset(), talentos.size());
+        int hasta = Math.min(desde + pageable.getPageSize(), talentos.size());
+
+        return new PageImpl<>(talentos.subList(desde, hasta), pageable, talentos.size());
+    }
+
+    private Comparator<TalentoSeguimiento> comparador(Sort sort) {
+        Comparator<TalentoSeguimiento> comparador = null;
+
+        for (Sort.Order orden : sort) {
+            Comparator<TalentoSeguimiento> actual = switch (orden.getProperty()) {
+                case "id" -> Comparator.comparing(TalentoSeguimiento::id,
+                        Comparator.nullsLast(Long::compareTo));
+                case "usuario" -> Comparator.comparing(TalentoSeguimiento::usuario,
+                        Comparator.nullsLast(String::compareToIgnoreCase));
+                case "cargo" -> Comparator.comparing(TalentoSeguimiento::cargo,
+                        Comparator.nullsLast(String::compareToIgnoreCase));
+                case "rol" -> Comparator.comparing(TalentoSeguimiento::rol,
+                        Comparator.nullsLast(String::compareToIgnoreCase));
+                default -> Comparator.comparing(TalentoSeguimiento::ocupacion);
+            };
+
+            if (orden.isDescending()) {
+                actual = actual.reversed();
+            }
+
+            comparador = comparador == null ? actual : comparador.thenComparing(actual);
+        }
+
+        return comparador != null
+                ? comparador
+                : Comparator.comparing(TalentoSeguimiento::ocupacion).reversed();
     }
 
     @Transactional(readOnly = true)
@@ -75,6 +122,17 @@ public class TalentoService {
         talento.setCelular(dto.celular());
         talento.setCargo(dto.cargo());
         talento.setRol(dto.rol());
+    }
+
+    private TalentoSeguimiento toSeguimientoDTO(Talento talento) {
+        double ocupacion = detalleService.calcularOcupacion(talento.getId());
+        return new TalentoSeguimiento(
+                talento.getId(),
+                talento.getUsuario(),
+                ocupacion,
+                talento.getCargo(),
+                talento.getRol()
+        );
     }
 
     private TalentoResponse toDTO(Talento talento) {

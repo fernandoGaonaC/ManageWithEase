@@ -24,10 +24,16 @@ import jakarta.validation.Valid;
 @RequestMapping("api/talentoCel")
 public class TalentoCelulaController {
 
+    public  enum rolCelula {LIDER, MIEMBRO}
+
     private final TalentoCelulaService service;
 
     public TalentoCelulaController(TalentoCelulaService service) {
         this.service = service;
+    }
+    @GetMapping("/rolCelula")
+    public ResponseEntity<rolCelula[]> obtenerRoles() {
+        return new ResponseEntity<>(rolCelula.values(), HttpStatus.OK);
     }
 
     @GetMapping("/")

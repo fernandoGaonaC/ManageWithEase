@@ -89,9 +89,25 @@ public class TalentoCelulaService {
         Talento talento = talentoRepository.findById(dto.id_talento())
                 .orElseThrow(() -> new RuntimeException("No se encontró el talento con ID: " + dto.id_talento()));
 
+        validarCantidadTalentos(celula, talentoCelula.getId());
+
         talentoCelula.setCelula(celula);
         talentoCelula.setTalento(talento);
         talentoCelula.setRolCelula(dto.rol_celula());
+    }
+
+    private void validarCantidadTalentos(Celula celula, Long idActual) {
+        long asignados = talentoCelulaRepository.findByCelulaIdCelula(celula.getId_celula()).stream()
+                .filter(talentoCelula -> idActual == null || !idActual.equals(talentoCelula.getId()))
+                .count();
+
+        if (asignados + 1 > celula.getTalentoRequerido()) {
+            throw new RuntimeException(String.format(
+                    "La célula \"%s\" requiere %d talento(s) y ya tiene %d asignado(s).",
+                    celula.getNombre(),
+                    celula.getTalentoRequerido(),
+                    asignados));
+        }
     }
 
     private TalentoCelulaResponse toDTO(TalentoCelula talentoCelula) {

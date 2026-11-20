@@ -2,6 +2,11 @@ package com.bcs.management.Controller;
 
 import java.util.List;
 
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.bcs.management.DTO.Talento.TalentoRequest;
 import com.bcs.management.DTO.Talento.TalentoResponse;
+import com.bcs.management.DTO.Talento.TalentoSeguimiento;
 import com.bcs.management.Service.TalentoService;
 
 import jakarta.validation.Valid;
@@ -22,11 +28,23 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/talentos")
 public class TalentoController {
+    private enum cargo {APRENDIZ, JUNIOR, SEMISENIOR, SENIOR, LIDER}
+    private enum rol {SCRUM_MASTER, PRODUCT_OWNER, LIDER_TECNICO, DESARROLLADOR, QA, ANALISTA_DE_NEGOCIO}
 
     private final TalentoService talentoService;
 
     public TalentoController(TalentoService talentoService) {
         this.talentoService = talentoService;
+    }
+
+    @GetMapping("/cargo")
+    public ResponseEntity<cargo[]> obtenerCargos() {
+        return new ResponseEntity<>(cargo.values(), HttpStatus.OK);
+    }
+
+    @GetMapping("/rol")
+    public ResponseEntity<rol[]> obtenerRoles() {   
+        return new ResponseEntity<>(rol.values(), HttpStatus.OK);
     }
 
     @GetMapping("/")
@@ -55,4 +73,13 @@ public class TalentoController {
         talentoService.deleteTalento(id);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
+
+ @GetMapping("/seguimiento")
+public ResponseEntity<Page<TalentoSeguimiento>> obtenerTalentosSeguimiento(
+        @ParameterObject 
+        @PageableDefault(size = 10, page = 0, sort = "ocupacion", direction = Sort.Direction.DESC) 
+        Pageable pageable) {
+    return new ResponseEntity<>(talentoService.getAllTalentos(pageable), HttpStatus.OK);    
+}
+
 }

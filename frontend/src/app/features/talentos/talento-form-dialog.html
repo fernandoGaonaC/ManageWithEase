@@ -39,15 +39,29 @@
 
       <mat-form-field appearance="outline">
         <mat-label>Cargo</mat-label>
-        <input matInput formControlName="cargo" />
+
+        <mat-select formControlName="cargo">
+          @for (cargo of cargos(); track cargo) {
+            <mat-option [value]="cargo"
+            >{{ cargo }}</mat-option
+            >
+          }
+        </mat-select>
+
         @if (form.controls.cargo.hasError('required')) {
           <mat-error>El cargo es obligatorio.</mat-error>
         }
       </mat-form-field>
-
+       
       <mat-form-field appearance="outline">
         <mat-label>Rol</mat-label>
-        <input matInput formControlName="rol" />
+      <mat-select formControlName="rol">
+          @for (role of roles(); track role) {
+            <mat-option [value]="role"
+              >{{ role }}</mat-option
+            >
+          }
+        </mat-select>
         @if (form.controls.rol.hasError('required')) {
           <mat-error>El rol es obligatorio.</mat-error>
         }

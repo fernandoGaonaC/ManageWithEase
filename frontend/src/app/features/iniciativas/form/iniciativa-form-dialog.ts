@@ -43,7 +43,7 @@ export class IniciativaFormDialog implements OnInit {
   readonly talentos = signal<Talento[]>([]);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
-  readonly estados = ['Nueva', 'En progreso', 'En riesgo', 'Completada', 'Cancelada'];
+  readonly estados = ['Nueva', 'En progreso',  'Completada', 'Detenida'];
   readonly hoy = new Date(new Date().setHours(0, 0, 0, 0))
 
   readonly form = this.fb.group({
@@ -126,7 +126,7 @@ export class IniciativaFormDialog implements OnInit {
     this.ref.close(false);
   }
 
-  /** Convierte `YYYY-MM-DD` (backend) a un Date local, sin desfase de zona horaria. */
+
   private parseDate(value?: string | null): Date | null {
     if (!value) {
       return null;

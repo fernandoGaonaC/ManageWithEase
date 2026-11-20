@@ -41,7 +41,7 @@ export class TalentoInfoFeature {
     let totalOcupado = 0;
 
     this.detalles().forEach((detalle) => {
-      if (detalle.porcentaje_participacion <= 0) {
+      if (detalle.porcentaje_participacion <= 0 || detalle.carga_real <= 0) {
         return;
       }
 
@@ -74,7 +74,9 @@ export class TalentoInfoFeature {
   );
 
   readonly totalParticipacion = computed(() =>
-    this.detalles().reduce((total, detalle) => total + detalle.porcentaje_participacion, 0),
+    this.detalles()
+      .filter((detalle) => detalle.carga_real > 0)
+      .reduce((total, detalle) => total + detalle.porcentaje_participacion, 0),
   );
 
   readonly totalCarga = computed(() =>

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit,inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -6,6 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { TalentoApi } from './talentos-api';
 import { Talento } from './talento.model';
+import { MatSelectModule } from '@angular/material/select';
 
 export interface TalentoFormData {
   talento: Talento | null;
@@ -18,6 +19,7 @@ export interface TalentoFormData {
     MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
+    MatSelectModule,
     MatIconModule,
   ],
   templateUrl: './talento-form-dialog.html',
@@ -28,6 +30,9 @@ export class TalentoFormDialog {
   private readonly ref = inject(MatDialogRef<TalentoFormDialog, boolean>);
   readonly data = inject<TalentoFormData>(MAT_DIALOG_DATA);
 
+  readonly roles=signal<string[]>([]);
+  readonly cargos=signal<string[]>([]);
+  
   readonly isEdit = this.data.talento !== null;
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
@@ -55,6 +60,16 @@ export class TalentoFormDialog {
       });
       this.form.controls.usuario.disable();
     }
+  }
+  ngOnInit(): void {
+    this.api.getRoles().subscribe({
+      next: (data) => this.roles.set(data),
+      error: () => this.error.set('No se pudieron cargar los roles disponibles.'),
+    });
+    this.api.getCargos().subscribe({
+      next: (data) => this.cargos.set(data),
+      error: () => this.error.set('No se pudieron cargar los cargos disponibles.'),
+    });
   }
 
   save(): void {

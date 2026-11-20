@@ -1,0 +1,46 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Editar facilitador' : 'Añadir facilitador' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <div mat-dialog-content>
+    @if (error()) {
+      <div class="alert alert-error mb-4">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ error() }}</span>
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="field-full">
+      <mat-label>Tribu</mat-label>
+      <mat-select formControlName="id_tribu">
+        @for (tribu of tribus(); track tribu.id_tribu) {
+          <mat-option [value]="tribu.id_tribu">{{ tribu.nombre }}</mat-option>
+        }
+      </mat-select>
+      @if (form.controls.id_tribu.hasError('min') || form.controls.id_tribu.hasError('required')) {
+        <mat-error>Selecciona una tribu.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="field-full">
+      <mat-label>Facilitador</mat-label>
+      <mat-select formControlName="id_estratega">
+        @for (talento of talentos(); track talento.id) {
+          <mat-option [value]="talento.id">{{ talento.nombre }} ({{ talento.usuario }})</mat-option>
+        }
+      </mat-select>
+      @if (
+        form.controls.id_estratega.hasError('min') ||
+        form.controls.id_estratega.hasError('required')
+      ) {
+        <mat-error>Selecciona un facilitador.</mat-error>
+      }
+    </mat-form-field>
+  </div>
+
+  <div mat-dialog-actions class="dialog-actions">
+    <button type="button" class="btn btn-secondary" (click)="cancel()">Cancelar</button>
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</form>

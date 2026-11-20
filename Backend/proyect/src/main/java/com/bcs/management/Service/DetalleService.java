@@ -107,6 +107,8 @@ public class DetalleService {
         Talento talento = talentoRepository.findById(dto.id_talento())
                 .orElseThrow(() -> new RuntimeException("Talento no encontrado con el ID: " + dto.id_talento()));
 
+        validarTalentoNoRepetido(iniciativa, dto.id_talento(), detalle.getId());
+        validarCantidadPersonas(iniciativa, detalle.getId());
         validarCargaDisponible(dto.id_talento(), dto.porcentaje_participacion(), detalle.getId());
 
         detalle.setIniciativa(iniciativa);
@@ -121,8 +123,42 @@ public class DetalleService {
     }
 
     private double calcularCargaReal(double porcentajeParticipacion, Iniciativa iniciativa) {
+        if (iniciativaService.estaCulminada(iniciativa)) {
+            return 0.0;
+        }
         double avance = iniciativaService.calcularPorcentajeProyecto(iniciativa);
         return porcentajeParticipacion * (1 - avance);
+    }
+
+    private void validarTalentoNoRepetido(Iniciativa iniciativa, Long idTalento, Long idActual) {
+        boolean repetido = detalleRepository.findByIniciativaPlanview(iniciativa.getPlanview()).stream()
+                .filter(detalle -> idActual == null || !idActual.equals(detalle.getId()))
+                .anyMatch(detalle -> detalle.getTalento().getId().equals(idTalento));
+
+        if (repetido) {
+            throw new RuntimeException("El talento ya está asignado a esta iniciativa.");
+        }
+    }
+
+    private void validarCantidadPersonas(Iniciativa iniciativa, Long idActual) {
+        double personas = iniciativa.getPersonas();
+        long asignados = detalleRepository.findByIniciativaPlanview(iniciativa.getPlanview()).stream()
+                .filter(detalle -> idActual == null || !idActual.equals(detalle.getId()))
+                .count();
+
+        if (asignados + 1 > personas) {
+            throw new RuntimeException(String.format(
+                    "La iniciativa \"%s\" permite %s persona(s) y ya tiene %d talento(s) asignado(s).",
+                    iniciativa.getNombre(),
+                    formatearCantidad(personas),
+                    asignados));
+        }
+    }
+
+    private String formatearCantidad(double cantidad) {
+        return cantidad == Math.rint(cantidad)
+                ? String.valueOf((long) cantidad)
+                : String.valueOf(cantidad);
     }
 
     private void validarCargaDisponible(Long idTalento, double porcentaje, Long idActual) {
@@ -132,6 +168,7 @@ public class DetalleService {
 
         double asignado = detalleRepository.findByTalentoId(idTalento).stream()
                 .filter(detalle -> idActual == null || !idActual.equals(detalle.getId()))
+                .filter(detalle -> !iniciativaService.estaCulminada(detalle.getIniciativa()))
                 .mapToDouble(DetalleIniciativa::getPorcentaje_participacion)
                 .sum();
 

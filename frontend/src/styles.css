@@ -201,6 +201,10 @@
     @apply border-danger/20 bg-danger/5 text-danger;
   }
 
+  .alert-info {
+    @apply border-accent/20 bg-accent-soft text-accent;
+  }
+
   .badge {
     @apply inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold;
   }

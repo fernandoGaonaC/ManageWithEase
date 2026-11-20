@@ -10,7 +10,7 @@ import { TalentoCelulaApi } from '../talento-celula-api';
 import { TalentoCelula, TalentoCelulaPayload } from '../talento-celula.model';
 import { TalentoApi } from '../../../talentos/talentos-api';
 import { Talento } from '../../../talentos/talento.model';
-
+import { RolApi } from '../rol_api';
 export interface TalentoCelulaFormData {
   talentoCelula: TalentoCelula | null;
   idCelula: number;
@@ -31,10 +31,14 @@ export interface TalentoCelulaFormData {
 export class TalentoCelulaFormDialog implements OnInit {
   private readonly api = inject(TalentoCelulaApi);
   private readonly talentoApi = inject(TalentoApi);
+  private readonly rolApi = inject(RolApi);
   private readonly fb = inject(FormBuilder);
   private readonly ref = inject(MatDialogRef<TalentoCelulaFormDialog, boolean>);
+ 
   readonly data = inject<TalentoCelulaFormData>(MAT_DIALOG_DATA);
-
+  
+  readonly roles=signal<string[]>([]);
+  
   readonly isEdit = this.data.talentoCelula !== null;
   readonly talentos = signal<Talento[]>([]);
   readonly saving = signal(false);
@@ -60,6 +64,11 @@ export class TalentoCelulaFormDialog implements OnInit {
       next: (data) => this.talentos.set(data),
       error: () => this.error.set('No se pudieron cargar los talentos disponibles.'),
     });
+    this.rolApi.getRoles().subscribe({
+      next: (da) => this.roles.set(da),
+      error: () => this.error.set('No se pudieron cargar los roles disponibles.'), 
+    });
+    
   }
 
   save(): void {

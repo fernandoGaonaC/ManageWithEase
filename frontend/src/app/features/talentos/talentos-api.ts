@@ -28,4 +28,10 @@ export class TalentoApi {
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
+  getRoles(): Observable<string[]> {
+    return this.http.get<string[]>(`${this.baseUrl}/rol`);
+  }
+  getCargos(): Observable<string[]> {
+    return this.http.get<string[]>(`${this.baseUrl}/cargo`);
+  }
 }
