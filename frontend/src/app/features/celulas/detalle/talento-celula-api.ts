@@ -17,10 +17,6 @@ export class TalentoCelulaApi {
     return this.http.get<TalentoCelula[]>(`${this.baseUrl}/`);
   }
 
-  getById(id: number): Observable<TalentoCelula> {
-    return this.http.get<TalentoCelula>(`${this.baseUrl}/${id}`);
-  }
-
   create(payload: TalentoCelulaPayload): Observable<TalentoCelula> {
     return this.http.post<TalentoCelula>(`${this.baseUrl}/`, payload);
   }

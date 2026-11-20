@@ -13,10 +13,6 @@ export class CelulaEstrategaApi {
     return this.http.get<CelulaEstratega[]>(`${this.baseUrl}/`);
   }
 
-  getById(id: number): Observable<CelulaEstratega> {
-    return this.http.get<CelulaEstratega>(`${this.baseUrl}/${id}`);
-  }
-
   create(payload: CelulaEstrategaPayload): Observable<CelulaEstratega> {
     return this.http.post<CelulaEstratega>(`${this.baseUrl}/`, payload);
   }

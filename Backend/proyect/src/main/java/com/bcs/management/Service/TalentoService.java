@@ -28,6 +28,16 @@ public class TalentoService {
     }
 
     @Transactional(readOnly = true)
+    public Page<TalentoResponse> getAllTalentosPage(Pageable pageable) {
+        List<TalentoResponse> talentos = talentoRepository.findAll(pageable).getContent().stream()
+                .map(this::toDTO)
+                .toList();
+        int inicio = (int) Math.min(pageable.getOffset(), talentos.size());
+        int fin = Math.min(inicio + pageable.getPageSize(), talentos.size());
+        
+        return new PageImpl<>(talentos.subList(inicio, fin), pageable, talentos.size()); 
+    }
+  @Transactional(readOnly = true)
     public List<TalentoResponse> getAllTalentos() {
         return talentoRepository.findAll().stream()
                 .map(this::toDTO)
@@ -35,7 +45,7 @@ public class TalentoService {
     }
 
     @Transactional(readOnly = true)
-    public Page<TalentoSeguimiento> getAllTalentos(Pageable pageable) {
+    public Page<TalentoSeguimiento> getAllTalentosorganizados(Pageable pageable) {
         List<TalentoSeguimiento> talentos = talentoRepository.findAll().stream()
                 .map(this::toSeguimientoDTO)
                 .sorted(comparador(pageable.getSort()))
@@ -46,6 +56,8 @@ public class TalentoService {
 
         return new PageImpl<>(talentos.subList(desde, hasta), pageable, talentos.size());
     }
+
+
 
     private Comparator<TalentoSeguimiento> comparador(Sort sort) {
         Comparator<TalentoSeguimiento> comparador = null;

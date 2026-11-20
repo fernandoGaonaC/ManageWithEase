@@ -1,4 +1,4 @@
-import { Component, OnInit,inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -30,9 +30,9 @@ export class TalentoFormDialog {
   private readonly ref = inject(MatDialogRef<TalentoFormDialog, boolean>);
   readonly data = inject<TalentoFormData>(MAT_DIALOG_DATA);
 
-  readonly roles=signal<string[]>([]);
-  readonly cargos=signal<string[]>([]);
-  
+  readonly roles = signal<string[]>([]);
+  readonly cargos = signal<string[]>([]);
+
   readonly isEdit = this.data.talento !== null;
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
@@ -40,9 +40,9 @@ export class TalentoFormDialog {
   // Asegúrate de que estas longitudes coincidan con tu HTML
   readonly form = this.fb.nonNullable.group({
     usuario: ['', [Validators.required, Validators.maxLength(8), Validators.required]],
-    nombre: ['', [Validators.required, Validators.maxLength(80),Validators.required]],
-    empresa: ['', [Validators.required, Validators.maxLength(80),Validators.required]],
-    celular: ['', [Validators.maxLength(10),Validators.required]],
+    nombre: ['', [Validators.required, Validators.maxLength(80), Validators.required]],
+    empresa: ['', [Validators.required, Validators.maxLength(80), Validators.required]],
+    celular: ['', [Validators.maxLength(10), Validators.required]],
     cargo: ['', [Validators.maxLength(80), Validators.required]],
     rol: ['', [Validators.maxLength(80), Validators.required]],
   });

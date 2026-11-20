@@ -1,1 +1,88 @@
-<p>seguimiento works!</p>
+<div class="card table-card">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Talentos con mayor ocupación</h2>
+      <p class="section-subtitle">Colaboradores con mayor carga asignada entre sus iniciativas.</p>
+    </div>
+    <span class="badge bg-accent-soft text-accent">Top {{ total() }}</span>
+  </div>
+
+  @if (error()) {
+    <div class="p-6">
+      <div class="alert alert-error">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ error() }}</span>
+      </div>
+    </div>
+  } @else if (loading()) {
+    <div class="empty-state"><span>Cargando seguimientos…</span></div>
+  } @else if (seguimientos().length === 0) {
+    <div class="empty-state">
+      <mat-icon>insights</mat-icon>
+      <span>No hay seguimientos disponibles.</span>
+    </div>
+  } @else {
+    <div class="overflow-x-auto">
+      <table mat-table class="data-table" [dataSource]="seguimientos()">
+        <ng-container matColumnDef="posicion">
+          <th mat-header-cell *matHeaderCellDef class="w-16">#</th>
+          <td mat-cell *matCellDef="let item; let i = index">
+            <span [class]="posicionClass(posicionAbsoluta(i))">{{ posicionAbsoluta(i) }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="usuario">
+          <th mat-header-cell *matHeaderCellDef>Usuario</th>
+          <td mat-cell *matCellDef="let item">
+            <span class="font-semibold text-ink">{{ item.usuario }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="cargo">
+          <th mat-header-cell *matHeaderCellDef>Cargo</th>
+          <td mat-cell *matCellDef="let item">{{ item.cargo || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="rol">
+          <th mat-header-cell *matHeaderCellDef>Rol</th>
+          <td mat-cell *matCellDef="let item">
+            @if (item.rol) {
+              <span class="badge bg-canvas-alt text-muted">{{ item.rol }}</span>
+            } @else {
+              <span class="text-muted">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="ocupacion">
+          <th mat-header-cell *matHeaderCellDef>Ocupación</th>
+          <td mat-cell *matCellDef="let item">
+            <div class="flex min-w-[160px] items-center gap-3">
+              <div class="progress-track flex-1">
+                <div
+                  [class]="ocupacionClass(item.ocupacion)"
+                  [style.width.%]="ocupacionPct(item.ocupacion)"
+                ></div>
+              </div>
+              <span class="w-14 text-right text-sm font-semibold text-ink">
+                {{ ocupacionPct(item.ocupacion) }}%
+              </span>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnas"></tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      class="border-t border-line"
+      [length]="total()"
+      [pageSize]="pageSize"
+      [pageIndex]="pageIndex()"
+      [hidePageSize]="true"
+      (page)="onPage($event)"
+    ></mat-paginator>
+  }
+</div>

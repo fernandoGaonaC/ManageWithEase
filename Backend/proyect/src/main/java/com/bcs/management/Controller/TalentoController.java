@@ -51,6 +51,22 @@ public class TalentoController {
     public ResponseEntity<List<TalentoResponse>> obtenerTalentos() {
         return new ResponseEntity<>(talentoService.getAllTalentos(), HttpStatus.OK);
     }
+/**
+ *     @GetMapping("/")
+ *  public ResponseEntity<Page<TalentoResponse>> obtenerTalentos(
+ *     @PageableDefault(size = 4, page = 0)
+ *    Pageable pageable
+ *  ) {
+ *      return new ResponseEntity<>(talentoService.getAllTalentosPage(pageable), HttpStatus.OK);
+ *  }
+ * 
+ * 
+ * 
+ */
+
+
+
+
 
     @GetMapping("/{id}")
     public ResponseEntity<TalentoResponse> obtenerTalentoPorId(@PathVariable("id") Long id) {
@@ -79,7 +95,7 @@ public ResponseEntity<Page<TalentoSeguimiento>> obtenerTalentosSeguimiento(
         @ParameterObject 
         @PageableDefault(size = 10, page = 0, sort = "ocupacion", direction = Sort.Direction.DESC) 
         Pageable pageable) {
-    return new ResponseEntity<>(talentoService.getAllTalentos(pageable), HttpStatus.OK);    
+    return new ResponseEntity<>(talentoService.getAllTalentosorganizados(pageable), HttpStatus.OK);    
 }
 
 }
