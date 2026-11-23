@@ -8,15 +8,20 @@ import org.springframework.transaction.annotation.Transactional;
 import com.bcs.management.DTO.Especialidad.EspecialidadRequest;
 import com.bcs.management.DTO.Especialidad.EspecialidadResponse;
 import com.bcs.management.Entity.Especialidad;
+import com.bcs.management.Exceptions.ReglaNegocioException;
 import com.bcs.management.Repository.EspecialidadRepository;
+import com.bcs.management.Repository.TalentoEspecialidadRepository;
 
 @Service
 public class EspecialidadService {
 
     private final EspecialidadRepository repository;
+    private final TalentoEspecialidadRepository talentoEspecialidadRepository;
 
-    public EspecialidadService(EspecialidadRepository repository) {
+    public EspecialidadService(EspecialidadRepository repository,
+                               TalentoEspecialidadRepository talentoEspecialidadRepository) {
         this.repository = repository;
+        this.talentoEspecialidadRepository = talentoEspecialidadRepository;
     }
 
     @Transactional(readOnly = true)
@@ -49,10 +54,13 @@ public class EspecialidadService {
 
     @Transactional
     public void eliminar(Long id) {
-        if (!repository.existsById(id)) {
-            throw new RuntimeException("No se puede eliminar. Especialidad no encontrada con ID: " + id);
+        Especialidad especialidad = buscarEntidad(id);
+        if (talentoEspecialidadRepository.contarPorEspecialidad(id) > 0) {
+            throw new ReglaNegocioException(
+                    "No se puede eliminar la especialidad \"" + especialidad.getNombre()
+                            + "\" porque tiene talentos asociados.");
         }
-        repository.deleteById(id);
+        repository.delete(especialidad);
     }
 
     private Especialidad buscarEntidad(Long id) {

@@ -2,7 +2,6 @@ package com.bcs.management.Service;
 
 import java.util.Comparator;
 import java.util.List;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -14,34 +13,47 @@ import com.bcs.management.DTO.Talento.TalentoRequest;
 import com.bcs.management.DTO.Talento.TalentoResponse;
 import com.bcs.management.DTO.Talento.TalentoSeguimiento;
 import com.bcs.management.Entity.Talento;
+import com.bcs.management.Exceptions.ReglaNegocioException;
+import com.bcs.management.Repository.CelulaRepository;
+import com.bcs.management.Repository.IniciativaRepository;
 import com.bcs.management.Repository.TalentoRepository;
+import com.bcs.management.Repository.TribuRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j   
 @Service
 public class TalentoService {
 
     private final TalentoRepository talentoRepository;
     private final DetalleService detalleService;
+    private final TribuRepository tribuRepository;
+    private final CelulaRepository celulaRepository;
+    private final IniciativaRepository iniciativaRepository;
 
-    public TalentoService(TalentoRepository talentoRepository, DetalleService detalleService) {
+    public TalentoService(TalentoRepository talentoRepository,
+                          DetalleService detalleService,
+                          TribuRepository tribuRepository,
+                          CelulaRepository celulaRepository,
+                          IniciativaRepository iniciativaRepository) {
         this.talentoRepository = talentoRepository;
         this.detalleService = detalleService;
+        this.tribuRepository = tribuRepository;
+        this.celulaRepository = celulaRepository;
+        this.iniciativaRepository = iniciativaRepository;
     }
 
     @Transactional(readOnly = true)
-    public Page<TalentoResponse> getAllTalentosPage(Pageable pageable) {
-        List<TalentoResponse> talentos = talentoRepository.findAll(pageable).getContent().stream()
-                .map(this::toDTO)
-                .toList();
-        int inicio = (int) Math.min(pageable.getOffset(), talentos.size());
-        int fin = Math.min(inicio + pageable.getPageSize(), talentos.size());
-        
-        return new PageImpl<>(talentos.subList(inicio, fin), pageable, talentos.size()); 
-    }
-  @Transactional(readOnly = true)
     public List<TalentoResponse> getAllTalentos() {
         return talentoRepository.findAll().stream()
                 .map(this::toDTO)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<TalentoResponse> getAllTalentos(Pageable pageable) {
+        return talentoRepository.findAll(pageable)
+                .map(this::toDTO);
     }
 
     @Transactional(readOnly = true)
@@ -56,8 +68,6 @@ public class TalentoService {
 
         return new PageImpl<>(talentos.subList(desde, hasta), pageable, talentos.size());
     }
-
-
 
     private Comparator<TalentoSeguimiento> comparador(Sort sort) {
         Comparator<TalentoSeguimiento> comparador = null;
@@ -95,17 +105,17 @@ public class TalentoService {
     @Transactional
     public TalentoResponse saveTalento(TalentoRequest dto) {
         if (dto.usuario() == null || dto.usuario().isBlank()) {
-            throw new RuntimeException("El usuario del talento es obligatorio.");
+            throw new ReglaNegocioException("El usuario del talento es obligatorio.");
         }
         if (talentoRepository.existsByUsuario(dto.usuario())) {
-            throw new RuntimeException("Ya existe un talento con el usuario: " + dto.usuario());
+            throw new ReglaNegocioException("Ya existe un talento con el usuario: " + dto.usuario());
         }
 
         Talento talento = new Talento();
         talento.setUsuario(dto.usuario());
         aplicarCampos(talento, dto);
         talento.setOcupacion(0.0);
-
+        log.info("Guardando talento: {}", dto.usuario());
         return toDTO(talentoRepository.save(talento));
     }
 
@@ -114,18 +124,41 @@ public class TalentoService {
         Talento talento = buscarEntidad(id);
         aplicarCampos(talento, dto);
 
+        log.info("Actualizando talento: {}", dto.usuario());
         return toDTO(talentoRepository.save(talento));
     }
 
     @Transactional
     public void deleteTalento(Long id) {
         Talento talento = buscarEntidad(id);
+        validarReferenciasActivas(talento);
+        log.info("Eliminando talento: {}", talento.getUsuario());
         talentoRepository.delete(talento);
+    }
+
+    private void validarReferenciasActivas(Talento talento) {
+        Long id = talento.getId();
+
+        if (tribuRepository.contarPorLider(id) > 0) {
+            throw new ReglaNegocioException(
+                    "No se puede desactivar el talento \"" + talento.getNombre()
+                            + "\" porque es líder de una tribu activa.");
+        }
+        if (celulaRepository.contarPorLider(id) > 0) {
+            throw new ReglaNegocioException(
+                    "No se puede desactivar el talento \"" + talento.getNombre()
+                            + "\" porque es líder de una célula activa.");
+        }
+        if (iniciativaRepository.contarPorTalento(id) > 0) {
+            throw new ReglaNegocioException(
+                    "No se puede desactivar el talento \"" + talento.getNombre()
+                            + "\" porque es líder de una iniciativa activa.");
+        }
     }
 
     private Talento buscarEntidad(Long id) {
         return talentoRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Talento no encontrado con el ID: " + id));
+                .orElseThrow(() -> new ReglaNegocioException("Talento no encontrado con el ID: " + id));
     }
 
     private void aplicarCampos(Talento talento, TalentoRequest dto) {

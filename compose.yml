@@ -11,23 +11,6 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-  backend:
-    build:
-      context: ./Backend/proyect
-      dockerfile: ../Dockerfile
-    container_name: backend
-    ports:
-      - "8080:8080"
-    depends_on:
-      - postgres
-
-  frontend:
-    build:
-      context: ./frontend
-      dockerfile: Dockerfile
-    container_name: frontend
-    ports:
-      - "4200:4200"
 
 volumes:
   postgres_data:

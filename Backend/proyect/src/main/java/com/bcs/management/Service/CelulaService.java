@@ -10,7 +10,9 @@ import com.bcs.management.DTO.Celula.CelulaResponse;
 import com.bcs.management.Entity.Celula;
 import com.bcs.management.Entity.Talento;
 import com.bcs.management.Entity.Tribu;
+import com.bcs.management.Exceptions.ReglaNegocioException;
 import com.bcs.management.Repository.CelulaRepository;
+import com.bcs.management.Repository.IniciativaRepository;
 import com.bcs.management.Repository.TalentoRepository;
 import com.bcs.management.Repository.TribuRepository;
 
@@ -20,13 +22,16 @@ public class CelulaService {
     private final CelulaRepository repository;
     private final TribuRepository tribuRepository;
     private final TalentoRepository talentoRepository;
+    private final IniciativaRepository iniciativaRepository;
 
     public CelulaService(CelulaRepository repository,
                          TribuRepository tribuRepository,
-                         TalentoRepository talentoRepository) {
+                         TalentoRepository talentoRepository,
+                         IniciativaRepository iniciativaRepository) {
         this.repository = repository;
         this.tribuRepository = tribuRepository;
         this.talentoRepository = talentoRepository;
+        this.iniciativaRepository = iniciativaRepository;
     }
 
     @Transactional(readOnly = true)
@@ -65,10 +70,13 @@ public class CelulaService {
 
     @Transactional
     public void eliminarCelula(long id) {
-        if (!repository.existsById(id)) {
-            throw new RuntimeException("No se puede eliminar. Célula no encontrada con ID: " + id);
+        Celula celula = buscarEntidad(id);
+        if (iniciativaRepository.contarPorCelula(id) > 0) {
+            throw new ReglaNegocioException(
+                    "No se puede desactivar la célula \"" + celula.getNombre()
+                            + "\" porque tiene iniciativas activas.");
         }
-        repository.deleteById(id);
+        repository.delete(celula);
     }
 
     private Celula buscarEntidad(Long id) {

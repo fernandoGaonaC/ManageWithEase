@@ -9,6 +9,8 @@ import com.bcs.management.DTO.Tribu.TribuRequest;
 import com.bcs.management.DTO.Tribu.TribuResponse;
 import com.bcs.management.Entity.Talento;
 import com.bcs.management.Entity.Tribu;
+import com.bcs.management.Exceptions.ReglaNegocioException;
+import com.bcs.management.Repository.CelulaRepository;
 import com.bcs.management.Repository.TalentoRepository;
 import com.bcs.management.Repository.TribuRepository;
 
@@ -17,10 +19,14 @@ public class TribuService {
 
     private final TribuRepository repository;
     private final TalentoRepository talentoRepository;
+    private final CelulaRepository celulaRepository;
 
-    public TribuService(TribuRepository repository, TalentoRepository talentoRepository) {
+    public TribuService(TribuRepository repository,
+                        TalentoRepository talentoRepository,
+                        CelulaRepository celulaRepository) {
         this.repository = repository;
         this.talentoRepository = talentoRepository;
+        this.celulaRepository = celulaRepository;
     }
 
     @Transactional(readOnly = true)
@@ -58,10 +64,13 @@ public class TribuService {
 
     @Transactional
     public void eliminarTribu(long id) {
-        if (!repository.existsById(id)) {
-            throw new RuntimeException("No se puede eliminar. Tribu no encontrada con ID: " + id);
+        Tribu tribu = buscarEntidad(id);
+        if (celulaRepository.contarPorTribu(id) > 0) {
+            throw new ReglaNegocioException(
+                    "No se puede desactivar la tribu \"" + tribu.getNombre()
+                            + "\" porque tiene células activas.");
         }
-        repository.deleteById(id);
+        repository.delete(tribu);
     }
 
     private Tribu buscarEntidad(Long id) {
