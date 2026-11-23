@@ -76,8 +76,22 @@ public class TribuFacilitadorService {
         Talento estratega = talentoRepository.findById(dto.id_estratega())
                 .orElseThrow(() -> new RuntimeException("No se encontró el talento estratega con ID: " + dto.id_estratega()));
 
+        validarFacilitadorNoRepetido(tribu, dto.id_estratega(), tribuFacilitador.getId());
+
         tribuFacilitador.setId_tribu(tribu);
         tribuFacilitador.setId_estratega(estratega);
+    }
+
+    private void validarFacilitadorNoRepetido(Tribu tribu, Long idEstratega, Long idActual) {
+        boolean repetido = repository.findAll().stream()
+                .filter(registro -> idActual == null || !idActual.equals(registro.getId()))
+                .filter(registro -> registro.getId_tribu().getId_tribu() == tribu.getId_tribu())
+                .anyMatch(registro -> registro.getId_estratega().getId().equals(idEstratega));
+
+        if (repetido) {
+            throw new IllegalArgumentException(
+                    "El talento ya está asignado como facilitador a la tribu \"" + tribu.getNombre() + "\".");
+        }
     }
 
     private TribuFacilResponse toDTO(TribuFacilitadores tribuFacilitador) {

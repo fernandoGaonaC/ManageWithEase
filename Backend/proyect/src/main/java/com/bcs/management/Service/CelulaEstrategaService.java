@@ -76,8 +76,22 @@ public class CelulaEstrategaService {
         Talento estratega = talentoRepository.findById(dto.id_estratega())
                 .orElseThrow(() -> new RuntimeException("No se encontró el talento estratega con ID: " + dto.id_estratega()));
 
+        validarEstrategaNoRepetido(celula, dto.id_estratega(), celulaEstratega.getId());
+
         celulaEstratega.setId_celula(celula);
         celulaEstratega.setId_Estratega(estratega);
+    }
+
+    private void validarEstrategaNoRepetido(Celula celula, Long idEstratega, Long idActual) {
+        boolean repetido = repository.findAll().stream()
+                .filter(registro -> idActual == null || !idActual.equals(registro.getId()))
+                .filter(registro -> registro.getId_celula().getId_celula() == celula.getId_celula())
+                .anyMatch(registro -> registro.getId_Estratega().getId().equals(idEstratega));
+
+        if (repetido) {
+            throw new IllegalArgumentException(
+                    "El estratega ya está asignado a la célula \"" + celula.getNombre() + "\".");
+        }
     }
 
     private C_EstrategaResponse toDTO(CelulaEstrategas celulaEstratega) {

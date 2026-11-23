@@ -89,11 +89,23 @@ public class TalentoCelulaService {
         Talento talento = talentoRepository.findById(dto.id_talento())
                 .orElseThrow(() -> new RuntimeException("No se encontró el talento con ID: " + dto.id_talento()));
 
+        validarTalentoNoRepetido(celula, dto.id_talento(), talentoCelula.getId());
         validarCantidadTalentos(celula, talentoCelula.getId());
 
         talentoCelula.setCelula(celula);
         talentoCelula.setTalento(talento);
         talentoCelula.setRolCelula(dto.rol_celula());
+    }
+
+    private void validarTalentoNoRepetido(Celula celula, Long idTalento, Long idActual) {
+        boolean repetido = talentoCelulaRepository.findByCelulaIdCelula(celula.getId_celula()).stream()
+                .filter(talentoCelula -> idActual == null || !idActual.equals(talentoCelula.getId()))
+                .anyMatch(talentoCelula -> talentoCelula.getTalento().getId().equals(idTalento));
+
+        if (repetido) {
+            throw new IllegalArgumentException(
+                    "El talento ya está asignado a la célula \"" + celula.getNombre() + "\".");
+        }
     }
 
     private void validarCantidadTalentos(Celula celula, Long idActual) {

@@ -1,0 +1,6 @@
+
+/* Etiquetas de datos sobre las barras o gráficos de torta (pie) */
+::ng-deep .ngx-charts .data-label,
+::ng-deep .ngx-charts .pie-label {
+  font-size: 20px !important;
+}

@@ -1,24 +1,49 @@
 <div class="chart-wrapper donut-chart avance-chart">
   <mat-card class="chart-card">
-    <mat-card-header>
-      <mat-card-title>Avance del proyecto</mat-card-title>
-      @if (subtitulo()) {
-        <mat-card-subtitle>{{ subtitulo() }}</mat-card-subtitle>
-      }
-    </mat-card-header>
-
     <mat-card-content>
-      <div #chartHost class="chart-host">
-        <ngx-charts-advanced-pie-chart
-          [view]="view()"
-          [scheme]="colorScheme"
-          [results]="data()"
-          [gradient]="gradient"
-          [valueFormatting]="valueFormatting"
-          [percentageFormatting]="percentageFormatting"
-          
-        >
-        </ngx-charts-advanced-pie-chart>
+      <div class="avance-layout">
+        <div class="info-principal">
+          <div class="titulo-row">
+            <h3 class="avance-titulo">{{ iniciativa().nombre }}</h3>
+            <span [class]="estadoBadgeClass(iniciativa().estado)">{{ iniciativa().estado }}</span>
+          </div>
+
+          <div class="meta-inline">
+            <span class="meta-item">
+              <span class="meta-label">Código</span>
+              {{ iniciativa().id_planview }}
+            </span>
+
+            <span class="meta-item">
+              <span class="meta-label">Célula</span>
+              {{ celulaNombre() }}
+            </span>
+
+            <span class="meta-item">
+              <span class="meta-label">Líder</span>
+              {{ liderNombre() }}
+            </span>
+
+            <span class="meta-item">
+              <span class="meta-label">Fechas</span>
+              {{
+                iniciativa().fecha_inicio ? (iniciativa().fecha_inicio | date: 'dd/MM/yyyy') : '—'
+              }}
+              <span class="meta-sep">–</span>
+              {{ iniciativa().fecha_fin ? (iniciativa().fecha_fin | date: 'dd/MM/yyyy') : '—' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="chart-host">
+          <ngx-charts-pie-grid
+            [view]="view"
+            [scheme]="colorScheme()"
+            [results]="data()"
+            [designatedTotal]="100"
+          >
+          </ngx-charts-pie-grid>
+        </div>
       </div>
     </mat-card-content>
   </mat-card>

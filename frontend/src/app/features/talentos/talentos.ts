@@ -29,6 +29,23 @@ export class TalentosFeature implements OnInit {
     this.load();
   }
 
+    getOcupacionClass(ocupacion: number | string | null | undefined): string {
+    if (ocupacion == null || ocupacion === '') {
+      return '';
+    }
+    
+    // Convierte a número de forma segura (soporta decimales con punto o coma)
+    const valor = typeof ocupacion === 'string' 
+      ? parseFloat(ocupacion.replace(',', '.')) 
+      : Number(ocupacion);
+
+    if (valor === 0 || valor === 100) {
+      return 'ocupacion-critica'; // Rojo
+    }
+    
+    return 'ocupacion-normal'; // Azul
+  }
+
   load(): void {
     this.loading.set(true);
     this.error.set(null);

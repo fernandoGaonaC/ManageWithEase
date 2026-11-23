@@ -54,8 +54,8 @@ export class IniciativaFormDialog implements OnInit {
     id_talento:  this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
     personas:    this.fb.nonNullable.control(0, [Validators.min(1),Validators.required]),
     capacidad:   this.fb.nonNullable.control(0, [Validators.min(1),Validators.required]),
-    fecha_inicio:this.fb.control<Date | null>(null),
-    fecha_fin:   this.fb.control<Date | null>(null),
+    fecha_inicio:this.fb.control<Date | null>(null,[Validators.required]),
+    fecha_fin:   this.fb.control<Date | null>(null,[Validators.required]),
     descripcion: this.fb.nonNullable.control('', [Validators.maxLength(500), Validators.required]),
     seguimiento: this.fb.nonNullable.control('', [Validators.maxLength(500), Validators.required]),
   });

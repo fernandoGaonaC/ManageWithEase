@@ -34,19 +34,20 @@ export class TalentoCelulaFormDialog implements OnInit {
   private readonly rolApi = inject(RolApi);
   private readonly fb = inject(FormBuilder);
   private readonly ref = inject(MatDialogRef<TalentoCelulaFormDialog, boolean>);
- 
+
   readonly data = inject<TalentoCelulaFormData>(MAT_DIALOG_DATA);
-  
-  readonly roles=signal<string[]>([]);
-  
+
+  readonly roles = signal<string[]>([]);
+
   readonly isEdit = this.data.talentoCelula !== null;
   readonly talentos = signal<Talento[]>([]);
+  readonly talentosOcupados = signal<Set<number>>(new Set());
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
 
   readonly form = this.fb.group({
     id_talento: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
-    rol_celula: this.fb.nonNullable.control('',[Validators.required]),
+    rol_celula: this.fb.nonNullable.control('', [Validators.required]),
   });
 
   constructor() {
@@ -66,9 +67,26 @@ export class TalentoCelulaFormDialog implements OnInit {
     });
     this.rolApi.getRoles().subscribe({
       next: (da) => this.roles.set(da),
-      error: () => this.error.set('No se pudieron cargar los roles disponibles.'), 
+      error: () => this.error.set('No se pudieron cargar los roles disponibles.'),
     });
-    
+    this.cargarTalentosOcupados();
+  }
+
+  estaOcupado(idTalento: number): boolean {
+    return this.talentosOcupados().has(idTalento);
+  }
+
+  private cargarTalentosOcupados(): void {
+    this.api.getTalentosByCelula(this.data.idCelula).subscribe({
+      next: (integrantes) => {
+        const idActual = this.data.talentoCelula?.id_talento;
+        const ocupados = integrantes
+          .map((integrante) => integrante.id_talento)
+          .filter((idTalento) => idTalento !== idActual);
+        this.talentosOcupados.set(new Set(ocupados));
+      },
+      error: () => this.talentosOcupados.set(new Set()),
+    });
   }
 
   save(): void {

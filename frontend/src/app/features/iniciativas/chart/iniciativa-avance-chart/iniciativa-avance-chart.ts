@@ -1,68 +1,76 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  OnDestroy,
-  computed,
-  input,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { NgxChartsModule, Color, ScaleType } from '@swimlane/ngx-charts';
 import { MatCardModule } from '@angular/material/card';
-import { MatIconModule } from '@angular/material/icon';
+import { DatePipe } from '@angular/common';
+import { Iniciativa } from '../../iniciativa.model';
+import { CelulaApi } from '../../../celulas/celula-api';
+import { TalentoApi } from '../../../talentos/talentos-api';
+import { estadoBadgeClass } from '../../../../shared/estado-badge';
 
 @Component({
   selector: 'app-iniciativa-avance-chart',
-  imports: [NgxChartsModule, MatCardModule, MatIconModule],
+  imports: [NgxChartsModule, MatCardModule, DatePipe],
   styleUrl: './iniciativa-avance-chart.css',
   templateUrl: './iniciativa-avance-chart.html',
 })
-export class IniciativaAvanceChart implements AfterViewInit, OnDestroy {
+export class IniciativaAvanceChart {
+  private readonly celulaApi = inject(CelulaApi);
+  private readonly talentoApi = inject(TalentoApi);
 
-  avance = input<number>(0);
-  subtitulo = input<string>('');
+  readonly iniciativa = input.required<Iniciativa>();
 
-  private readonly chartHost = viewChild.required<ElementRef<HTMLElement>>('chartHost');
-  private observer?: ResizeObserver;
+  readonly view: [number, number] = [220, 220];
 
-  readonly view = signal<[number, number]>([480, 360]);
+  readonly celulaNombre = signal('—');
+  readonly liderNombre = signal('—');
 
-  readonly gradient = true;
+  readonly estadoBadgeClass = estadoBadgeClass;
 
-  readonly data = computed(() => {
-    const avance = Math.max(0, Math.min(1, this.avance() ?? 0));
-    const porcentaje = Math.round(avance * 10000) / 100;
-
-    return [
-      { name: 'Avance', value: porcentaje },
-      { name: 'Pendiente', value: Math.round((100 - porcentaje) * 100) / 100 },
-    ];
+  readonly porcentajeAvance = computed(() => {
+    const raw = this.iniciativa().porcentaje_proyecto ?? 0;
+    const normalizado = Math.max(0, Math.min(1, raw));
+    return Math.round(normalizado * 10000) / 100;
   });
 
-  readonly colorScheme: Color = {
-    name: 'avanceTheme',
-    selectable: false,
-    group: ScaleType.Ordinal,
-    domain: ['#2563eb', '#e2e8f0'],
-  };
+  readonly data = computed(() => [{ name: 'Avance', value: this.porcentajeAvance() }]);
 
-  readonly valueFormatting = (value: number): string => `${value}%`;
-  readonly percentageFormatting = (value: number): string => `${value}%`;
+  readonly colorScheme = computed<Color>(() => {
+    const pct = this.porcentajeAvance();
+    let hexColor = '#2563eb';
 
-  ngAfterViewInit(): void {
-    if (typeof ResizeObserver === 'undefined') {
-      return;
+    if (pct >= 100) {
+      hexColor = '#10b981';
+    } else if (pct < 25) {
+      hexColor = '#f59e0b';
     }
 
-    this.observer = new ResizeObserver(([entry]) => {
-      const width = Math.max(360, Math.floor(entry.contentRect.width));
-      this.view.set([width, 360]);
+    return {
+      name: 'avanceDynamicTheme',
+      selectable: false,
+      group: ScaleType.Ordinal,
+      domain: [hexColor],
+    };
+  });
+
+  constructor() {
+    effect(() => {
+      const iniciativa = this.iniciativa();
+      this.cargarCelula(iniciativa.id_celula);
+      this.cargarLider(iniciativa.id_talento);
     });
-    this.observer.observe(this.chartHost().nativeElement);
   }
 
-  ngOnDestroy(): void {
-    this.observer?.disconnect();
+  private cargarCelula(idCelula: number): void {
+    this.celulaApi.getCelula(idCelula).subscribe({
+      next: (celula) => this.celulaNombre.set(celula.nombre),
+      error: () => this.celulaNombre.set(`Célula #${idCelula}`),
+    });
+  }
+
+  private cargarLider(idTalento: number): void {
+    this.talentoApi.getTalento(idTalento).subscribe({
+      next: (talento) => this.liderNombre.set(talento.nombre),
+      error: () => this.liderNombre.set(`Talento #${idTalento}`),
+    });
   }
 }

@@ -2,20 +2,15 @@
   <div class="section-header">
     <div>
       <h2 class="section-title">Asignaciones de talentos</h2>
-      <p class="section-subtitle">
-        Iniciativa #{{ idIniciativa() }} · {{ detalles().length }}
-        @if (personasPermitidas() != null) {
-          de {{ personasPermitidas() }}
-        }
-        persona(s) asignada(s)
-      </p>
     </div>
     <div class="section-actions">
       <button
         type="button"
         class="btn btn-primary"
         [disabled]="!puedeAgregar()"
-        [title]="puedeAgregar() ? 'Agregar talento' : 'Se alcanzó la cantidad de personas permitida'"
+        [title]="
+          puedeAgregar() ? 'Agregar talento' : 'Se alcanzó la cantidad de personas permitida'
+        "
         (click)="openCreate()"
       >
         <mat-icon>add</mat-icon>

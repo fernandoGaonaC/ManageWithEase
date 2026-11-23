@@ -8,8 +8,5 @@
     <span>{{ error() }}</span>
   </div>
 } @else if (iniciativa(); as iniciativa) {
-  <app-iniciativa-avance-chart
-    [avance]="iniciativa.porcentaje_proyecto ?? 0"
-    [subtitulo]="iniciativa.nombre"
-  />
+  <app-iniciativa-avance-chart [iniciativa]="iniciativa" />
 }

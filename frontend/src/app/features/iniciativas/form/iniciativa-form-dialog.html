@@ -79,6 +79,9 @@
         <mat-label>Fecha inicio</mat-label>
         <input matInput [matDatepicker]="pickerInicio" formControlName="fecha_inicio" />
         <mat-datepicker-toggle matIconSuffix [for]="pickerInicio"></mat-datepicker-toggle>
+        @if (form.controls.fecha_inicio.hasError('required')) {
+          <mat-error>La fecha de inicio es obligatoria.</mat-error>
+        }
         <mat-datepicker #pickerInicio></mat-datepicker>
       </mat-form-field>
 
@@ -86,6 +89,9 @@
         <mat-label>Fecha fin</mat-label>
         <input matInput [matDatepicker]="pickerFin" formControlName="fecha_fin" />
         <mat-datepicker-toggle matIconSuffix [for]="pickerFin"></mat-datepicker-toggle>
+        @if (form.controls.fecha_fin.hasError('required')) {
+          <mat-error>La fecha de fin es obligatoria.</mat-error>
+        }
         <mat-datepicker #pickerFin></mat-datepicker>
       </mat-form-field>
 

@@ -23,7 +23,14 @@ public class GlobalExceptionHandler {
        
         return new ResponseEntity<>(valores,HttpStatus.BAD_REQUEST);
     }
-        @ExceptionHandler(Exception.class)
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Map<String, String>> handleBadRequest(IllegalArgumentException ex) {
+        Map<String, String> error = new HashMap<>();
+        error.put("message", ex.getMessage());
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleAllExceptions(Exception ex) {
         Map<String, String> error = new HashMap<>();
         error.put("error", "Ocurrió un error interno en el servidor");

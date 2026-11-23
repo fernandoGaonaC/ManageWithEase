@@ -13,23 +13,28 @@
       <mat-label>Talento</mat-label>
       <mat-select formControlName="id_talento">
         @for (talento of talentos(); track talento.id) {
-          <mat-option [value]="talento.id">{{ talento.nombre }} ({{ talento.usuario }})</mat-option>      
+          <mat-option [value]="talento.id" [disabled]="estaOcupado(talento.id)">
+            {{ talento.nombre }} ({{ talento.usuario }})
+            @if (estaOcupado(talento.id)) {
+              <span class="detail-muted">· ya asignado a la célula</span>
+            }
+          </mat-option>
         }
       </mat-select>
-      @if (form.controls.id_talento.hasError('min') || form.controls.id_talento.hasError('required')) {
+      @if (
+        form.controls.id_talento.hasError('min') || form.controls.id_talento.hasError('required')
+      ) {
         <mat-error>Selecciona un talento.</mat-error>
       }
     </mat-form-field>
 
     <mat-form-field appearance="outline" class="field-full">
       <mat-label>Rol en la célula</mat-label>
-     <mat-select formControlName="rol_celula">
-          @for (role of roles(); track role) {
-            <mat-option [value]="role"
-              >{{ role }}</mat-option
-            >
-          }
-        </mat-select>
+      <mat-select formControlName="rol_celula">
+        @for (role of roles(); track role) {
+          <mat-option [value]="role">{{ role }}</mat-option>
+        }
+      </mat-select>
       @if (form.controls.rol_celula.hasError('required')) {
         <mat-error>El rol en la célula es obligatorio.</mat-error>
       }

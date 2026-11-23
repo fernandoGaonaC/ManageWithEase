@@ -1,1 +1,22 @@
-/* Los estilos base viven en src/styles.css (sistema de diseño ui.md). */
+.ocupacion-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  min-width: 64px;
+}
+
+.ocupacion-critica {
+  background-color: #fde8e8; 
+  color: #c81e1e;            
+  border: 1px solid #f8b4b4;
+}
+
+.ocupacion-normal {
+  background-color: #e1effe; 
+  color: #1a56db;            
+  border: 1px solid #a4cafe;
+}

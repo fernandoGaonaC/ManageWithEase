@@ -41,6 +41,8 @@ export class TribuFacilitadorFormDialog implements OnInit {
   readonly isEdit = this.data.facilitador !== null;
   readonly tribus = signal<Tribu[]>([]);
   readonly talentos = signal<Talento[]>([]);
+  readonly talentosOcupados = signal<Set<number>>(new Set());
+  private readonly facilitadores = signal<TribuFacilitador[]>([]);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
 
@@ -68,6 +70,35 @@ export class TribuFacilitadorFormDialog implements OnInit {
       next: (data) => this.talentos.set(data),
       error: () => this.error.set('No se pudieron cargar los talentos disponibles.'),
     });
+    this.form.controls.id_tribu.valueChanges.subscribe(() => this.actualizarOcupados());
+    this.cargarFacilitadores();
+  }
+
+  estaOcupado(idTalento: number): boolean {
+    return this.talentosOcupados().has(idTalento);
+  }
+
+  private cargarFacilitadores(): void {
+    this.api.getAll().subscribe({
+      next: (data) => {
+        this.facilitadores.set(data);
+        this.actualizarOcupados();
+      },
+      error: () => {
+        this.facilitadores.set([]);
+        this.actualizarOcupados();
+      },
+    });
+  }
+
+  private actualizarOcupados(): void {
+    const idTribu = this.form.controls.id_tribu.value;
+    const idActual = this.data.facilitador?.id;
+    const ocupados = this.facilitadores()
+      .filter((facilitador) => facilitador.id_tribu === idTribu)
+      .filter((facilitador) => facilitador.id !== idActual)
+      .map((facilitador) => facilitador.id_estratega);
+    this.talentosOcupados.set(new Set(ocupados));
   }
 
   save(): void {

@@ -7,8 +7,10 @@ import com.bcs.management.Entity.Soporte;
 import jakarta.validation.constraints.NotNull;
 
 public record SoporteRequest(
+    @NotNull(message = "La fecha de inicio es obligatoria")
     LocalDate fecha_inicio,
 
+    @NotNull(message = "La fecha de fin es obligatoria")
     LocalDate fecha_fin,
 
     /* ID del talento que recibe el soporte. */

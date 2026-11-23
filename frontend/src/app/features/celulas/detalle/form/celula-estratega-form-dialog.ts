@@ -38,6 +38,7 @@ export class CelulaEstrategaFormDialog implements OnInit {
 
   readonly isEdit = this.data.estratega !== null;
   readonly talentos = signal<Talento[]>([]);
+  readonly talentosOcupados = signal<Set<number>>(new Set());
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
 
@@ -56,6 +57,25 @@ export class CelulaEstrategaFormDialog implements OnInit {
     this.talentoApi.getTalentos().subscribe({
       next: (data) => this.talentos.set(data),
       error: () => this.error.set('No se pudieron cargar los talentos disponibles.'),
+    });
+    this.cargarTalentosOcupados();
+  }
+
+  estaOcupado(idTalento: number): boolean {
+    return this.talentosOcupados().has(idTalento);
+  }
+
+  private cargarTalentosOcupados(): void {
+    this.api.getAll().subscribe({
+      next: (estrategas) => {
+        const idActual = this.data.estratega?.id;
+        const ocupados = estrategas
+          .filter((estratega) => estratega.id_celula === this.data.idCelula)
+          .filter((estratega) => estratega.id !== idActual)
+          .map((estratega) => estratega.id_estratega);
+        this.talentosOcupados.set(new Set(ocupados));
+      },
+      error: () => this.talentosOcupados.set(new Set()),
     });
   }
 

@@ -25,7 +25,12 @@
       <mat-label>Facilitador</mat-label>
       <mat-select formControlName="id_estratega">
         @for (talento of talentos(); track talento.id) {
-          <mat-option [value]="talento.id">{{ talento.nombre }} ({{ talento.usuario }})</mat-option>
+          <mat-option [value]="talento.id" [disabled]="estaOcupado(talento.id)">
+            {{ talento.nombre }} ({{ talento.usuario }})
+            @if (estaOcupado(talento.id)) {
+              <span class="detail-muted">· ya asignado a la tribu</span>
+            }
+          </mat-option>
         }
       </mat-select>
       @if (
