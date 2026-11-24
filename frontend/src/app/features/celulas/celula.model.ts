@@ -6,6 +6,16 @@ export interface Celula {
   talento_requerido: number;
 }
 
+export interface CelulaPage {
+  content: Celula[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+  first: boolean;
+  last: boolean;
+}
+
 export interface CelulaPayload {
   nombre: string;
   id_lider: number;

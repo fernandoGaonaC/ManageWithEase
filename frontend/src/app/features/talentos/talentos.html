@@ -18,7 +18,7 @@
   }
 
   <div class="card table-card">
-    @if (loading()) {
+    @if (loading() && talentos().length === 0) {
       <div class="empty-state"><span>Cargando talentos…</span></div>
     } @else if (talentos().length === 0) {
       <div class="empty-state">
@@ -98,6 +98,17 @@
           (keydown.space)="openTalento(row); $event.preventDefault()"
         ></tr>
       </table>
+
+      <mat-paginator
+        class="border-t border-line"
+        [length]="total()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="pageSizeOptions"
+        [pageIndex]="pageIndex()"
+        [disabled]="loading()"
+        showFirstLastButtons
+        (page)="onPage($event)"
+      ></mat-paginator>
     }
   </div>
 </section>

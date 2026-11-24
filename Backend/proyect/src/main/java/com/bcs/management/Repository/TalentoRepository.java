@@ -14,4 +14,12 @@ public interface TalentoRepository extends JpaRepository<Talento, Long> {
      */
     @Query(value = "SELECT EXISTS (SELECT 1 FROM talentos WHERE usuario = :usuario)", nativeQuery = true)
     boolean existsByUsuario(@Param("usuario") String usuario);
+
+    /*
+     * Para actualizaciones: ignora el propio talento, pero sigue considerando
+     * los inactivos porque el unique de usuario es global.
+     */
+    @Query(value = "SELECT EXISTS (SELECT 1 FROM talentos WHERE usuario = :usuario AND id <> :id)",
+           nativeQuery = true)
+    boolean existsByUsuarioEnOtroTalento(@Param("usuario") String usuario, @Param("id") Long id);
 }

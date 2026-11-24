@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../core/api.config';
-import { Celula, CelulaPayload, ConteoCelula } from './celula.model';
+import { Celula, CelulaPage, CelulaPayload, ConteoCelula } from './celula.model';
 
 @Service()
 export class CelulaApi {
@@ -12,6 +12,11 @@ export class CelulaApi {
 
   getCelulas(): Observable<Celula[]> {
     return this.http.get<Celula[]>(`${this.baseUrl}/`);
+  }
+
+  getCelulasPaginadas(page: number, size: number, sort = 'id_celula,asc'): Observable<CelulaPage> {
+    const params = { page: page.toString(), size: size.toString(), sort };
+    return this.http.get<CelulaPage>(`${this.baseUrl}/paginado`, { params });
   }
 
   getCelula(id: number): Observable<Celula> {

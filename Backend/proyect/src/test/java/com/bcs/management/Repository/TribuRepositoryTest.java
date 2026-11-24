@@ -23,7 +23,6 @@ public class TribuRepositoryTest {
     void testGuardarTribu() {
        
         Tribu tribu = new Tribu();
-        tribu.setId_tribu(1L);
         tribu.setCodigo("TEC-01");
         tribu.setNombre("Tribu Tecnología");
    
@@ -39,6 +38,6 @@ public class TribuRepositoryTest {
         assertThat(tribuEncontrada).isPresent();
         assertThat(tribuEncontrada.get().getNombre()).isEqualTo("Tribu Tecnología");
         assertThat(tribuEncontrada.get().getCodigo()).isEqualTo("TEC-01");
-        assertThat(tribuEncontrada.get().getLider()).isEqualTo("Carlos Pérez");
+        assertThat(tribuEncontrada.get().getLider()).isNull();
     }
 }

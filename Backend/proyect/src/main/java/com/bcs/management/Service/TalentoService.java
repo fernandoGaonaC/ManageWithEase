@@ -122,6 +122,12 @@ public class TalentoService {
     @Transactional
     public TalentoResponse updateTalento(Long id, TalentoRequest dto) {
         Talento talento = buscarEntidad(id);
+        if (dto.usuario() == null || dto.usuario().isBlank()) {
+            throw new ReglaNegocioException("El usuario del talento es obligatorio.");
+        }
+        if (talentoRepository.existsByUsuarioEnOtroTalento(dto.usuario(), id)) {
+            throw new ReglaNegocioException("Ya existe un talento con el usuario: " + dto.usuario());
+        }
         aplicarCampos(talento, dto);
 
         log.info("Actualizando talento: {}", dto.usuario());

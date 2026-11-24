@@ -14,7 +14,8 @@ public interface IniciativaRepository extends JpaRepository<Iniciativa, Long> {
 
     Optional<Iniciativa> findByPlanview(long planview);
 
-    boolean existsByPlanview(long planview);
+    @Query(value = "SELECT EXISTS (SELECT 1 FROM iniciativa WHERE planview = :planview)", nativeQuery = true)
+    boolean existsByPlanview(@Param("planview") long planview);
 
     @Query("SELECT COUNT(i) FROM Iniciativa i WHERE i.celula.id_celula = :idCelula")
     long contarPorCelula(@Param("idCelula") long idCelula);

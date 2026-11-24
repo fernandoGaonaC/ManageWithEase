@@ -20,7 +20,7 @@
   } 
 
   <div class="card table-card">
-    @if (loading()) {
+    @if (loading() && celulas().length === 0) {
       <div class="empty-state"><span>Cargando células…</span></div>
     } @else if (celulas().length === 0) {
       <div class="empty-state">
@@ -80,6 +80,17 @@
          (keydown.space)="openDetalle(row);$event.preventDefault()"
         ></tr>
       </table>
+
+      <mat-paginator
+        class="border-t border-line"
+        [length]="total()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="pageSizeOptions"
+        [pageIndex]="pageIndex()"
+        [disabled]="loading()"
+        showFirstLastButtons
+        (page)="onPage($event)"
+      ></mat-paginator>
     }
   </div>
 </section>

@@ -31,8 +31,10 @@ public record IniciativaRequest(
 
     String seguimiento,
 
+    @NotNull(message = "La fecha de inicio es obligatoria")
     LocalDate fecha_inicio,
 
+    @NotNull(message = "La fecha de fin es obligatoria")
     LocalDate fecha_fin,
 
     /* ID del talento responsable de la iniciativa. */

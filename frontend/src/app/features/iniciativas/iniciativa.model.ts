@@ -14,6 +14,16 @@ export interface Iniciativa {
   id_celula: number;
 }
 
+export interface IniciativaPage {
+  content: Iniciativa[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+  first: boolean;
+  last: boolean;
+}
+
 export interface IniciativaPayload {
   id_planview: number;
   nombre: string;

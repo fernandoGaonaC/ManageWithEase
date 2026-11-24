@@ -38,6 +38,10 @@ public class EspecialidadService {
 
     @Transactional
     public EspecialidadResponse crear(EspecialidadRequest dto) {
+        if (repository.existsByNombre(dto.nombre())) {
+            throw new ReglaNegocioException(
+                    "Ya existe una especialidad con el nombre: " + dto.nombre());
+        }
         Especialidad especialidad = new Especialidad();
         aplicarCampos(especialidad, dto);
 
@@ -47,6 +51,10 @@ public class EspecialidadService {
     @Transactional
     public EspecialidadResponse actualizar(Long id, EspecialidadRequest dto) {
         Especialidad especialidad = buscarEntidad(id);
+        if (repository.existsByNombreAndIdNot(dto.nombre(), id)) {
+            throw new ReglaNegocioException(
+                    "Ya existe una especialidad con el nombre: " + dto.nombre());
+        }
         aplicarCampos(especialidad, dto);
 
         return toDTO(repository.save(especialidad));

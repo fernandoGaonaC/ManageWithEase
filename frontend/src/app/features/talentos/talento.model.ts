@@ -9,6 +9,16 @@ export interface Talento {
   rol?: string | null;
 }
 
+export interface TalentoPage {
+  content: Talento[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+  first: boolean;
+  last: boolean;
+}
+
 export interface TalentoPayload {
   usuario: string;
   nombre: string;

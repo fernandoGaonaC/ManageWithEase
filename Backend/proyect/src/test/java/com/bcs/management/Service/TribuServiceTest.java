@@ -39,19 +39,22 @@ public class TribuServiceTest {
         liderSimulado.setId(7L);
         liderSimulado.setUsuario("usuario_lider");
 
-        when(tRepo.obtenerUltimoId()).thenReturn(11110L);
+        when(tRepo.existsByCodigo("COD123")).thenReturn(false);
         when(talentoRepo.findById(7L)).thenReturn(Optional.of(liderSimulado));
-        when(tRepo.save(any(Tribu.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(tRepo.save(any(Tribu.class))).thenAnswer(invocation -> {
+            Tribu tribu = invocation.getArgument(0);
+            tribu.setId_tribu(1L);
+            return tribu;
+        });
 
         var resultado = tService.guardar(dto);
 
         assertThat(resultado).isNotNull();
-        assertThat(resultado.id_tribu()).isEqualTo(11111L);
+        assertThat(resultado.id_tribu()).isEqualTo(1L);
         assertThat(resultado.nombre()).isEqualTo("tribu_prueba");
         assertThat(resultado.id_lider()).isEqualTo(7L);
         assertThat(resultado.Codigo()).isEqualTo("COD123");
 
-        verify(tRepo).obtenerUltimoId();
         verify(talentoRepo).findById(7L);
         verify(tRepo).save(any(Tribu.class));
     }

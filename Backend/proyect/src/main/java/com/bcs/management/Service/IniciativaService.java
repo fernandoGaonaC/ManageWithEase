@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,6 +14,7 @@ import com.bcs.management.DTO.Iniciativa.IniciativaResponse;
 import com.bcs.management.Entity.Celula;
 import com.bcs.management.Entity.Iniciativa;
 import com.bcs.management.Entity.Talento;
+import com.bcs.management.Exceptions.ReglaNegocioException;
 import com.bcs.management.Repository.CelulaRepository;
 import com.bcs.management.Repository.IniciativaRepository;
 import com.bcs.management.Repository.TalentoRepository;
@@ -40,6 +43,15 @@ public class IniciativaService {
     }
 
     @Transactional(readOnly = true)
+    public Page<IniciativaResponse> getAllIniciativas(Pageable pageable) {
+        return repository.findAll(pageable)
+                .map(iniciativa -> {
+                    recalcularPorcentajeProyecto(iniciativa);
+                    return toDTO(iniciativa);
+                });
+    }
+
+    @Transactional(readOnly = true)
     public IniciativaResponse getIniciativaById(long idPlanview) {
         return toDTO(buscarEntidad(idPlanview));
     }
@@ -47,7 +59,7 @@ public class IniciativaService {
     @Transactional
     public IniciativaResponse guardar(IniciativaRequest dto) {
         if (repository.existsByPlanview(dto.id_planview())) {
-            throw new RuntimeException("Ya existe una iniciativa con el ID Planview: " + dto.id_planview());
+            throw new ReglaNegocioException("Ya existe una iniciativa con el ID Planview: " + dto.id_planview());
         }
 
         Iniciativa iniciativa = new Iniciativa();

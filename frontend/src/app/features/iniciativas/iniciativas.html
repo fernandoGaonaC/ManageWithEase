@@ -17,7 +17,7 @@
     </div>
   }
 
-  @if (loading()) {
+  @if (loading() && iniciativas().length === 0) {
     <div class="card">
       <div class="empty-state"><span>Cargando iniciativas…</span></div>
     </div>
@@ -29,7 +29,7 @@
       </div>
     </div>
   } @else {
-    <app-iniciativa-chart [iniciativas]="iniciativas()"></app-iniciativa-chart>
+    <app-iniciativa-chart [iniciativas]="todasLasIniciativas()"></app-iniciativa-chart>
 
     <div class="card table-card">
       <div class="overflow-x-auto">
@@ -116,6 +116,17 @@
           ></tr>
         </table>
       </div>
+
+      <mat-paginator
+        class="border-t border-line"
+        [length]="total()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="pageSizeOptions"
+        [pageIndex]="pageIndex()"
+        [disabled]="loading()"
+        showFirstLastButtons
+        (page)="onPage($event)"
+      ></mat-paginator>
     </div>
   }
 </section>

@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { TalentoApi } from './talentos-api';
@@ -11,7 +12,7 @@ import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { Router } from '@angular/router';
 @Component({
   selector: 'app-talentos-feature',
-  imports: [DecimalPipe, MatTableModule, MatIconModule],
+  imports: [DecimalPipe, MatTableModule, MatIconModule, MatPaginatorModule],
   templateUrl: './talentos.html',
   styleUrl: './talentos.css',
 })
@@ -23,6 +24,10 @@ export class TalentosFeature implements OnInit {
   readonly talentos = signal<Talento[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly total = signal(0);
+  readonly pageIndex = signal(0);
+  readonly pageSize = signal(10);
+  readonly pageSizeOptions = [5, 10, 20, 50];
   readonly columns = ['usuario', 'nombre', 'empresa', 'cargo', 'rol', 'celular', 'ocupacion', 'acciones'];
 
   ngOnInit(): void {
@@ -46,12 +51,23 @@ export class TalentosFeature implements OnInit {
     return 'ocupacion-normal'; // Azul
   }
 
-  load(): void {
+  load(pageIndex = this.pageIndex()): void {
     this.loading.set(true);
     this.error.set(null);
-    this.api.getTalentos().subscribe({
+    this.api.getTalentosPaginados(pageIndex, this.pageSize()).subscribe({
       next: (data) => {
-        this.talentos.set(data);
+        const total = data.totalElements ?? data.content.length;
+
+        // Si la página quedó vacía (p. ej. tras eliminar el último registro),
+        // retrocede a la última página con contenido.
+        if (data.content.length === 0 && total > 0 && pageIndex > 0) {
+          this.load(pageIndex - 1);
+          return;
+        }
+
+        this.talentos.set(data.content);
+        this.total.set(total);
+        this.pageIndex.set(data.number ?? pageIndex);
         this.loading.set(false);
       },
       error: () => {
@@ -59,6 +75,18 @@ export class TalentosFeature implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  onPage(event: PageEvent): void {
+    if (event.pageSize !== this.pageSize()) {
+      this.pageSize.set(event.pageSize);
+      this.pageIndex.set(0);
+      this.load(0);
+      return;
+    }
+
+    this.pageIndex.set(event.pageIndex);
+    this.load(event.pageIndex);
   }
   openTalento(talento: Talento): void {
     this.router.navigate(['/talento', talento.id]);
@@ -76,7 +104,8 @@ export class TalentosFeature implements OnInit {
       .subscribe((saved) => {
         if (saved) {
           this.notify('Talento creado correctamente.');
-          this.load();
+          // El listado se ordena por id ascendente: el nuevo talento queda al final.
+          this.load(Math.floor(this.total() / this.pageSize()));
         }
       });
   }

@@ -1,5 +1,6 @@
 package com.bcs.management.Entity;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -14,24 +15,27 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "talentos")
+@Table(name = "talentos",
+       uniqueConstraints = @UniqueConstraint(name = "ux_talentos_usuario", columnNames = "usuario"))
 @Getter @Setter
-@SQLDelete(sql = "UPDATE talentos SET activo = false WHERE id = ?")
+@SQLDelete(sql = "UPDATE talentos SET activo = false, deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
 @SQLRestriction("activo = true")
 public class Talento {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String nombre;
 
     private String empresa;
 
-    @Column(unique = true)
+    @Column(nullable = false)
     private String usuario;
 
     private String celular;
@@ -44,6 +48,9 @@ public class Talento {
 
     @Column(nullable = false)
     private Boolean activo = true;
+
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
 
     @OneToMany(mappedBy = "talento", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DetalleIniciativa> detallesIniciativa = new ArrayList<>();

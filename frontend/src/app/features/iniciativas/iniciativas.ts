@@ -3,6 +3,7 @@ import { DatePipe, PercentPipe } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { IniciativaApi } from './iniciativa-api';
@@ -17,7 +18,7 @@ import { TalentoApi } from '../talentos/talentos-api';
 import { Talento } from '../talentos/talento.model';
 @Component({
   selector: 'app-iniciativas-feature',
-  imports: [DatePipe, PercentPipe, MatTableModule, MatIconModule, IniciativaChart],
+  imports: [DatePipe, PercentPipe, MatTableModule, MatIconModule, MatPaginatorModule, IniciativaChart],
   templateUrl: './iniciativas.html',
   styleUrl: './iniciativas.css',
 })
@@ -30,10 +31,15 @@ export class IniciativasFeature implements OnInit {
   private readonly router = inject(Router);
 
   readonly iniciativas = signal<Iniciativa[]>([]);
+  readonly todasLasIniciativas = signal<Iniciativa[]>([]);
   readonly celulas = signal<Celula[]>([]);
   readonly talentos = signal<Talento[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly total = signal(0);
+  readonly pageIndex = signal(0);
+  readonly pageSize = signal(10);
+  readonly pageSizeOptions = [5, 10, 20, 50];
   readonly columnas = [
     'id_planview',
     'nombre',
@@ -55,6 +61,7 @@ export class IniciativasFeature implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    this.cargarGrafico();
     this.celulaApi.getCelulas().subscribe({
       next: (data) => this.celulas.set(data),
     });
@@ -71,12 +78,23 @@ export class IniciativasFeature implements OnInit {
     return this.nombresTalento().get(iniciativa.id_talento) ?? `Talento #${iniciativa.id_talento}`;
   }
 
-  load(): void {
+  load(pageIndex = this.pageIndex()): void {
     this.loading.set(true);
     this.error.set(null);
-    this.api.getIniciativas().subscribe({
+    this.api.getIniciativasPaginadas(pageIndex, this.pageSize()).subscribe({
       next: (data) => {
-        this.iniciativas.set(data);
+        const total = data.totalElements ?? data.content.length;
+
+        // Si la página quedó vacía (p. ej. tras eliminar el último registro),
+        // retrocede a la última página con contenido.
+        if (data.content.length === 0 && total > 0 && pageIndex > 0) {
+          this.load(pageIndex - 1);
+          return;
+        }
+
+        this.iniciativas.set(data.content);
+        this.total.set(total);
+        this.pageIndex.set(data.number ?? pageIndex);
         this.loading.set(false);
       },
       error: () => {
@@ -86,6 +104,28 @@ export class IniciativasFeature implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  /**
+   * El gráfico resume todas las iniciativas por estado, no solo la página
+   * visible, así que se alimenta con un listado completo aparte.
+   */
+  cargarGrafico(): void {
+    this.api.getIniciativas().subscribe({
+      next: (data) => this.todasLasIniciativas.set(data),
+    });
+  }
+
+  onPage(event: PageEvent): void {
+    if (event.pageSize !== this.pageSize()) {
+      this.pageSize.set(event.pageSize);
+      this.pageIndex.set(0);
+      this.load(0);
+      return;
+    }
+
+    this.pageIndex.set(event.pageIndex);
+    this.load(event.pageIndex);
   }
 
   openDetalle(iniciativa: Iniciativa): void {
@@ -104,7 +144,9 @@ export class IniciativasFeature implements OnInit {
       .subscribe((saved) => {
         if (saved) {
           this.notify('Iniciativa creada correctamente.');
-          this.load();
+          // El listado se ordena por id ascendente: la nueva iniciativa queda al final.
+          this.load(Math.floor(this.total() / this.pageSize()));
+          this.cargarGrafico();
         }
       });
   }
@@ -122,6 +164,7 @@ export class IniciativasFeature implements OnInit {
         if (saved) {
           this.notify('Iniciativa actualizada correctamente.');
           this.load();
+          this.cargarGrafico();
         }
       });
   }
@@ -143,6 +186,7 @@ export class IniciativasFeature implements OnInit {
           next: () => {
             this.notify('Iniciativa eliminada.');
             this.load();
+            this.cargarGrafico();
           },
           error: () => this.notify('No se pudo eliminar la iniciativa.', true),
         });

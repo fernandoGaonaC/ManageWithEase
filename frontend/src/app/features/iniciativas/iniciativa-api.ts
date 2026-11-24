@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../core/api.config';
-import { Iniciativa, IniciativaPayload } from './iniciativa.model';
+import { Iniciativa, IniciativaPage, IniciativaPayload } from './iniciativa.model';
 
 @Service()
 export class IniciativaApi {
@@ -11,6 +11,11 @@ export class IniciativaApi {
 
   getIniciativas(): Observable<Iniciativa[]> {
     return this.http.get<Iniciativa[]>(`${this.baseUrl}/`);
+  }
+
+  getIniciativasPaginadas(page: number, size: number, sort = 'id,asc'): Observable<IniciativaPage> {
+    const params = { page: page.toString(), size: size.toString(), sort };
+    return this.http.get<IniciativaPage>(`${this.baseUrl}/paginado`, { params });
   }
 
   getIniciativa(id: number): Observable<Iniciativa> {

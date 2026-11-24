@@ -43,9 +43,12 @@ public class TribuService {
 
     @Transactional
     public TribuResponse guardar(TribuRequest dto) {
+        if (repository.existsByCodigo(dto.Codigo())) {
+            throw new ReglaNegocioException("Ya existe una tribu con el código: " + dto.Codigo());
+        }
+
         Tribu tribu = dto.toEntity();
 
-        tribu.setId_tribu(repository.obtenerUltimoId() + 1);
         tribu.setLider(resolverLider(dto.id_lider()));
         tribu.setCodigo(dto.Codigo());
         Tribu tribuGuardada = repository.save(tribu);
@@ -55,6 +58,9 @@ public class TribuService {
     @Transactional
     public TribuResponse actualizarTribu(Long id, TribuRequest dto) {
         Tribu tribu = buscarEntidad(id);
+        if (repository.existsByCodigoEnOtraTribu(dto.Codigo(), id)) {
+            throw new ReglaNegocioException("Ya existe una tribu con el código: " + dto.Codigo());
+        }
         tribu.setNombre(dto.nombre());
         tribu.setLider(resolverLider(dto.id_lider()));
         tribu.setCodigo(dto.Codigo());

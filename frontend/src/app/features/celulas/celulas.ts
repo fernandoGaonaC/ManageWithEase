@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { CelulaApi } from './celula-api';
@@ -16,7 +17,7 @@ import { Talento } from '../talentos/talento.model';
 
 @Component({
   selector: 'app-celulas-feature',
-  imports: [MatTableModule, MatIconModule, CelulaChart],
+  imports: [MatTableModule, MatIconModule, MatPaginatorModule, CelulaChart],
   templateUrl: './celulas.html',
   styleUrl: './celulas.css',
 })
@@ -32,6 +33,10 @@ export class CelulasFeature implements OnInit {
   readonly talentos = signal<Talento[]>([]);
   readonly loading = signal(false);
   readonly error = signal<string | null>(null);
+  readonly total = signal(0);
+  readonly pageIndex = signal(0);
+  readonly pageSize = signal(10);
+  readonly pageSizeOptions = [5, 10, 20, 50];
   readonly columns = ['id_celula', 'nombre', 'tribu', 'lider', 'talento_requerido', 'acciones'];
   readonly dataFormateada = signal<CelulaChartData[]>([]);
 
@@ -44,6 +49,7 @@ export class CelulasFeature implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    this.cargarConteo();
     this.tribuApi.getTribus().subscribe({
       next: (data) => this.tribus.set(data),
     });
@@ -63,13 +69,24 @@ export class CelulasFeature implements OnInit {
     return this.nombresTalento().get(celula.id_lider) ?? `Talento #${celula.id_lider}`;
   }
 
-  load(): void {
+  load(pageIndex = this.pageIndex()): void {
     this.loading.set(true);
     this.error.set(null);
 
-    this.api.getCelulas().subscribe({
+    this.api.getCelulasPaginadas(pageIndex, this.pageSize()).subscribe({
       next: (data) => {
-        this.celulas.set(data);
+        const total = data.totalElements ?? data.content.length;
+
+        // Si la página quedó vacía (p. ej. tras eliminar el último registro),
+        // retrocede a la última página con contenido.
+        if (data.content.length === 0 && total > 0 && pageIndex > 0) {
+          this.load(pageIndex - 1);
+          return;
+        }
+
+        this.celulas.set(data.content);
+        this.total.set(total);
+        this.pageIndex.set(data.number ?? pageIndex);
         this.loading.set(false);
       },
       error: () => {
@@ -77,7 +94,9 @@ export class CelulasFeature implements OnInit {
         this.loading.set(false);
       },
     });
+  }
 
+  cargarConteo(): void {
     this.api.getConteo().subscribe({
       next: (data) => {
         const formateado: CelulaChartData[] = data.map((item) => ({
@@ -87,6 +106,18 @@ export class CelulasFeature implements OnInit {
         this.dataFormateada.set(formateado);
       },
     });
+  }
+
+  onPage(event: PageEvent): void {
+    if (event.pageSize !== this.pageSize()) {
+      this.pageSize.set(event.pageSize);
+      this.pageIndex.set(0);
+      this.load(0);
+      return;
+    }
+
+    this.pageIndex.set(event.pageIndex);
+    this.load(event.pageIndex);
   }
 
   openDetalle(cel: Celula): void {
@@ -100,7 +131,9 @@ export class CelulasFeature implements OnInit {
       .subscribe((saved) => {
         if (saved) {
           this.notify('Célula creada correctamente.');
-          this.load();
+          // El listado se ordena por id ascendente: la nueva célula queda al final.
+          this.load(Math.floor(this.total() / this.pageSize()));
+          this.cargarConteo();
         }
       });
   }
@@ -134,6 +167,7 @@ export class CelulasFeature implements OnInit {
           next: () => {
             this.notify('Célula eliminada.');
             this.load();
+            this.cargarConteo();
           },
           error: () => this.notify('No se pudo eliminar la célula.', true),
         });

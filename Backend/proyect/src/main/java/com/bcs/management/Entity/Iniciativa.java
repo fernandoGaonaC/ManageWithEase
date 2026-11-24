@@ -1,5 +1,6 @@
 package com.bcs.management.Entity;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +25,7 @@ import lombok.Setter;
 @Entity
 @Table(name = "Iniciativa")
 @Getter @Setter
-@SQLDelete(sql = "UPDATE iniciativa SET activo = false WHERE id = ?")
+@SQLDelete(sql = "UPDATE iniciativa SET activo = false, deleted_at = CURRENT_TIMESTAMP WHERE id = ?")
 @SQLRestriction("activo = true")
 public class Iniciativa {
 
@@ -32,10 +33,13 @@ public class Iniciativa {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private long id;
 
+    @Column(nullable = false)
     private long planview;
 
+    @Column(nullable = false)
     private String nombre;
 
+    @Column(nullable = false)
     private String estado;
 
     private double personas;
@@ -48,8 +52,10 @@ public class Iniciativa {
 
     private String seguimiento;
 
+    @Column(nullable = false)
     private LocalDate fecha_inicio;
 
+    @Column(nullable = false)
     private LocalDate fecha_fin;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -62,6 +68,9 @@ public class Iniciativa {
 
     @Column(nullable = false)
     private Boolean activo = true;
+
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
 
     @OneToMany(mappedBy = "iniciativa", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DetalleIniciativa> detalles = new ArrayList<>();

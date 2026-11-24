@@ -10,6 +10,7 @@ public record TribuRequest(
     @Size(max = 100, message = "El nombre no puede superar los 100 caracteres")
     String nombre,
     Long id_lider,
+    @NotBlank(message = "El código de la tribu es obligatorio")
     @Size(max = 10, message = "El código no puede superar los 10 caracteres")
     String Codigo
 ) {
