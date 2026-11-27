@@ -12,7 +12,7 @@ import { DecimalPipe } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { Color, LegendPosition, NgxChartsModule, ScaleType } from '@swimlane/ngx-charts';
-import { OcupacionEmpresaItem } from '../../ocupacion-empresa.model';
+import { OcupacionEmpresaItem } from '../../../dashboard/ocupacion-empresa.model';
 
 export interface OcupacionEmpresaSerie {
   name: string;
@@ -37,8 +37,7 @@ export class OcupacionEmpresaChart implements AfterViewInit, OnDestroy {
   private readonly chartHost = viewChild<ElementRef<HTMLElement>>('chartHost');
   private observer?: ResizeObserver;
 
-  readonly view = signal<[number, number]>([720, 400]);
-
+  readonly view = signal<[number, number]>([520, 360]);
   readonly showXAxis = true;
   readonly showYAxis = true;
   readonly showLegend = true;
@@ -49,11 +48,15 @@ export class OcupacionEmpresaChart implements AfterViewInit, OnDestroy {
   readonly legendTitle = '';
   readonly legendPosition = LegendPosition.Below;
   readonly gradient = false;
-  readonly barPadding = 10;
-  readonly rotateXAxisTicks = true;
-  readonly maxXAxisTickLength = 18;
+  readonly barPadding = 8;
+  readonly rotateXAxisTicks = false;
+  readonly maxXAxisTickLength = 16;
   readonly wrapTicks = true;
 
+  formatearEjeY(valor: number): string {
+  // Si el número es entero (no tiene decimales), lo muestra; si es .5, lo oculta
+  return valor % 1 === 0 ? valor.toString() : '';
+}
   readonly colorScheme: Color = {
     name: 'ocupacionEmpresa',
     selectable: true,
@@ -61,10 +64,6 @@ export class OcupacionEmpresaChart implements AfterViewInit, OnDestroy {
     domain: ['#059669', '#2563eb', '#9f1239'],
   };
 
-  /**
-   * Solo traduce los conteos que ya calculó el backend al formato de
-   * ngx-charts. No hay cálculos de negocio en el frontend.
-   */
   readonly data = computed<OcupacionEmpresaDatum[]>(() =>
     this.empresas().map((empresa) => ({
       name: empresa.empresa,
@@ -83,9 +82,11 @@ export class OcupacionEmpresaChart implements AfterViewInit, OnDestroy {
     }
 
     this.observer = new ResizeObserver(([entry]) => {
-      const width = Math.max(320, Math.floor(entry.contentRect.width));
-      this.view.set([width, 400]);
+      const availableWidth = entry.contentRect.width - 32;
+      const width = Math.max(300, Math.floor(availableWidth));
+      this.view.set([width, 460]);
     });
+
     this.observer.observe(host.nativeElement);
   }
 

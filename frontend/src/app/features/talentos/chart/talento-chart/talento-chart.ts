@@ -28,7 +28,7 @@ export class TalentoChart implements AfterViewInit, OnDestroy {
   private readonly chartHost = viewChild.required<ElementRef<HTMLElement>>('chartHost');
   private observer?: ResizeObserver;
 
-  readonly view = signal<[number, number]>([640, 400]);
+  readonly view = signal<[number, number]>([900, 700]);
 
   readonly label = 'Total participación';
   readonly gradient = true;
@@ -52,7 +52,7 @@ export class TalentoChart implements AfterViewInit, OnDestroy {
 
     this.observer = new ResizeObserver(([entry]) => {
       const width = Math.max(360, Math.floor(entry.contentRect.width));
-      this.view.set([width, 400]);
+      this.view.set([width, 800]);
     });
     this.observer.observe(this.chartHost().nativeElement);
   }

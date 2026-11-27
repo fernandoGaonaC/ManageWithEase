@@ -1,0 +1,21 @@
+/* ocupacion-empresa-chart.css */
+:host {
+  display: block;
+  height: auto;
+}
+
+.ocupacion-chart,
+mat-card {
+  max-width: 80%;
+  height: auto !important;
+  min-height: fit-content;
+  overflow: visible !important;
+  padding-bottom: 16px;
+}
+
+
+::ng-deep .ngx-charts-outer {
+  height: auto !important;
+  display: flex;
+  flex-direction: column;
+}

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TalentoApi } from './talentos-api';
+import { API_BASE_URL } from '../../core/api.config';
 
 describe('TalentoApi', () => {
   let service: TalentoApi;
@@ -25,7 +26,7 @@ describe('TalentoApi', () => {
     service.getTalentosPaginados(2, 10).subscribe();
 
     const req = httpMock.expectOne(
-      (r) => r.url === 'http://localhost:8080/api/talentos/paginado',
+      (r) => r.url === `${API_BASE_URL}/api/talentos/paginado`,
     );
     expect(req.request.method).toBe('GET');
     expect(req.request.params.get('page')).toBe('2');

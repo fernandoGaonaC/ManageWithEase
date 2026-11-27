@@ -1,13 +1,12 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { KpiCard, KpiCardItem } from '../../shared/kpi-card/kpi-card';
-import { OcupacionEmpresaChart } from './chart/ocupacion-empresa-chart/ocupacion-empresa-chart';
 import { DashboardApi } from './dashboard-api';
 import { OcupacionEmpresaResumen } from './ocupacion-empresa.model';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [MatIconModule, KpiCard, OcupacionEmpresaChart],
+  imports: [MatIconModule, KpiCard],
   styleUrl: './dashboard.css',
   templateUrl: './dashboard.html',
 })

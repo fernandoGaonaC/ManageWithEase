@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { CelulaApi } from './celula-api';
+import { API_BASE_URL } from '../../core/api.config';
 
 describe('CelulaApi', () => {
   let service: CelulaApi;
@@ -25,7 +26,7 @@ describe('CelulaApi', () => {
     service.getCelulasPaginadas(2, 10).subscribe();
 
     const req = httpMock.expectOne(
-      (r) => r.url === 'http://localhost:8080/api/celula/paginado',
+      (r) => r.url === `${API_BASE_URL}/api/celula/paginado`,
     );
     expect(req.request.method).toBe('GET');
     expect(req.request.params.get('page')).toBe('2');

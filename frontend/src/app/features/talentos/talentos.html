@@ -69,7 +69,7 @@
         </ng-container>
 
         <ng-container matColumnDef="ocupacion">
-          <th mat-header-cell *matHeaderDef>Ocupación</th>
+          <th mat-header-cell *matHeaderCellDef>Ocupación</th>
           <td mat-cell *matCellDef="let talento">
             @if(talento.ocupacion !== null) {
               <span class="ocupacion-badge" [class]="getOcupacionClass(talento.ocupacion)">

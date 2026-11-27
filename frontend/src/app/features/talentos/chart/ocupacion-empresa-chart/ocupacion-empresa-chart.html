@@ -5,7 +5,7 @@
         <mat-card-title>Ocupación de talento por empresa</mat-card-title>
         @if (empresas().length > 0) {
           <mat-card-subtitle>
-            Promedio general: {{ promedioGeneral() | number: '1.0-1' }}%
+            Promedio general: {{ promedioGeneral()| number: '1.0-1'}}%
           </mat-card-subtitle>
         }
       </div>
@@ -23,9 +23,10 @@
             [view]="view()"
             [scheme]="colorScheme"
             [results]="data()"
-            [gradient]="gradient"
+            [gradient]="true"
             [xAxis]="showXAxis"
             [yAxis]="showYAxis"
+            [yAxisTickFormatting]="formatearEjeY"
             [legend]="showLegend"
             [legendTitle]="legendTitle"
             [legendPosition]="legendPosition"

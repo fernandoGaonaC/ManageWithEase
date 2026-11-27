@@ -13,7 +13,7 @@ import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { Router } from '@angular/router';
 import { OcupacionEmpresaResumen, OcupacionEmpresaItem } from '../dashboard/ocupacion-empresa.model';
 import { API_BASE_URL } from '../../core/api.config';
-import { OcupacionEmpresaChart } from '../dashboard/chart/ocupacion-empresa-chart/ocupacion-empresa-chart';
+import { OcupacionEmpresaChart } from './chart/ocupacion-empresa-chart/ocupacion-empresa-chart';
 
 @Component({
   selector: 'app-talentos-feature',
@@ -99,7 +99,7 @@ export class TalentosFeature implements OnInit {
   loadOcupacionEmpresa(): void {
     this.loadingOcupacion.set(true);
     this.errorOcupacion.set(null);
-    this.http.get<OcupacionEmpresaResumen>(`${API_BASE_URL}/ocupacion-empresa`).subscribe({
+    this.http.get<OcupacionEmpresaResumen>(`${API_BASE_URL}/api/kpi/ocupacion-empresa`).subscribe({
       next: (data) => {
         this.ocupacionEmpresa.set(data);
         this.loadingOcupacion.set(false);

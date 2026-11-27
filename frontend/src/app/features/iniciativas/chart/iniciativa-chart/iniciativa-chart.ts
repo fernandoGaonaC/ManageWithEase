@@ -53,7 +53,7 @@ export class IniciativaChart implements AfterViewInit, OnDestroy {
     name: 'estadosTheme',
     selectable: true,
     group: ScaleType.Ordinal,
-    domain: ['#2563eb', '#059669', '#7c3aed', '#0f766e'],
+    domain: ['#2563eb', '#059669', '#7c3aed', '#0f766e','#475569'],
   };
 
   ngAfterViewInit(): void {
