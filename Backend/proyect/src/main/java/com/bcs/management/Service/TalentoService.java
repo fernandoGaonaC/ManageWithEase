@@ -21,7 +21,7 @@ import com.bcs.management.Repository.TribuRepository;
 
 import lombok.extern.slf4j.Slf4j;
 
-@Slf4j   
+@Slf4j
 @Service
 public class TalentoService {
 
@@ -45,19 +45,26 @@ public class TalentoService {
 
     @Transactional(readOnly = true)
     public List<TalentoResponse> getAllTalentos() {
-        return talentoRepository.findAll().stream()
+        log.debug("Consultando todos los talentos");
+        List<TalentoResponse> talentos = talentoRepository.findAll().stream()
                 .map(this::toDTO)
                 .toList();
+        log.debug("Talentos encontrados: {}", talentos.size());
+        return talentos;
     }
 
     @Transactional(readOnly = true)
     public Page<TalentoResponse> getAllTalentos(Pageable pageable) {
+        log.debug("Consultando talentos paginados: página {}, tamaño {}, orden {}",
+                pageable.getPageNumber(), pageable.getPageSize(), pageable.getSort());
         return talentoRepository.findAll(pageable)
                 .map(this::toDTO);
     }
 
     @Transactional(readOnly = true)
     public Page<TalentoSeguimiento> getAllTalentosorganizados(Pageable pageable) {
+        log.debug("Consultando seguimiento de talentos: página {}, tamaño {}",
+                pageable.getPageNumber(), pageable.getPageSize());
         List<TalentoSeguimiento> talentos = talentoRepository.findAll().stream()
                 .map(this::toSeguimientoDTO)
                 .sorted(comparador(pageable.getSort()))
@@ -66,6 +73,7 @@ public class TalentoService {
         int desde = (int) Math.min(pageable.getOffset(), talentos.size());
         int hasta = Math.min(desde + pageable.getPageSize(), talentos.size());
 
+        log.debug("Seguimiento calculado sobre {} talentos", talentos.size());
         return new PageImpl<>(talentos.subList(desde, hasta), pageable, talentos.size());
     }
 
@@ -99,15 +107,19 @@ public class TalentoService {
 
     @Transactional(readOnly = true)
     public TalentoResponse getTalentoById(Long id) {
+        log.debug("Consultando talento con ID: {}", id);
         return toDTO(buscarEntidad(id));
     }
 
     @Transactional
     public TalentoResponse saveTalento(TalentoRequest dto) {
+        log.debug("Creando talento con usuario: {}", dto.usuario());
         if (dto.usuario() == null || dto.usuario().isBlank()) {
+            log.warn("No se puede crear el talento: el usuario es obligatorio");
             throw new ReglaNegocioException("El usuario del talento es obligatorio.");
         }
         if (talentoRepository.existsByUsuario(dto.usuario())) {
+            log.warn("No se puede crear el talento: el usuario {} ya existe", dto.usuario());
             throw new ReglaNegocioException("Ya existe un talento con el usuario: " + dto.usuario());
         }
 
@@ -115,47 +127,58 @@ public class TalentoService {
         talento.setUsuario(dto.usuario());
         aplicarCampos(talento, dto);
         talento.setOcupacion(0.0);
-        log.info("Guardando talento: {}", dto.usuario());
-        return toDTO(talentoRepository.save(talento));
+        Talento talentoGuardado = talentoRepository.save(talento);
+        log.info("Talento creado con ID: {} y usuario: {}",
+                talentoGuardado.getId(), talentoGuardado.getUsuario());
+        return toDTO(talentoGuardado);
     }
 
     @Transactional
     public TalentoResponse updateTalento(Long id, TalentoRequest dto) {
+        log.debug("Actualizando talento con ID: {}", id);
         Talento talento = buscarEntidad(id);
         if (dto.usuario() == null || dto.usuario().isBlank()) {
+            log.warn("No se puede actualizar el talento {}: el usuario es obligatorio", id);
             throw new ReglaNegocioException("El usuario del talento es obligatorio.");
         }
         if (talentoRepository.existsByUsuarioEnOtroTalento(dto.usuario(), id)) {
+            log.warn("No se puede actualizar el talento {}: el usuario {} ya existe", id, dto.usuario());
             throw new ReglaNegocioException("Ya existe un talento con el usuario: " + dto.usuario());
         }
         aplicarCampos(talento, dto);
 
-        log.info("Actualizando talento: {}", dto.usuario());
-        return toDTO(talentoRepository.save(talento));
+        Talento talentoActualizado = talentoRepository.save(talento);
+        log.info("Talento actualizado con ID: {} y usuario: {}",
+                talentoActualizado.getId(), talentoActualizado.getUsuario());
+        return toDTO(talentoActualizado);
     }
 
     @Transactional
     public void deleteTalento(Long id) {
+        log.debug("Eliminando talento con ID: {}", id);
         Talento talento = buscarEntidad(id);
         validarReferenciasActivas(talento);
-        log.info("Eliminando talento: {}", talento.getUsuario());
         talentoRepository.delete(talento);
+        log.info("Talento desactivado con ID: {} y usuario: {}", id, talento.getUsuario());
     }
 
     private void validarReferenciasActivas(Talento talento) {
         Long id = talento.getId();
 
         if (tribuRepository.contarPorLider(id) > 0) {
+            log.warn("No se puede desactivar el talento {}: es líder de una tribu activa", id);
             throw new ReglaNegocioException(
                     "No se puede desactivar el talento \"" + talento.getNombre()
                             + "\" porque es líder de una tribu activa.");
         }
         if (celulaRepository.contarPorLider(id) > 0) {
+            log.warn("No se puede desactivar el talento {}: es líder de una célula activa", id);
             throw new ReglaNegocioException(
                     "No se puede desactivar el talento \"" + talento.getNombre()
                             + "\" porque es líder de una célula activa.");
         }
         if (iniciativaRepository.contarPorTalento(id) > 0) {
+            log.warn("No se puede desactivar el talento {}: es líder de una iniciativa activa", id);
             throw new ReglaNegocioException(
                     "No se puede desactivar el talento \"" + talento.getNombre()
                             + "\" porque es líder de una iniciativa activa.");

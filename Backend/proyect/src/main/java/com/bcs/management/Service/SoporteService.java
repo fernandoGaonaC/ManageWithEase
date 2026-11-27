@@ -13,6 +13,9 @@ import com.bcs.management.Entity.Talento;
 import com.bcs.management.Repository.SoporteRepository;
 import com.bcs.management.Repository.TalentoRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class SoporteService {
 
@@ -26,38 +29,54 @@ public class SoporteService {
 
     @Transactional(readOnly = true)
     public List<SoporteResponse> getAllSoporte() {
-        return repositorio.findAll().stream()
+        log.debug("Consultando todos los soportes");
+        List<SoporteResponse> soportes = repositorio.findAll().stream()
                 .map(this::toDTO)
                 .toList();
+        log.debug("Soportes encontrados: {}", soportes.size());
+        return soportes;
     }
 
     @Transactional(readOnly = true)
     public SoporteResponse getSoporteById(Long id) {
+        log.debug("Consultando soporte con ID: {}", id);
         return toDTO(buscarEntidad(id));
     }
 
     @Transactional
     public SoporteResponse createSoporte(SoporteRequest dto) {
+        log.debug("Creando soporte para el talento {} entre {} y {}",
+                dto.id_talento(), dto.fecha_inicio(), dto.fecha_fin());
         Soporte soporte = new Soporte();
         aplicarCampos(soporte, dto, null);
 
-        return toDTO(repositorio.save(soporte));
+        Soporte soporteGuardado = repositorio.save(soporte);
+        log.info("Soporte creado con ID: {} para el talento {}",
+                soporteGuardado.getId_soporte(), dto.id_talento());
+        return toDTO(soporteGuardado);
     }
 
     @Transactional
     public SoporteResponse updateSoporte(Long id, SoporteRequest dto) {
+        log.debug("Actualizando soporte con ID: {}", id);
         Soporte soporte = buscarEntidad(id);
         aplicarCampos(soporte, dto, id);
 
-        return toDTO(repositorio.save(soporte));
+        Soporte soporteActualizado = repositorio.save(soporte);
+        log.info("Soporte actualizado con ID: {} para el talento {}",
+                soporteActualizado.getId_soporte(), dto.id_talento());
+        return toDTO(soporteActualizado);
     }
 
     @Transactional
     public void deleteSoporte(Long id) {
+        log.debug("Eliminando soporte con ID: {}", id);
         if (!repositorio.existsById(id)) {
+            log.warn("No se puede eliminar el soporte {}: no existe", id);
             throw new RuntimeException("No se puede eliminar. Soporte no encontrado con ID: " + id);
         }
         repositorio.deleteById(id);
+        log.info("Soporte eliminado con ID: {}", id);
     }
 
     private Soporte buscarEntidad(Long id) {
@@ -85,14 +104,20 @@ public class SoporteService {
         LocalDate fin = dto.fecha_fin();
 
         if (inicio == null || fin == null) {
+            log.warn("No se puede registrar el soporte del talento {}: fechas incompletas",
+                    dto.id_talento());
             throw new IllegalArgumentException("Las fechas de inicio y fin del soporte son obligatorias.");
         }
         if (fin.isBefore(inicio)) {
+            log.warn("No se puede registrar el soporte del talento {}: fecha fin {} anterior a inicio {}",
+                    dto.id_talento(), fin, inicio);
             throw new IllegalArgumentException("La fecha de fin no puede ser anterior a la fecha de inicio.");
         }
 
         long solapamientos = repositorio.contarSolapamientos(dto.id_talento(), inicio, fin, idExcluir);
         if (solapamientos > 0) {
+            log.warn("No se puede registrar el soporte del talento {}: se solapa con {} soporte(s) existente(s)",
+                    dto.id_talento(), solapamientos);
             throw new IllegalArgumentException(
                     "El talento ya tiene un soporte asignado en ese rango de fechas. "
                             + "Selecciona fechas posteriores a la culminación del soporte existente.");

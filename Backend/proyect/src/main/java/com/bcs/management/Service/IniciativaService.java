@@ -19,6 +19,9 @@ import com.bcs.management.Repository.CelulaRepository;
 import com.bcs.management.Repository.IniciativaRepository;
 import com.bcs.management.Repository.TalentoRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class IniciativaService {
 
@@ -36,14 +39,19 @@ public class IniciativaService {
 
     @Transactional(readOnly = true)
     public List<IniciativaResponse> getAllIniciativas() {
-        return repository.findAll().stream()
+        log.debug("Consultando todas las iniciativas");
+        List<IniciativaResponse> iniciativas = repository.findAll().stream()
                 .peek(this::recalcularPorcentajeProyecto)
                 .map(this::toDTO)
                 .toList();
+        log.debug("Iniciativas encontradas: {}", iniciativas.size());
+        return iniciativas;
     }
 
     @Transactional(readOnly = true)
     public Page<IniciativaResponse> getAllIniciativas(Pageable pageable) {
+        log.debug("Consultando iniciativas paginadas: página {}, tamaño {}, orden {}",
+                pageable.getPageNumber(), pageable.getPageSize(), pageable.getSort());
         return repository.findAll(pageable)
                 .map(iniciativa -> {
                     recalcularPorcentajeProyecto(iniciativa);
@@ -53,12 +61,16 @@ public class IniciativaService {
 
     @Transactional(readOnly = true)
     public IniciativaResponse getIniciativaById(long idPlanview) {
+        log.debug("Consultando iniciativa con ID Planview: {}", idPlanview);
         return toDTO(buscarEntidad(idPlanview));
     }
 
     @Transactional
     public IniciativaResponse guardar(IniciativaRequest dto) {
+        log.debug("Creando iniciativa con ID Planview: {} y nombre: {}",
+                dto.id_planview(), dto.nombre());
         if (repository.existsByPlanview(dto.id_planview())) {
+            log.warn("No se puede crear la iniciativa: el ID Planview {} ya existe", dto.id_planview());
             throw new ReglaNegocioException("Ya existe una iniciativa con el ID Planview: " + dto.id_planview());
         }
 
@@ -66,21 +78,31 @@ public class IniciativaService {
         iniciativa.setPlanview(dto.id_planview());
         aplicarCampos(iniciativa, dto);
 
-        return toDTO(repository.save(iniciativa));
+        Iniciativa iniciativaGuardada = repository.save(iniciativa);
+        log.info("Iniciativa creada con ID Planview: {} y nombre: {}",
+                iniciativaGuardada.getPlanview(), iniciativaGuardada.getNombre());
+        return toDTO(iniciativaGuardada);
     }
 
     @Transactional
     public IniciativaResponse actualizarIniciativa(long idPlanview, IniciativaRequest dto) {
+        log.debug("Actualizando iniciativa con ID Planview: {}", idPlanview);
         Iniciativa iniciativa = buscarEntidad(idPlanview);
         aplicarCampos(iniciativa, dto);
 
-        return toDTO(repository.save(iniciativa));
+        Iniciativa iniciativaActualizada = repository.save(iniciativa);
+        log.info("Iniciativa actualizada con ID Planview: {} y nombre: {}",
+                iniciativaActualizada.getPlanview(), iniciativaActualizada.getNombre());
+        return toDTO(iniciativaActualizada);
     }
 
     @Transactional
     public void eliminarIniciativa(long idPlanview) {
+        log.debug("Eliminando iniciativa con ID Planview: {}", idPlanview);
         Iniciativa iniciativa = buscarEntidad(idPlanview);
         repository.delete(iniciativa);
+        log.info("Iniciativa desactivada con ID Planview: {} y nombre: {}",
+                idPlanview, iniciativa.getNombre());
     }
 
     public double calcularPorcentajeProyecto(Iniciativa iniciativa) {
@@ -107,6 +129,8 @@ public class IniciativaService {
         iniciativa.setPorcentaje_proyecto(avance);
 
         if (avance >= 1.0 && !esCompletada(iniciativa.getEstado())) {
+            log.debug("Iniciativa {} marcada como Completada por avance del 100%",
+                    iniciativa.getPlanview());
             iniciativa.setEstado("Completada");
         }
     }

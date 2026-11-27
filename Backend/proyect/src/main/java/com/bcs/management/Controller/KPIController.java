@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.bcs.management.DTO.Kpi.KpiResponse;
+import com.bcs.management.DTO.Kpi.OcupacionEmpresaResumenResponse;
 import com.bcs.management.Service.KPIService;
 
 @RestController
@@ -24,5 +25,10 @@ public class KPIController {
     @GetMapping({ "", "/" })
     public ResponseEntity<List<KpiResponse>> obtenerKpis() {
         return new ResponseEntity<>(service.obtenerKpis(), HttpStatus.OK);
+    }
+
+    @GetMapping("/ocupacion-empresa")
+    public ResponseEntity<OcupacionEmpresaResumenResponse> obtenerOcupacionPorEmpresa() {
+        return new ResponseEntity<>(service.obtenerOcupacionPorEmpresa(), HttpStatus.OK);
     }
 }

@@ -8,6 +8,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
@@ -60,6 +61,9 @@ import net.datafaker.Faker;
  * y con las validaciones de los servicios:</p>
  * <ul>
  *   <li>Usuario de talento único (unique global) y nombre obligatorio.</li>
+ *   <li>Los talentos se reparten entre varias empresas (ver {@link #EMPRESAS}),
+ *       de forma rotativa, de modo que cada empresa tenga talentos con
+ *       distintos roles (líderes, admin y colaboradores).</li>
  *   <li>Código de tribu único y planview de iniciativa único.</li>
  *   <li>Una célula no repite talento y no supera su {@code talentoRequerido}.</li>
  *   <li>Una iniciativa no repite talento y no supera su {@code personas}.</li>
@@ -86,6 +90,11 @@ public class DatabaseSeeder implements CommandLineRunner {
     private static final int INICIATIVAS_POR_CELULA = 2;
     private static final int TALENTOS_POR_INICIATIVA = 3;
     private static final long PLANVIEW_INICIAL = 100_500L;
+
+    /** Empresas a las que pertenecen los talentos sembrados. */
+    private static final String[] EMPRESAS = {
+        "BCS", "Nexus Tech", "Andina Software", "Cloud Partners", "DataWorks"
+    };
 
     private final TalentoRepository talentoRepository;
     private final TribuRepository tribuRepository;
@@ -143,14 +152,19 @@ public class DatabaseSeeder implements CommandLineRunner {
         };
 
         List<Talento> talentos = new ArrayList<>();
+        Map<String, Integer> talentosPorEmpresa = new TreeMap<>();
+
         for (int i = 0; i < TOTAL_TALENTOS; i++) {
             // 3 líderes de tribu + 6 líderes de célula + 2 admin + 9 colaboradores.
             String rol = i < 9 ? "LIDER" : (i < 11 ? "ADMIN" : "COLABORADOR");
 
+            // Reparto rotativo: cada empresa recibe talentos de todos los roles.
+            String empresa = EMPRESAS[i % EMPRESAS.length];
+
             TalentoRequest request = new TalentoRequest(
                     String.format("talento%02d", i + 1),
                     faker.name().fullName(),
-                    "BCS",
+                    empresa,
                     faker.phoneNumber().cellPhone(),
                     cargos[i % cargos.length],
                     rol
@@ -160,9 +174,11 @@ public class DatabaseSeeder implements CommandLineRunner {
             talento.setActivo(true);
             talento.setOcupacion(0.0);
             talentos.add(talentoRepository.saveAndFlush(talento));
+            talentosPorEmpresa.merge(empresa, 1, Integer::sum);
         }
 
-        log.info("Talentos creados: {}", talentos.size());
+        log.info("Talentos creados: {} en {} empresas {}",
+                talentos.size(), talentosPorEmpresa.size(), talentosPorEmpresa);
         return talentos;
     }
 

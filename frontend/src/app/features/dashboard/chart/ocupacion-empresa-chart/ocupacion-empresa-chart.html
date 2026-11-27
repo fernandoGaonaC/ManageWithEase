@@ -1,0 +1,46 @@
+<div class="chart-wrapper">
+  <mat-card class="chart-card ocupacion-chart">
+    <mat-card-header>
+      <div>
+        <mat-card-title>Ocupación de talento por empresa</mat-card-title>
+        @if (empresas().length > 0) {
+          <mat-card-subtitle>
+            Promedio general: {{ promedioGeneral() | number: '1.0-1' }}%
+          </mat-card-subtitle>
+        }
+      </div>
+    </mat-card-header>
+
+    <mat-card-content>
+      <div #chartHost class="chart-host">
+        @if (empresas().length === 0) {
+          <div class="empty-state">
+            <mat-icon>bar_chart</mat-icon>
+            <span>No hay talentos registrados para comparar por empresa.</span>
+          </div>
+        } @else {
+          <ngx-charts-bar-vertical-stacked
+            [view]="view()"
+            [scheme]="colorScheme"
+            [results]="data()"
+            [gradient]="gradient"
+            [xAxis]="showXAxis"
+            [yAxis]="showYAxis"
+            [legend]="showLegend"
+            [legendTitle]="legendTitle"
+            [legendPosition]="legendPosition"
+            [showXAxisLabel]="showXAxisLabel"
+            [showYAxisLabel]="showYAxisLabel"
+            [xAxisLabel]="xAxisLabel"
+            [yAxisLabel]="yAxisLabel"
+            [barPadding]="barPadding"
+            [rotateXAxisTicks]="rotateXAxisTicks"
+            [maxXAxisTickLength]="maxXAxisTickLength"
+            [wrapTicks]="wrapTicks"
+          >
+          </ngx-charts-bar-vertical-stacked>
+        }
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

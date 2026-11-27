@@ -15,6 +15,9 @@ import com.bcs.management.Repository.CelulaRepository;
 import com.bcs.management.Repository.TalentoCelulaRepository;
 import com.bcs.management.Repository.TalentoRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class TalentoCelulaService {
 
@@ -32,50 +35,70 @@ public class TalentoCelulaService {
 
     @Transactional(readOnly = true)
     public List<TalentoCelulaResponse> listarTodo() {
-        return talentoCelulaRepository.findAll().stream()
+        log.debug("Consultando todas las asignaciones talento-célula");
+        List<TalentoCelulaResponse> asignaciones = talentoCelulaRepository.findAll().stream()
                 .map(this::toDTO)
                 .toList();
+        log.debug("Asignaciones talento-célula encontradas: {}", asignaciones.size());
+        return asignaciones;
     }
 
     @Transactional(readOnly = true)
     public TalentoCelulaResponse buscarPorId(Long id) {
+        log.debug("Consultando asignación talento-célula con ID: {}", id);
         return toDTO(buscarEntidad(id));
     }
 
     @Transactional
     public TalentoCelulaResponse agregar(TalentoCelulaRequest dto) {
+        log.debug("Agregando talento {} a la célula {}", dto.id_talento(), dto.id_celula());
         TalentoCelula talentoCelula = new TalentoCelula();
         aplicarCampos(talentoCelula, dto);
 
-        return toDTO(talentoCelulaRepository.save(talentoCelula));
+        TalentoCelula asignacionGuardada = talentoCelulaRepository.save(talentoCelula);
+        log.info("Talento {} agregado a la célula {} con ID de asignación {}",
+                dto.id_talento(), dto.id_celula(), asignacionGuardada.getId());
+        return toDTO(asignacionGuardada);
     }
 
     @Transactional
     public TalentoCelulaResponse actualizar(Long id, TalentoCelulaRequest dto) {
+        log.debug("Actualizando asignación talento-célula con ID: {}", id);
         TalentoCelula talentoCelula = buscarEntidad(id);
         aplicarCampos(talentoCelula, dto);
 
-        return toDTO(talentoCelulaRepository.save(talentoCelula));
+        TalentoCelula asignacionActualizada = talentoCelulaRepository.save(talentoCelula);
+        log.info("Asignación talento-célula actualizada con ID: {}", asignacionActualizada.getId());
+        return toDTO(asignacionActualizada);
     }
 
     @Transactional
     public void eliminar(Long id) {
+        log.debug("Eliminando asignación talento-célula con ID: {}", id);
         if (!talentoCelulaRepository.existsById(id)) {
+            log.warn("No se puede eliminar la asignación talento-célula {}: no existe", id);
             throw new RuntimeException("No se puede eliminar. Registro talento-célula no encontrado con ID: " + id);
         }
         talentoCelulaRepository.deleteById(id);
+        log.info("Asignación talento-célula eliminada con ID: {}", id);
     }
 
     @Transactional(readOnly = true)
     public List<CelulaConteoDTO> obtenerConteo() {
-        return talentoCelulaRepository.obtenerConteoPorTodasLasCelulas();
+        log.debug("Consultando conteo de talentos por célula");
+        List<CelulaConteoDTO> conteos = talentoCelulaRepository.obtenerConteoPorTodasLasCelulas();
+        log.debug("Células con conteo: {}", conteos.size());
+        return conteos;
     }
 
     @Transactional(readOnly = true)
     public List<TalentoCelulaResponse> obtenerPorCelula(Long idCelula) {
-        return talentoCelulaRepository.findByCelulaIdCelula(idCelula).stream()
+        log.debug("Consultando talentos de la célula con ID: {}", idCelula);
+        List<TalentoCelulaResponse> asignaciones = talentoCelulaRepository.findByCelulaIdCelula(idCelula).stream()
                 .map(this::toDTO)
                 .toList();
+        log.debug("Talentos encontrados en la célula {}: {}", idCelula, asignaciones.size());
+        return asignaciones;
     }
 
     private TalentoCelula buscarEntidad(Long id) {
@@ -103,6 +126,8 @@ public class TalentoCelulaService {
                 .anyMatch(talentoCelula -> talentoCelula.getTalento().getId().equals(idTalento));
 
         if (repetido) {
+            log.warn("No se puede asignar el talento {}: ya está en la célula {}",
+                    idTalento, celula.getId_celula());
             throw new IllegalArgumentException(
                     "El talento ya está asignado a la célula \"" + celula.getNombre() + "\".");
         }
@@ -114,6 +139,8 @@ public class TalentoCelulaService {
                 .count();
 
         if (asignados + 1 > celula.getTalentoRequerido()) {
+            log.warn("No se puede asignar el talento a la célula {}: requiere {} y ya tiene {}",
+                    celula.getId_celula(), celula.getTalentoRequerido(), asignados);
             throw new RuntimeException(String.format(
                     "La célula \"%s\" requiere %d talento(s) y ya tiene %d asignado(s).",
                     celula.getNombre(),

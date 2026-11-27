@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { DecimalPipe } from '@angular/common';
 import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,14 +11,25 @@ import { Talento } from './talento.model';
 import { TalentoFormDialog } from './talento-form-dialog';
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { Router } from '@angular/router';
+import { OcupacionEmpresaResumen, OcupacionEmpresaItem } from '../dashboard/ocupacion-empresa.model';
+import { API_BASE_URL } from '../../core/api.config';
+import { OcupacionEmpresaChart } from '../dashboard/chart/ocupacion-empresa-chart/ocupacion-empresa-chart';
+
 @Component({
   selector: 'app-talentos-feature',
-  imports: [DecimalPipe, MatTableModule, MatIconModule, MatPaginatorModule],
+  imports: [
+    DecimalPipe,
+    MatTableModule,
+    MatIconModule,
+    MatPaginatorModule,
+    OcupacionEmpresaChart,
+  ],
   templateUrl: './talentos.html',
   styleUrl: './talentos.css',
 })
 export class TalentosFeature implements OnInit {
   private readonly api = inject(TalentoApi);
+  private readonly http = inject(HttpClient);
   private readonly snack = inject(MatSnackBar);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
@@ -29,26 +41,13 @@ export class TalentosFeature implements OnInit {
   readonly pageSize = signal(10);
   readonly pageSizeOptions = [5, 10, 20, 50];
   readonly columns = ['usuario', 'nombre', 'empresa', 'cargo', 'rol', 'celular', 'ocupacion', 'acciones'];
+  readonly ocupacionEmpresa = signal<OcupacionEmpresaResumen | null>(null);
+  readonly loadingOcupacion = signal(false);
+  readonly errorOcupacion = signal<string | null>(null);
 
   ngOnInit(): void {
     this.load();
-  }
-
-    getOcupacionClass(ocupacion: number | string | null | undefined): string {
-    if (ocupacion == null || ocupacion === '') {
-      return '';
-    }
-    
-    // Convierte a número de forma segura (soporta decimales con punto o coma)
-    const valor = typeof ocupacion === 'string' 
-      ? parseFloat(ocupacion.replace(',', '.')) 
-      : Number(ocupacion);
-
-    if (valor === 0 || valor === 100) {
-      return 'ocupacion-critica'; // Rojo
-    }
-    
-    return 'ocupacion-normal'; // Azul
+    this.loadOcupacionEmpresa();
   }
 
   load(pageIndex = this.pageIndex()): void {
@@ -57,14 +56,10 @@ export class TalentosFeature implements OnInit {
     this.api.getTalentosPaginados(pageIndex, this.pageSize()).subscribe({
       next: (data) => {
         const total = data.totalElements ?? data.content.length;
-
-        // Si la página quedó vacía (p. ej. tras eliminar el último registro),
-        // retrocede a la última página con contenido.
         if (data.content.length === 0 && total > 0 && pageIndex > 0) {
           this.load(pageIndex - 1);
           return;
         }
-
         this.talentos.set(data.content);
         this.total.set(total);
         this.pageIndex.set(data.number ?? pageIndex);
@@ -84,10 +79,38 @@ export class TalentosFeature implements OnInit {
       this.load(0);
       return;
     }
-
     this.pageIndex.set(event.pageIndex);
     this.load(event.pageIndex);
   }
+
+  getOcupacionClass(ocupacion: number | string | null | undefined): string {
+    if (ocupacion == null || ocupacion === '') {
+      return '';
+    }
+    const valor = typeof ocupacion === 'string'
+      ? parseFloat(ocupacion.replace(',', '.'))
+      : Number(ocupacion);
+    if (valor === 0 || valor === 100) {
+      return 'ocupacion-critica';
+    }
+    return 'ocupacion-normal';
+  }
+
+  loadOcupacionEmpresa(): void {
+    this.loadingOcupacion.set(true);
+    this.errorOcupacion.set(null);
+    this.http.get<OcupacionEmpresaResumen>(`${API_BASE_URL}/ocupacion-empresa`).subscribe({
+      next: (data) => {
+        this.ocupacionEmpresa.set(data);
+        this.loadingOcupacion.set(false);
+      },
+      error: () => {
+        this.errorOcupacion.set('No se pudo cargar la ocupación por empresa.');
+        this.loadingOcupacion.set(false);
+      },
+    });
+  }
+
   openTalento(talento: Talento): void {
     this.router.navigate(['/talento', talento.id]);
   }
@@ -104,7 +127,6 @@ export class TalentosFeature implements OnInit {
       .subscribe((saved) => {
         if (saved) {
           this.notify('Talento creado correctamente.');
-          // El listado se ordena por id ascendente: el nuevo talento queda al final.
           this.load(Math.floor(this.total() / this.pageSize()));
         }
       });

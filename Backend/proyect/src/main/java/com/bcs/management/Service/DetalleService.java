@@ -14,6 +14,9 @@ import com.bcs.management.Repository.DetalleRepository;
 import com.bcs.management.Repository.IniciativaRepository;
 import com.bcs.management.Repository.TalentoRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class DetalleService {
 
@@ -34,52 +37,73 @@ public class DetalleService {
 
     @Transactional(readOnly = true)
     public List<DetalleResponse> listarDetalles() {
-        return detalleRepository.findAll().stream()
+        log.debug("Consultando todos los detalles de iniciativa");
+        List<DetalleResponse> detalles = detalleRepository.findAll().stream()
                 .map(this::toDTO)
                 .toList();
+        log.debug("Detalles encontrados: {}", detalles.size());
+        return detalles;
     }
 
     @Transactional(readOnly = true)
     public List<DetalleResponse> listarPorIniciativa(Long idPlanview) {
-        return detalleRepository.findByIniciativaPlanview(idPlanview).stream()
+        log.debug("Consultando detalles de la iniciativa con ID Planview: {}", idPlanview);
+        List<DetalleResponse> detalles = detalleRepository.findByIniciativaPlanview(idPlanview).stream()
                 .map(this::toDTO)
                 .toList();
+        log.debug("Detalles encontrados para la iniciativa {}: {}", idPlanview, detalles.size());
+        return detalles;
     }
 
     @Transactional(readOnly = true)
     public List<DetalleResponse> listarPorTalento(Long idTalento) {
-        return detalleRepository.findByTalentoId(idTalento).stream()
+        log.debug("Consultando detalles del talento con ID: {}", idTalento);
+        List<DetalleResponse> detalles = detalleRepository.findByTalentoId(idTalento).stream()
                 .map(this::toDTO)
                 .toList();
+        log.debug("Detalles encontrados para el talento {}: {}", idTalento, detalles.size());
+        return detalles;
     }
 
     @Transactional(readOnly = true)
     public DetalleResponse buscarPorId(Long id) {
+        log.debug("Consultando detalle con ID: {}", id);
         return toDTO(buscarEntidad(id));
     }
 
     @Transactional
     public DetalleResponse guardar(DetalleRequest dto) {
+        log.debug("Creando detalle para la iniciativa {} y el talento {}",
+                dto.id_planview(), dto.id_talento());
         DetalleIniciativa detalle = new DetalleIniciativa();
         aplicarCampos(detalle, dto);
 
-        return toDTO(detalleRepository.save(detalle));
+        DetalleIniciativa detalleGuardado = detalleRepository.save(detalle);
+        log.info("Detalle creado con ID: {} para la iniciativa {} y el talento {}",
+                detalleGuardado.getId(), dto.id_planview(), dto.id_talento());
+        return toDTO(detalleGuardado);
     }
 
     @Transactional
     public DetalleResponse actualizar(Long id, DetalleRequest dto) {
+        log.debug("Actualizando detalle con ID: {}", id);
         DetalleIniciativa detalle = buscarEntidad(id);
         aplicarCampos(detalle, dto);
 
-        return toDTO(detalleRepository.save(detalle));
+        DetalleIniciativa detalleActualizado = detalleRepository.save(detalle);
+        log.info("Detalle actualizado con ID: {}", detalleActualizado.getId());
+        return toDTO(detalleActualizado);
     }
 
     @Transactional
     public void eliminar(Long id) {
+        log.debug("Eliminando detalle con ID: {}", id);
         if (!detalleRepository.existsById(id)) {
+            log.warn("No se puede eliminar el detalle {}: no existe", id);
             throw new RuntimeException("No se puede eliminar. Detalle no encontrado con ID: " + id);
         }
         detalleRepository.deleteById(id);
+        log.info("Detalle eliminado con ID: {}", id);
     }
 
     @Transactional(readOnly = true)
@@ -136,6 +160,8 @@ public class DetalleService {
                 .anyMatch(detalle -> detalle.getTalento().getId().equals(idTalento));
 
         if (repetido) {
+            log.warn("No se puede asignar el talento {}: ya está en la iniciativa {}",
+                    idTalento, iniciativa.getPlanview());
             throw new RuntimeException("El talento ya está asignado a esta iniciativa.");
         }
     }
@@ -147,6 +173,9 @@ public class DetalleService {
                 .count();
 
         if (asignados + 1 > personas) {
+            log.warn("No se puede asignar el talento a la iniciativa {}: "
+                            + "permite {} persona(s) y ya tiene {} asignado(s)",
+                    iniciativa.getPlanview(), formatearCantidad(personas), asignados);
             throw new RuntimeException(String.format(
                     "La iniciativa \"%s\" permite %s persona(s) y ya tiene %d talento(s) asignado(s).",
                     iniciativa.getNombre(),
@@ -163,6 +192,7 @@ public class DetalleService {
 
     private void validarCargaDisponible(Long idTalento, double porcentaje, Long idActual) {
         if (porcentaje < 0) {
+            log.warn("No se puede asignar carga al talento {}: porcentaje negativo ({})", idTalento, porcentaje);
             throw new RuntimeException("El porcentaje de participación no puede ser negativo.");
         }
 
@@ -174,6 +204,8 @@ public class DetalleService {
 
         if (asignado + porcentaje > 100) {
             double disponible = Math.max(0, 100 - asignado);
+            log.warn("No se puede asignar {}% al talento {}: ya tiene {}% asignado",
+                    porcentaje, idTalento, asignado);
             throw new RuntimeException(String.format(
                     "El talento ya tiene %.2f%% asignado. Solo puede asignarse un máximo de %.2f%%.",
                     asignado,

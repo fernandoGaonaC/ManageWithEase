@@ -14,6 +14,9 @@ import com.bcs.management.Repository.CelulaEstrategasRepository;
 import com.bcs.management.Repository.CelulaRepository;
 import com.bcs.management.Repository.TalentoRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class CelulaEstrategaService {
 
@@ -31,38 +34,52 @@ public class CelulaEstrategaService {
 
     @Transactional(readOnly = true)
     public List<C_EstrategaResponse> obtenerTodos() {
-        return repository.findAll().stream()
+        log.debug("Consultando todos los estrategas de célula");
+        List<C_EstrategaResponse> estrategas = repository.findAll().stream()
                 .map(this::toDTO)
                 .toList();
+        log.debug("Registros célula-estratega encontrados: {}", estrategas.size());
+        return estrategas;
     }
 
     @Transactional(readOnly = true)
     public C_EstrategaResponse obtenerPorId(Long id) {
+        log.debug("Consultando registro célula-estratega con ID: {}", id);
         return toDTO(buscarEntidad(id));
     }
 
     @Transactional
     public C_EstrategaResponse crear(C_EstrategaRequest dto) {
+        log.debug("Creando estratega para la célula {} con el talento {}",
+                dto.id_celula(), dto.id_estratega());
         CelulaEstrategas celulaEstratega = new CelulaEstrategas();
         aplicarCampos(celulaEstratega, dto);
 
-        return toDTO(repository.save(celulaEstratega));
+        CelulaEstrategas estrategaGuardado = repository.save(celulaEstratega);
+        log.info("Estratega de célula creado con ID: {}", estrategaGuardado.getId());
+        return toDTO(estrategaGuardado);
     }
 
     @Transactional
     public C_EstrategaResponse actualizar(Long id, C_EstrategaRequest dto) {
+        log.debug("Actualizando registro célula-estratega con ID: {}", id);
         CelulaEstrategas celulaEstratega = buscarEntidad(id);
         aplicarCampos(celulaEstratega, dto);
 
-        return toDTO(repository.save(celulaEstratega));
+        CelulaEstrategas estrategaActualizado = repository.save(celulaEstratega);
+        log.info("Estratega de célula actualizado con ID: {}", estrategaActualizado.getId());
+        return toDTO(estrategaActualizado);
     }
 
     @Transactional
     public void eliminar(Long id) {
+        log.debug("Eliminando registro célula-estratega con ID: {}", id);
         if (!repository.existsById(id)) {
+            log.warn("No se puede eliminar el registro célula-estratega {}: no existe", id);
             throw new RuntimeException("No se puede eliminar. Registro célula-estratega no encontrado con ID: " + id);
         }
         repository.deleteById(id);
+        log.info("Estratega de célula eliminado con ID: {}", id);
     }
 
     private CelulaEstrategas buscarEntidad(Long id) {
@@ -89,6 +106,8 @@ public class CelulaEstrategaService {
                 .anyMatch(registro -> registro.getId_Estratega().getId().equals(idEstratega));
 
         if (repetido) {
+            log.warn("No se puede asignar el estratega {}: ya está en la célula {}",
+                    idEstratega, celula.getId_celula());
             throw new IllegalArgumentException(
                     "El estratega ya está asignado a la célula \"" + celula.getNombre() + "\".");
         }

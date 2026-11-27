@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -13,12 +14,21 @@ import com.bcs.management.DTO.Celula.CelulaResponse;
 import com.bcs.management.DTO.CelulaConteoDTO;
 import com.bcs.management.DTO.Iniciativa.IniciativaResponse;
 import com.bcs.management.DTO.Kpi.KpiResponse;
+import com.bcs.management.DTO.Kpi.OcupacionEmpresaResponse;
+import com.bcs.management.DTO.Kpi.OcupacionEmpresaResumenResponse;
 import com.bcs.management.DTO.Soporte.SoporteResponse;
 import com.bcs.management.DTO.Talento.TalentoResponse;
 import com.bcs.management.DTO.Tribu.TribuResponse;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Service
 public class KPIService {
+
+    private static final double UMBRAL_DISPONIBLE = 50.0;
+    private static final double UMBRAL_SOBRECARGADO = 85.0;
+    private static final String EMPRESA_SIN_ASIGNAR = "Sin empresa";
 
     private final CelulaService celulaService;
     private final TalentoCelulaService talentoCelulaService;
@@ -43,6 +53,7 @@ public class KPIService {
 
     @Transactional(readOnly = true)
     public List<KpiResponse> obtenerKpis() {
+        log.debug("Calculando KPIs del dashboard");
         List<CelulaResponse> celulas = celulaService.getAllCelulas();
         List<CelulaConteoDTO> conteos = talentoCelulaService.obtenerConteo();
         List<TribuResponse> tribus = tribuService.getAllTribus();
@@ -52,13 +63,101 @@ public class KPIService {
 
         LocalDate hoy = LocalDate.now();
 
-        return List.of(
+        List<KpiResponse> kpis = List.of(
                 kpiDotacion(celulas, conteos),
                 kpiIniciativas(iniciativas, hoy),
                 kpiTalento(talentos),
                 kpiSoporte(soportes, talentos, hoy),
                 kpiGobernanza(tribus, celulas),
                 kpiCapacidad(iniciativas, celulas, talentos));
+
+        log.debug("KPIs calculados: {} indicadores sobre {} células, {} tribus, "
+                        + "{} talentos, {} iniciativas y {} soportes",
+                kpis.size(), celulas.size(), tribus.size(), talentos.size(),
+                iniciativas.size(), soportes.size());
+        return kpis;
+    }
+
+    /**
+     * Ocupación del talento agrupada por empresa. Todo el cálculo (promedios y
+     * clasificación por rangos) ocurre aquí; el frontend solo dibuja el gráfico.
+     */
+    @Transactional(readOnly = true)
+    public OcupacionEmpresaResumenResponse obtenerOcupacionPorEmpresa() {
+        log.debug("Calculando ocupación de talento por empresa");
+        OcupacionEmpresaResumenResponse resumen =
+                construirResumenOcupacionPorEmpresa(talentoService.getAllTalentos());
+        log.debug("Empresas con talentos: {}", resumen.empresas().size());
+        return resumen;
+    }
+
+    /**
+     * Agrupa por empresa (sin distinguir mayúsculas ni espacios sobrantes) y
+     * resume la ocupación. Se expone a nivel de paquete para poder probarlo sin
+     * levantar el contexto de Spring.
+     */
+    static OcupacionEmpresaResumenResponse construirResumenOcupacionPorEmpresa(
+            List<TalentoResponse> talentos) {
+
+        Map<String, List<TalentoResponse>> porEmpresa = talentos.stream()
+                .collect(Collectors.groupingBy(
+                        talento -> normalizarEmpresa(talento.empresa()),
+                        () -> new TreeMap<>(String.CASE_INSENSITIVE_ORDER),
+                        Collectors.toList()));
+
+        List<OcupacionEmpresaResponse> empresas = porEmpresa.entrySet().stream()
+                .map(entry -> resumirEmpresa(entry.getKey(), entry.getValue()))
+                .toList();
+
+        double promedioGeneral = talentos.isEmpty()
+                ? 0.0
+                : redondear(talentos.stream()
+                        .mapToDouble(KPIService::ocupacionDe)
+                        .average()
+                        .orElse(0.0));
+
+        return new OcupacionEmpresaResumenResponse(promedioGeneral, empresas);
+    }
+
+    private static OcupacionEmpresaResponse resumirEmpresa(String empresa,
+                                                           List<TalentoResponse> talentos) {
+        List<Double> ocupaciones = talentos.stream()
+                .map(KPIService::ocupacionDe)
+                .toList();
+
+        double promedio = redondear(ocupaciones.stream()
+                .mapToDouble(Double::doubleValue)
+                .average()
+                .orElse(0.0));
+
+        long disponibles = ocupaciones.stream()
+                .filter(ocupacion -> ocupacion < UMBRAL_DISPONIBLE)
+                .count();
+        long sobrecargados = ocupaciones.stream()
+                .filter(ocupacion -> ocupacion > UMBRAL_SOBRECARGADO)
+                .count();
+        long optimos = ocupaciones.size() - disponibles - sobrecargados;
+
+        return new OcupacionEmpresaResponse(
+                empresa,
+                ocupaciones.size(),
+                promedio,
+                disponibles,
+                optimos,
+                sobrecargados);
+    }
+
+    private static double ocupacionDe(TalentoResponse talento) {
+        double ocupacion = talento.ocupacion() != null ? talento.ocupacion() : 0.0;
+        return Math.max(0.0, Math.min(100.0, ocupacion));
+    }
+
+    private static String normalizarEmpresa(String empresa) {
+        return empresa == null || empresa.isBlank() ? EMPRESA_SIN_ASIGNAR : empresa.trim();
+    }
+
+    private static double redondear(double valor) {
+        return Math.round(valor * 10.0) / 10.0;
     }
 
     private KpiResponse kpiDotacion(List<CelulaResponse> celulas, List<CelulaConteoDTO> conteos) {
@@ -156,8 +255,12 @@ public class KPIService {
         long ocupacionPromedio = ocupaciones.isEmpty()
                 ? 0
                 : Math.round(ocupaciones.stream().mapToDouble(Double::doubleValue).average().orElse(0.0));
-        long sobrecargados = ocupaciones.stream().filter(ocupacion -> ocupacion > 85).count();
-        long disponibles = ocupaciones.stream().filter(ocupacion -> ocupacion < 50).count();
+        long sobrecargados = ocupaciones.stream()
+                .filter(ocupacion -> ocupacion > UMBRAL_SOBRECARGADO)
+                .count();
+        long disponibles = ocupaciones.stream()
+                .filter(ocupacion -> ocupacion < UMBRAL_DISPONIBLE)
+                .count();
 
         String tone = sobrecargados > 0 ? "danger" : ocupacionPromedio > 75 ? "warning" : "success";
         String badge = sobrecargados > 0 ? sobrecargados + " sobrecargados" : "Carga óptima";

@@ -22,3 +22,18 @@
     />
   }
 </div>
+
+<section class="mt-6">
+  @if (errorOcupacion()) {
+    <div class="alert alert-error mb-4">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ errorOcupacion() }}</span>
+    </div>
+  }
+
+  @if (loadingOcupacion() && !ocupacionEmpresa()) {
+    <div class="card">
+      <div class="empty-state"><span>Cargando ocupación por empresa.</span></div>
+    </div>
+  }
+</section>

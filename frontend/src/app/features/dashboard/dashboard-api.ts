@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../core/api.config';
 import { KpiCardItem } from '../../shared/kpi-card/kpi-card';
+import { OcupacionEmpresaResumen } from './ocupacion-empresa.model';
 
 @Service()
 export class DashboardApi {
@@ -11,5 +12,9 @@ export class DashboardApi {
 
   getKpis(): Observable<KpiCardItem[]> {
     return this.http.get<KpiCardItem[]>(`${this.baseUrl}/`);
+  }
+
+  getOcupacionEmpresa(): Observable<OcupacionEmpresaResumen> {
+    return this.http.get<OcupacionEmpresaResumen>(`${this.baseUrl}/ocupacion-empresa`);
   }
 }
