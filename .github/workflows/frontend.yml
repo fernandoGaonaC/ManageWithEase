@@ -1,5 +1,4 @@
-
-name: Frontend CI/CD 
+name: Frontend CI/CD
 
 on:
   pull_request:
@@ -8,14 +7,16 @@ on:
     branches: [produccion]
     paths: ['frontend/**', '.github/workflows/frontend.yml']
 
-# Permisos necesarios para publicar en GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
 jobs:
-  # CI: Pruebas y compilación
   build:
     runs-on: ubuntu-latest
     defaults:
@@ -27,27 +28,25 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '26'
+          node-version: '24'
           cache: 'npm'
           cache-dependency-path: frontend/package-lock.json
 
       - name: Instalar dependencias y compilar
         run: |
           npm ci
-          # Importante: Ajusta el base-href al nombre de tu repositorio
-          npx ng build --configuration production --base-href "ManageWithEase"
+          npx ng build --configuration production --base-href "/ManageWithEase/"
+          cp dist/frontend/index.html dist/frontend/404.html
 
       - name: Subir artefacto para GitHub Pages
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/produccion' && github.event_name == 'push'
         uses: actions/upload-pages-artifact@v3
         with:
-          # Verifica que coincida con la ruta de salida en tu angular.json (ej. dist/nombre-app/browser)
-          path: ./frontend/dist/frontend/browser
+          path: ./frontend/dist/frontend
 
-  # CD: Despliegue en GitHub Pages
   deploy:
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/produccion' && github.event_name == 'push'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
