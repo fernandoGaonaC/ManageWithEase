@@ -32,7 +32,7 @@
     <app-iniciativa-chart [iniciativas]="todasLasIniciativas()"></app-iniciativa-chart>
 
     <div class="card table-card">
-      <div class="overflow-x-auto">
+      <div class="table-scroll">
         <table mat-table class="data-table" [dataSource]="iniciativas()">
           <ng-container matColumnDef="id_planview">
             <th mat-header-cell *matHeaderCellDef>ID</th>

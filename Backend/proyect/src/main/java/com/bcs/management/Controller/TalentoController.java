@@ -21,6 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.bcs.management.DTO.Talento.TalentoRequest;
 import com.bcs.management.DTO.Talento.TalentoResponse;
 import com.bcs.management.DTO.Talento.TalentoSeguimiento;
+import com.bcs.management.Entity.TipoCatalogo;
+import com.bcs.management.Service.CatalogoService;
 import com.bcs.management.Service.TalentoService;
 
 import jakarta.validation.Valid;
@@ -28,23 +30,23 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/talentos")
 public class TalentoController {
-    private enum cargo {APRENDIZ, JUNIOR, SEMISENIOR, SENIOR, LIDER}
-    private enum rol {SCRUM_MASTER, PRODUCT_OWNER, LIDER_TECNICO, DESARROLLADOR, QA, ANALISTA_DE_NEGOCIO}
 
     private final TalentoService talentoService;
+    private final CatalogoService catalogoService;
 
-    public TalentoController(TalentoService talentoService) {
+    public TalentoController(TalentoService talentoService, CatalogoService catalogoService) {
         this.talentoService = talentoService;
+        this.catalogoService = catalogoService;
     }
 
     @GetMapping("/cargo")
-    public ResponseEntity<cargo[]> obtenerCargos() {
-        return new ResponseEntity<>(cargo.values(), HttpStatus.OK);
+    public ResponseEntity<List<String>> obtenerCargos() {
+        return new ResponseEntity<>(catalogoService.listarValores(TipoCatalogo.CARGO), HttpStatus.OK);
     }
 
     @GetMapping("/rol")
-    public ResponseEntity<rol[]> obtenerRoles() {   
-        return new ResponseEntity<>(rol.values(), HttpStatus.OK);
+    public ResponseEntity<List<String>> obtenerRoles() {
+        return new ResponseEntity<>(catalogoService.listarValores(TipoCatalogo.ROL), HttpStatus.OK);
     }
 
     @GetMapping("/")

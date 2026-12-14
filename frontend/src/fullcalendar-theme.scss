@@ -1,0 +1,67 @@
+@use '@fullcalendar/angular/themes/monarch/theme.css';
+
+:root {
+  --fc-monarch-primary: var(--color-accent);
+  --fc-monarch-primary-foreground: var(--color-on-accent);
+  --fc-monarch-primary-over: var(--color-accent-strong);
+  --fc-monarch-primary-down: var(--color-accent-strong);
+
+  --fc-monarch-secondary: var(--color-accent-soft);
+  --fc-monarch-secondary-foreground: var(--color-accent);
+  --fc-monarch-secondary-over: color-mix(
+    in srgb,
+    var(--color-accent-soft) 75%,
+    var(--color-accent)
+  );
+  --fc-monarch-secondary-down: color-mix(
+    in srgb,
+    var(--color-accent-soft) 60%,
+    var(--color-accent)
+  );
+
+  --fc-monarch-tertiary: var(--color-accent-strong);
+  --fc-monarch-tertiary-foreground: var(--color-on-accent);
+  --fc-monarch-tertiary-over: var(--color-accent);
+  --fc-monarch-tertiary-down: var(--color-accent);
+
+  --fc-monarch-event: var(--fc-monarch-primary);
+  --fc-monarch-event-contrast: var(--fc-monarch-primary-foreground);
+  --fc-monarch-highlight: color-mix(in srgb, var(--color-accent-strong) 18%, transparent);
+  --fc-monarch-now: var(--color-danger);
+
+  --fc-monarch-selected: var(--color-accent-strong);
+  --fc-monarch-selected-foreground: var(--color-on-accent);
+  --fc-monarch-selected-over: var(--color-accent);
+  --fc-monarch-selected-down: var(--color-accent);
+  --fc-monarch-outline: var(--color-accent-border);
+  --fc-monarch-ring-color: var(--color-surface);
+
+  --fc-monarch-popover: var(--color-surface);
+  --fc-monarch-popover-foreground: var(--color-ink);
+
+  --fc-monarch-background: var(--color-surface);
+  --fc-monarch-faint: color-mix(in srgb, var(--color-accent) 5%, transparent);
+  --fc-monarch-muted: var(--color-canvas-alt);
+  --fc-monarch-strong: var(--color-line);
+  --fc-monarch-stronger: color-mix(in srgb, var(--color-line) 70%, var(--color-canvas-alt));
+  --fc-monarch-strongest: var(--color-line);
+
+  --fc-monarch-foreground: var(--color-ink);
+  --fc-monarch-strong-foreground: var(--color-ink);
+  --fc-monarch-faint-foreground: var(--color-muted);
+  --fc-monarch-muted-foreground: var(--color-muted);
+
+  --fc-monarch-border: var(--color-line);
+  --fc-monarch-strong-border: color-mix(in srgb, var(--color-line) 55%, var(--color-muted));
+}
+
+.calendar-shell .soporte-evento {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.calendar-shell .soporte-evento,
+.calendar-shell .soporte-evento * {
+  font-size: 0.875rem;
+  line-height: 1.3;
+}

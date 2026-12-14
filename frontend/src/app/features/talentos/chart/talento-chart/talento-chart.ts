@@ -37,7 +37,7 @@ export class TalentoChart implements AfterViewInit, OnDestroy {
     name: 'talentoTheme',
     selectable: true,
     group: ScaleType.Ordinal,
-    domain: ['#2563eb', '#0acc8e', '#7c3aed', '#0f766e', '#d97706', '#9f1239'],
+    domain: ['#005596', '#0acc8e', '#0079c1', '#0f766e', '#d97706', '#e30613'],
   };
 
   readonly valueFormatting = (value: number): string => `${value}%`;

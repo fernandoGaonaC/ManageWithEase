@@ -6,13 +6,14 @@
 
 .ocupacion-chart,
 mat-card {
-  max-width: 80%;
+  width: 100%;
+  max-width: 896px;
+  margin-inline: auto;
   height: auto !important;
   min-height: fit-content;
   overflow: visible !important;
   padding-bottom: 16px;
 }
-
 
 ::ng-deep .ngx-charts-outer {
   height: auto !important;

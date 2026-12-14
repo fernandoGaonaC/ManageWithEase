@@ -1,0 +1,46 @@
+<div class="flex items-start gap-3 px-6 pt-6">
+  <span class="catalogo-icon">
+    <mat-icon>{{ icono }}</mat-icon>
+  </span>
+  <div class="min-w-0">
+    <h2 mat-dialog-title class="!m-0 !p-0 !text-base">{{ isEdit ? 'Editar' : 'Nueva' }} opción</h2>
+    <p class="mt-1 text-xs text-muted">
+      Catálogo de {{ tipoLabel.toLowerCase() }}. El nombre se mostrará en los formularios.
+    </p>
+  </div>
+</div>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <div mat-dialog-content class="!pt-4">
+    @if (error()) {
+      <div class="alert alert-error mb-4">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ error() }}</span>
+      </div>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nombre</mat-label>
+      <input matInput formControlName="valor" maxlength="100" placeholder="ej. Desarrollador" />
+      @if (form.controls.valor.hasError('required')) {
+        <mat-error>El nombre es obligatorio.</mat-error>
+      }
+      @if (form.controls.valor.hasError('maxlength')) {
+        <mat-error>El nombre no puede superar los 100 caracteres.</mat-error>
+      }
+      <mat-hint>Máximo 100 caracteres.</mat-hint>
+    </mat-form-field>
+
+    <p class="mt-3 flex items-center gap-2 text-xs text-muted">
+      <mat-icon class="!h-4 !w-4 !text-base">info</mat-icon>
+      El orden y el identificador se asignan automáticamente.
+    </p>
+  </div>
+
+  <div mat-dialog-actions class="dialog-actions !px-6 !pb-6">
+    <button type="button" class="btn btn-secondary" (click)="cancel()">Cancelar</button>
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">
+      {{ saving() ? 'Guardando…' : 'Guardar' }}
+    </button>
+  </div>
+</form>

@@ -1,0 +1,108 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Configuración</h1>
+      <p class="page-subtitle">
+        Administra las opciones que aparecen en los formularios de talentos, células e iniciativas.
+      </p>
+    </div>
+    <span
+      class="inline-flex items-center gap-2 self-start rounded-lg border border-line bg-surface px-3 py-2 text-xs font-semibold text-muted sm:self-auto"
+    >
+      <mat-icon class="!h-4 !w-4 !text-base">tune</mat-icon>
+      Catálogos editables
+    </span>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+    </div>
+  }
+
+  <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
+    @for (seccion of secciones; track seccion.tipo) {
+      <section class="card flex min-w-0 flex-col overflow-hidden">
+        <div class="flex items-start justify-between gap-4 p-5">
+          <div class="flex min-w-0 items-start gap-3">
+            <span class="catalogo-icon">
+              <mat-icon>{{ seccion.icono }}</mat-icon>
+            </span>
+            <div class="min-w-0">
+              <h2 class="section-title">{{ seccion.titulo }}</h2>
+              <p class="section-subtitle">{{ seccion.descripcion }}</p>
+            </div>
+          </div>
+          <span class="badge shrink-0 bg-accent-soft text-accent">
+            {{ opcionesDe(seccion.tipo).length }}
+          </span>
+        </div>
+
+        <div
+          class="flex items-center justify-between gap-3 border-y border-line bg-canvas-alt/50 px-5 py-2.5"
+        >
+          <span class="text-xs font-semibold uppercase tracking-wide text-muted">Opciones</span>
+          <button
+            type="button"
+            class="btn btn-primary !px-3 !py-1.5 !text-xs"
+            (click)="openCreate(seccion.tipo)"
+          >
+            <mat-icon class="!h-4 !w-4 !text-base">add</mat-icon>
+            Añadir
+          </button>
+        </div>
+
+        @if (loading()) {
+          <div class="empty-state !py-12">
+            <span class="text-sm">Cargando opciones…</span>
+          </div>
+        } @else if (opcionesDe(seccion.tipo).length === 0) {
+          <div class="empty-state !py-12">
+            <mat-icon class="text-muted/70">{{ seccion.icono }}</mat-icon>
+            <span class="text-sm">No hay opciones registradas.</span>
+            <button
+              type="button"
+              class="btn btn-secondary mt-2 !px-3 !py-1.5 !text-xs"
+              (click)="openCreate(seccion.tipo)"
+            >
+              Crear la primera
+            </button>
+          </div>
+        } @else {
+          <ul class="m-0 max-h-[28rem] list-none divide-y divide-line overflow-y-auto p-0">
+            @for (opcion of opcionesDe(seccion.tipo); track opcion.id) {
+              <li class="catalogo-row flex items-center gap-3 px-5 py-3">
+                <span class="catalogo-orden" title="Orden">{{ opcion.orden }}</span>
+                <span
+                  class="min-w-0 flex-1 truncate text-sm font-medium text-ink"
+                  [title]="opcion.valor"
+                >
+                  {{ opcion.valor }}
+                </span>
+                <div class="flex shrink-0 items-center gap-0.5">
+                  <button
+                    type="button"
+                    class="btn-icon !h-8 !w-8"
+                    (click)="openEdit(opcion)"
+                    aria-label="Editar"
+                  >
+                    <mat-icon class="!text-lg">edit</mat-icon>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-icon btn-icon-danger !h-8 !w-8"
+                    (click)="remove(opcion)"
+                    aria-label="Eliminar"
+                  >
+                    <mat-icon class="!text-lg">delete</mat-icon>
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  </div>
+</section>

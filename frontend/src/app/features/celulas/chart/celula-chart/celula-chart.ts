@@ -43,7 +43,7 @@ export class CelulaChart implements AfterViewInit, OnDestroy {
     name: 'celulasScheme',
     selectable: true,
     group: ScaleType.Ordinal,
-    domain: ['#2563eb', '#059669', '#7c3aed', '#0f766e'],
+    domain: ['#005596', '#059669', '#0079c1', '#0f766e'],
   };
 
   ngAfterViewInit(): void {

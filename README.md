@@ -9,7 +9,33 @@ El proyecto está compuesto por dos partes:
 - Backend en Java con Spring Boot para la lógica empresarial y persistencia.
 - Frontend en Angular para la capa de presentación.
 
-La estructura real del repositorio indica que la funcionalidad principal aún está enfocada en el backend, mientras que el frontend aparece como proyecto base en desarrollo.
+El backend expone la API REST de todos los módulos y el frontend es una aplicación Angular con componentes standalone y signals que consume esa API. Los cinco módulos del menú (tribus, células, talentos, iniciativas y soporte) cuentan con CRUD en la interfaz.
+
+```mermaid
+flowchart LR
+    subgraph FE["Frontend · Angular 22 (:4200)"]
+        PAGES["Páginas y rutas<br/>app.routes.ts"]
+        UI["Componentes standalone<br/>+ signals"]
+        API["Servicios HTTP (@Service)<br/>API_BASE_URL"]
+        PAGES --> UI
+        UI --> API
+    end
+
+    subgraph BE["Backend · Spring Boot (:8080)"]
+        CTRL["Controllers REST"]
+        SVC["Services"]
+        REPO["Repositories<br/>Spring Data JPA"]
+        ENT["Entities / DTOs"]
+        CTRL --> SVC
+        SVC --> REPO
+        REPO --> ENT
+    end
+
+    DB[("PostgreSQL 17<br/>Docker Compose")]
+
+    API -- "HTTP / JSON" --> CTRL
+    REPO --> DB
+```
 
 ## Stack tecnológico
 
@@ -165,12 +191,12 @@ su configuración de producción. El comando `docker compose up -d postgres` lev
 El backend usa la estructura típica de Spring Boot:
 
 - `Controller/`: controladores REST
-- `Service/`: lógica de negocio
+- `Service/`: lógica de negocio (`@Service` concretos, sin interfaz + implementación)
 - `Repository/`: acceso a datos con JPA
 - `Entity/`: entidades persistentes
-- `DTO/`: carpeta disponible en el proyecto, aunque aún no se evidencia uso fuerte
+- `DTO/`: cuerpos de request y respuestas de algunos endpoints
 
-Entidades y módulos detectados:
+Entidades persistentes:
 
 - `Talento`
 - `Tribu`
@@ -179,50 +205,70 @@ Entidades y módulos detectados:
 - `Soporte`
 - `DetalleIniciativa`
 - `TalentoCelula`
+- `TribuFacilitadores`
+- `CelulaEstrategas`
+- `Especialidad`
+- `TalentoEspecialidad`
 
-La API actual evidencia operaciones principales para `Talento` e `Iniciativa`, con endpoints en rutas bajo `/api/...`.
+El frontend se organiza por feature en `frontend/src/app/features/<modulo>/`, con un modelo,
+un servicio HTTP (`@Service()`), el componente de listado y el diálogo de alta/edición. Las
+rutas viven en `src/app/app.routes.ts` y las páginas en `src/app/pages/`.
 
-## Flujos principales detectados
+### Catálogos editables
 
-### Talentos
+Los cargos, roles y estados de iniciativa se guardan en la tabla `catalogo_opcion` y se
+administran desde `/api/catalogos`. Los tipos disponibles son `CARGO`, `ROL` y
+`ESTADO_INICIATIVA`.
 
-El controlador `TalentoController` expone endpoints bajo `/api/talentos`:
+- `TalentoController` sirve los cargos y roles desde el catálogo en `/api/talentos/cargo` y `/api/talentos/rol`.
+- `TalentoCelulaController` sirve el rol de célula desde el mismo catálogo de roles en `/api/talentoCel/rolCelula`.
+- `IniciativaFormDialog` carga los estados de iniciativa desde `/api/catalogos?tipo=ESTADO_INICIATIVA`.
+- La pantalla `/configuracion` del frontend permite crear, editar y eliminar las opciones.
 
-- `GET /api/talentos/`
-- `POST /api/talentos/`
-- `DELETE /api/talentos/{id}`
+## Módulos y API
 
-### Iniciativas
+Las rutas base son inconsistentes entre controladores (por ejemplo `/api/talentos` y `api/iniciativa`) y las rutas de colección suelen terminar en `/`. Cada controlador expone, en general, listado, consulta por id, creación, actualización y eliminación:
 
-El controlador `IniciativaController` expone endpoints bajo `api/iniciativa`:
-
-- `GET api/iniciativa/`
-- `POST api/iniciativa/`
-- `DELETE api/iniciativa/{id}`
+| Módulo | Ruta base |
+| --- | --- |
+| Talentos | `/api/talentos` (incluye `/paginado`, `/seguimiento`, `/cargo`, `/rol`) |
+| Tribus | `/api/tribu` |
+| Células | `/api/celula` (incluye `/paginado`) |
+| Iniciativas | `api/iniciativa` (incluye `/paginado`) |
+| Soporte | `api/soporte` |
+| Detalle de iniciativa | `api/detalle` |
+| Talentos por célula | `api/talentoCel` (incluye `/celula/{id}`, `/conteo/`, `/rolCelula`) |
+| Facilitadores de tribu | `/api/tribu-facilitador` |
+| Estrategas de célula | `/api/celula-estratega` |
+| Especialidades | `/api/especialidades` |
+| Talento–especialidad | `/api/talento-especialidad` |
+| KPI | `/api/kpi` (incluye `/ocupacion-empresa`) |
+| Catálogos | `/api/catalogos` (filtra con `?tipo=CARGO`, `ROL` o `ESTADO_INICIATIVA`) |
 
 ## Estado del proyecto
 
-El repositorio tiene una base funcional del backend y una app Angular inicializada, pero no está completo ni conectado completamente en la UI:
+El repositorio tiene backend y frontend conectados para los flujos principales:
 
-- `frontend/src/app/app.routes.ts` está vacío.
-- Algunos controladores como `TribuController`, `CelulaController` y `SoporteController` están vacíos o todavía no implementados.
-- La lógica más avanzada visible está centrada en la gestión de talentos e iniciativas.
+- Las rutas de Angular existen en `frontend/src/app/app.routes.ts` y todas las pantallas del menú están implementadas.
+- Los controladores de `Tribu`, `Celula`, `Soporte` y el resto de módulos están implementados.
+- Los formularios de talento, integrantes de célula e iniciativa cargan sus opciones desde los catálogos del backend.
+- La pantalla `/configuracion` permite administrar los catálogos de cargos, roles y estados de iniciativa.
+- La documentación interactiva de la API está disponible con el perfil `dev`.
 
 ## Guía de contribución
 
 1. Mantener el backend y el frontend coherentes con los cambios de dominio.
 2. Actualizar `application.properties` localmente sin subir credenciales reales al repositorio.
 3. Preferir agregar endpoints y servicios con estructura Spring limpia y nombres consistentes.
-4. Cuando se complete la UI, definir rutas y componentes Angular en `frontend/src/app`.
+4. Seguir la organización por feature del frontend al añadir pantallas o formularios.
 5. Revisar la documentación Swagger para validar contratos de APIs.
 
 ## Sugerencias
 
-- Definir una estrategia de configuración con variables de entorno para evitar credenciales fijas en archivos locales.
-- Completar la capa REST para los modelos restantes (`Tribu`, `Celula`, `Soporte`).
-- Continuar con la integración real entre Angular y Spring Boot para que la interfaz represente el flujo de negocio completo.
+- Evitar credenciales fijas en archivos locales y usar variables de entorno también en desarrollo.
+- Unificar las rutas base de la API y la convención de barras finales.
 
 ## Resumen
 
-ManageWithEase es un proyecto en evolución para la gestión operativa de talento y organización interna. El backend es la parte más madura y documentalmente accesible, mientras que el frontend requiere continuación para convertirse en la capa de interacción completa del sistema.
+ManageWithEase es una aplicación para la gestión operativa de talento y organización interna. El backend Spring Boot expone la API REST de todos los módulos y el frontend Angular consume esa API con pantallas de listado, detalle y formularios de alta/edición.
 

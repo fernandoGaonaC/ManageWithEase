@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.bcs.management.DTO.CelulaConteoDTO;
 import com.bcs.management.DTO.TalentoCelula.TalentoCelulaRequest;
 import com.bcs.management.DTO.TalentoCelula.TalentoCelulaResponse;
+import com.bcs.management.Entity.TipoCatalogo;
+import com.bcs.management.Service.CatalogoService;
 import com.bcs.management.Service.TalentoCelulaService;
 
 import jakarta.validation.Valid;
@@ -24,16 +26,18 @@ import jakarta.validation.Valid;
 @RequestMapping("api/talentoCel")
 public class TalentoCelulaController {
 
-    public  enum rolCelula {LIDER, MIEMBRO}
-
     private final TalentoCelulaService service;
+    private final CatalogoService catalogoService;
 
-    public TalentoCelulaController(TalentoCelulaService service) {
+    public TalentoCelulaController(TalentoCelulaService service, CatalogoService catalogoService) {
         this.service = service;
+        this.catalogoService = catalogoService;
     }
+
     @GetMapping("/rolCelula")
-    public ResponseEntity<rolCelula[]> obtenerRoles() {
-        return new ResponseEntity<>(rolCelula.values(), HttpStatus.OK);
+    public ResponseEntity<List<String>> obtenerRoles() {
+        return new ResponseEntity<>(
+                catalogoService.listarValores(TipoCatalogo.ROL), HttpStatus.OK);
     }
 
     @GetMapping("/")

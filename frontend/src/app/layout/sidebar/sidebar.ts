@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -16,6 +16,8 @@ interface NavItem {
   styleUrl: './sidebar.css',
 })
 export class Sidebar {
+  readonly menuOpen = signal(false);
+
   readonly items: NavItem[] = [
     { label: 'Inicio', path: '/home', icon: 'dashboard', exact: true },
     { label: 'Iniciativas', path: '/iniciativas', icon: 'flag' },
@@ -23,5 +25,19 @@ export class Sidebar {
     { label: 'Células', path: '/celulas', icon: 'diversity_3' },
     { label: 'Tribus', path: '/tribus', icon: 'groups' },
     { label: 'Soporte', path: '/soporte', icon: 'support_agent' },
+    { label: 'Configuración', path: '/configuracion', icon: 'settings' },
   ];
+
+  toggleMenu(): void {
+    this.menuOpen.update((open) => !open);
+  }
+
+  closeMenu(): void {
+    this.menuOpen.set(false);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void {
+    this.closeMenu();
+  }
 }
