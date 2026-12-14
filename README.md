@@ -47,6 +47,27 @@ También existe un contenedor PostgreSQL listo para levantar desde la raíz del 
 docker compose up -d postgres
 ```
 
+## Perfiles del backend
+
+El backend cuenta con perfiles de desarrollo (`dev`) y producción (`prod`). El perfil
+activo por defecto se configura como `dev` en
+`Backend/proyect/src/main/resources/application.properties`.
+
+- **Desarrollo (`dev`):** usa la configuración de `application-dev.properties` y ejecuta
+  `DatabaseSeeder` al iniciar la aplicación. El seeder fabrica y persiste datos artificiales
+  coherentes para probar el artefacto y sus flujos sin tener que cargar los registros
+  manualmente. La siembra es aditiva: reutiliza tablas que ya contienen datos y completa
+  únicamente las tablas vacías. Estos datos son de prueba, no datos reales de producción.
+- **Producción (`prod`):** usa `application-prod.properties`, obtiene la conexión a la base
+  de datos de las variables `DB_URL`, `DB_USER` y `DB_PASS`, valida el esquema existente y
+  desactiva la documentación Swagger. El seeder no se ejecuta en este perfil.
+
+Para iniciar el backend con el perfil de producción, desde `Backend/proyect/`:
+
+```bash
+SPRING_PROFILES_ACTIVE=prod ./mvnw spring-boot:run
+```
+
 ## Ejecución local
 
 ### 1) Backend
@@ -78,6 +99,66 @@ npm start
 La interfaz Angular se sirve normalmente en:
 
 - `http://localhost:4200`
+
+### 3) Entorno local de pruebas con `start.sh`
+
+`start.sh` está pensado para levantar rápidamente un entorno local de pruebas. Inicia los
+servicios de Docker Compose y ejecuta el backend con su perfil `dev` y el frontend mediante
+el servidor de desarrollo de Angular (`ng serve`), en una sesión de terminal dividida.
+No debe utilizarse como procedimiento de despliegue de producción.
+
+Requisitos adicionales:
+
+- Bash
+- Docker con el complemento Docker Compose
+- `tmux`
+- `fuser` (en Debian/Ubuntu se instala con `sudo apt install psmisc`)
+
+Java 21 y Node.js con npm también deben estar instalados y disponibles en el `PATH`.
+
+Desde la raíz del repositorio, para pruebas locales, ejecuta:
+
+```bash
+./start.sh
+```
+
+El script construye e inicia los servicios declarados en Compose y abre una sesión de `tmux`
+llamada `managewithease`, con el backend en un panel y el frontend en el otro. El frontend
+instala sus dependencias con `npm i` antes de iniciar Angular.
+
+**Aviso:** el script termina forzosamente cualquier proceso que esté usando los puertos
+`8080` o `4200`, elimina los contenedores e imágenes locales de Compose (`docker compose
+down --rmi local --remove-orphans`) antes de reconstruirlos y reemplaza cualquier sesión de
+`tmux` existente llamada `managewithease`. No elimina los volúmenes de Docker, por lo que
+los datos de PostgreSQL se conservan. Por estas acciones y porque usa servidores de
+desarrollo, está destinado a pruebas, no a producción.
+
+La sesión queda adjunta a la terminal. Para separarte sin detener los servicios, pulsa
+`Ctrl+b` y luego `d`; para volver a entrar, ejecuta:
+
+```bash
+tmux attach -t managewithease
+```
+
+Para detener el entorno, vuelve a la sesión y termina los procesos de backend y frontend
+con `Ctrl+c` en cada panel. Después cierra la sesión de `tmux` con:
+
+```bash
+tmux kill-session -t managewithease
+```
+
+### 4) Despliegue de producción con Docker Compose
+
+En producción, los servicios deben desplegarse y administrarse mediante Docker Compose, con
+el backend configurado para usar el perfil `prod` y sus variables `DB_URL`, `DB_USER` y
+`DB_PASS`. No se debe ejecutar `start.sh` como despliegue, ya que arranca servidores de
+desarrollo y elimina procesos, contenedores e imágenes locales antes de iniciar.
+
+El `compose.yml` incluido actualmente en el repositorio solo define el servicio PostgreSQL;
+no contiene servicios de backend ni frontend. Por tanto, para desplegar toda la aplicación
+en producción se necesita una definición Compose de despliegue que incluya esos servicios y
+su configuración de producción. El comando `docker compose up -d postgres` levanta
+únicamente la base de datos definida en el archivo actual.
 
 ## Arquitectura actual
 

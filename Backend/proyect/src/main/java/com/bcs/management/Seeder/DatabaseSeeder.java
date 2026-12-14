@@ -136,9 +136,6 @@ public class DatabaseSeeder implements CommandLineRunner {
         registrarResumen();
     }
 
-    // =========================================================================
-    // Núcleo organizacional
-    // =========================================================================
 
     private List<Talento> sembrarTalentos(Faker faker) {
         if (talentoRepository.count() > 0) {
@@ -165,7 +162,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                     String.format("talento%02d", i + 1),
                     faker.name().fullName(),
                     empresa,
-                    faker.phoneNumber().cellPhone(),
+                    faker.phoneNumber().cellPhone().replaceAll("\\D+", ""),
                     cargos[i % cargos.length],
                     rol
             );
@@ -564,10 +561,6 @@ public class DatabaseSeeder implements CommandLineRunner {
 
         log.info("Soportes creados: {}", cantidad);
     }
-
-    // =========================================================================
-    // Apoyo
-    // =========================================================================
 
     private Talento talentoDistintoDe(List<Talento> talentos, Talento excluido, int offset) {
         Long idExcluido = excluido != null ? excluido.getId() : null;
