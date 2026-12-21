@@ -4,3 +4,7 @@ proyect/.mvn/wrapper/maven-wrapper.jar
 *.iml
 .idea
 .vscode
+target/
+.env
+.env.*
+.git/

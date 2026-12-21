@@ -2,14 +2,48 @@ services:
   postgres:
     image: postgres:17
     container_name: postgres
+    network_mode: "host"
     environment:
-      POSTGRES_DB: appdb
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    ports:
-      - "5432:5432"
+      POSTGRES_DB: ${DB_NAME:-appdb}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASS}
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U ${DB_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./Backend/proyect
+      dockerfile: ../Dockerfile
+    container_name: backend
+    network_mode: "host"
+    env_file:
+      - .env
+    environment:
+      #identifica los perfiles a utilizar dev o prod
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILE:-prod}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      DB_URL: jdbc:postgresql://localhost:5432/${DB_NAME:-appdb}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASS: ${DB_PASS}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+       API_URL: ${API_BASE_URL}
+    container_name: frontend
+    network_mode: "host"
+    depends_on:
+      - backend
 
 volumes:
   postgres_data:

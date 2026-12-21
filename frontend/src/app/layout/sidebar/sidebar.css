@@ -104,17 +104,18 @@
   display: inline-flex;
   height: 40px;
   width: 40px;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   border-radius: 12px;
-  background-color: rgb(213, 2, 43);
-  color: #ffffff;
+  background-color: #ffffff;
 }
 
-.brand-logo mat-icon {
-  height: 22px;
-  width: 22px;
-  font-size: 22px;
+.brand-logo img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
 }
 
 .brand-text {
