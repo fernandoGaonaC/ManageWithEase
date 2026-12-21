@@ -1,147 +1,124 @@
 # ManageWithEase
 
-Aplicación para gestionar personal operativo y su organización por tribus, células, talentos, iniciativas y soportes.
+Aplicación de gestión operativa: tribus, células, talentos, iniciativas y soportes.
 
-## Descripción general
+- **Backend:** Java 21, Spring Boot 4.1.1, Spring Data JPA, PostgreSQL, SpringDoc.
+- **Frontend:** Angular 22 (standalone + signals), Material, Tailwind v4.
+- **Base de datos:** PostgreSQL 17.
+- **Despliegue local:** Docker Compose.
 
-El proyecto está compuesto por dos partes:
+## Estructura
 
-- Backend en Java con Spring Boot para la lógica empresarial y persistencia.
-- Frontend en Angular para la capa de presentación.
-
-La estructura real del repositorio indica que la funcionalidad principal aún está enfocada en el backend, mientras que el frontend aparece como proyecto base en desarrollo.
-
-## Stack tecnológico
-
-- Backend: Java 21, Spring Boot 4.1.1, Spring Data JPA, PostgreSQL, SpringDoc OpenAPI
-- Frontend: Angular 22, TypeScript, Node.js/NPM
-- Base de datos: PostgreSQL 17 ejecutado con Docker Compose
-
-## Estructura del repositorio
-
-- `Backend/proyect/`: proyecto Spring Boot
-- `frontend/`: aplicación Angular
-- `compose.yml`: configuración de PostgreSQL con Docker
-- `README.md`: documentación del proyecto
-
-## Requisitos previos
-
-- Java 21
-- Maven o Maven Wrapper incluido (`Backend/proyect/mvnw`)
-- Node.js 18+ y npm
-- Docker y Docker Compose
-
-## Configuración de la base de datos
-
-La base de datos de la aplicación se configura en `Backend/proyect/src/main/resources/application.properties`.
-
-Debes dejarla apuntando a PostgreSQL local, por ejemplo:
-
-- URL: `jdbc:postgresql://localhost:5432/appdb`
-- Usuario: `postgres`
-- Contraseña: la definida en la configuración local
-
-También existe un contenedor PostgreSQL listo para levantar desde la raíz del repositorio:
-
-```bash
-docker compose up -d postgres
+```
+Backend/proyect/   Proyecto Spring Boot (Maven, empaquetado WAR)
+Backend/Dockerfile Dockerfile del backend
+frontend/          Aplicación Angular
+compose.yml        PostgreSQL + backend + frontend
+.env.example       Variables de entorno de ejemplo
+start.sh           Entorno local con tmux (opcional)
 ```
 
-## Ejecución local
+## Requisitos
 
-### 1) Backend
+- Docker y Docker Compose (recomendado).
+- Para ejecución sin contenedores: Java 21, Node.js 22+ y npm.
 
-Desde la raíz del repositorio:
+## Puesta en marcha con Docker Compose
+
+1. Crea el archivo de entorno en la raíz:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Rellena `.env`:
+
+   ```env
+   DB_NAME=appdb
+   DB_USER=postgres
+   DB_PASS=postgres
+   CORS_ALLOWED_ORIGINS=http://localhost:4200
+   API_BASE_URL=http://localhost:8080
+   SPRING_PROFILE=dev
+   ```
+
+   - `SPRING_PROFILE=dev` ejecuta `DatabaseSeeder` (datos de demostración). Usa `prod` para desactivar Swagger y el seeder.
+   - `API_BASE_URL` se inyecta en el frontend al construir la imagen.
+   - `DB_NAME` es opcional; por defecto es `appdb`.
+
+3. Construye y levanta los servicios:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+4. Comprueba el estado:
+
+   ```bash
+   docker compose ps
+   docker logs backend --tail 30
+   ```
+
+Servicios:
+
+| Servicio | URL |
+| --- | --- |
+| Frontend | http://localhost:4200 |
+| Backend | http://localhost:8080 |
+| Swagger (perfil `dev`) | http://localhost:8080/swagger-ui/index.html |
+
+Para detener todo:
 
 ```bash
-cd Backend/proyect
-./mvnw spring-boot:run
+docker compose down
 ```
 
-La aplicación queda disponible en:
+Los datos de PostgreSQL se conservan en el volumen `postgres_data`. Usa `docker compose down -v` solo si quieres borrarlos.
 
-- `http://localhost:8080`
+## Ejecución local sin contenedores de aplicación
 
-La API expone documentación OpenAPI en:
+1. Levanta solo PostgreSQL:
 
-- `http://localhost:8080/swagger-ui/index.html`
-- `http://localhost:8080/v3/api-docs`
+   ```bash
+   docker compose up -d postgres
+   ```
 
-### 2) Frontend
+2. Backend (desde `Backend/proyect/`):
+
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+
+   Requiere las variables `DB_URL`, `DB_USER` y `DB_PASS` (puede leerlas del `.env` de la raíz o exportarlas). El perfil por defecto es `dev`.
+
+3. Frontend (desde `frontend/`):
+
+   ```bash
+   npm install
+   API_URL=http://localhost:8080 node set-env.js
+   npm start
+   ```
+
+   `set-env.js` regenera `src/app/core/api.config.ts` con la URL del backend. Si no lo ejecutas, revisa esa constante manualmente.
+
+## Perfiles del backend
+
+- `dev`: `ddl-auto=update`, Swagger activo y `DatabaseSeeder` con datos de prueba.
+- `prod`: `ddl-auto=validate`, Swagger desactivado y sin seeder. Usa `DB_URL`, `DB_USER`, `DB_PASS` y `CORS_ALLOWED_ORIGINS`.
+
+En Docker Compose, `SPRING_JPA_HIBERNATE_DDL_AUTO=update` permite crear el esquema en un arranque limpio.
+
+## Pruebas
 
 ```bash
-cd frontend
-npm install
-npm start
+# Backend (requiere PostgreSQL activo)
+cd Backend/proyect && ./mvnw test
+
+# Frontend
+cd frontend && npm test
 ```
 
-La interfaz Angular se sirve normalmente en:
+## Notas
 
-- `http://localhost:4200`
-
-## Arquitectura actual
-
-El backend usa la estructura típica de Spring Boot:
-
-- `Controller/`: controladores REST
-- `Service/`: lógica de negocio
-- `Repository/`: acceso a datos con JPA
-- `Entity/`: entidades persistentes
-- `DTO/`: carpeta disponible en el proyecto, aunque aún no se evidencia uso fuerte
-
-Entidades y módulos detectados:
-
-- `Talento`
-- `Tribu`
-- `Celula`
-- `Iniciativa`
-- `Soporte`
-- `DetalleIniciativa`
-- `TalentoCelula`
-
-La API actual evidencia operaciones principales para `Talento` e `Iniciativa`, con endpoints en rutas bajo `/api/...`.
-
-## Flujos principales detectados
-
-### Talentos
-
-El controlador `TalentoController` expone endpoints bajo `/api/talentos`:
-
-- `GET /api/talentos/`
-- `POST /api/talentos/`
-- `DELETE /api/talentos/{id}`
-
-### Iniciativas
-
-El controlador `IniciativaController` expone endpoints bajo `api/iniciativa`:
-
-- `GET api/iniciativa/`
-- `POST api/iniciativa/`
-- `DELETE api/iniciativa/{id}`
-
-## Estado del proyecto
-
-El repositorio tiene una base funcional del backend y una app Angular inicializada, pero no está completo ni conectado completamente en la UI:
-
-- `frontend/src/app/app.routes.ts` está vacío.
-- Algunos controladores como `TribuController`, `CelulaController` y `SoporteController` están vacíos o todavía no implementados.
-- La lógica más avanzada visible está centrada en la gestión de talentos e iniciativas.
-
-## Guía de contribución
-
-1. Mantener el backend y el frontend coherentes con los cambios de dominio.
-2. Actualizar `application.properties` localmente sin subir credenciales reales al repositorio.
-3. Preferir agregar endpoints y servicios con estructura Spring limpia y nombres consistentes.
-4. Cuando se complete la UI, definir rutas y componentes Angular en `frontend/src/app`.
-5. Revisar la documentación Swagger para validar contratos de APIs.
-
-## Sugerencias
-
-- Definir una estrategia de configuración con variables de entorno para evitar credenciales fijas en archivos locales.
-- Completar la capa REST para los modelos restantes (`Tribu`, `Celula`, `Soporte`).
-- Continuar con la integración real entre Angular y Spring Boot para que la interfaz represente el flujo de negocio completo.
-
-## Resumen
-
-ManageWithEase es un proyecto en evolución para la gestión operativa de talento y organización interna. El backend es la parte más madura y documentalmente accesible, mientras que el frontend requiere continuación para convertirse en la capa de interacción completa del sistema.
-
+- La configuración CORS del backend se define con `app.cors.allowed-origins` (`CORS_ALLOWED_ORIGINS` en `prod`).
+- `start.sh` levanta Compose y ejecuta backend/frontend en una sesión `tmux`; requiere `tmux` y `fuser`. Está pensado para desarrollo local, no para producción.

@@ -25,6 +25,7 @@ import com.bcs.management.DTO.TalentoCelula.TalentoCelulaRequest;
 import com.bcs.management.DTO.TalentoEspecialidad.TalentoEspecialRequest;
 import com.bcs.management.DTO.Tribu.TribuRequest;
 import com.bcs.management.DTO.TribuFacilitador.TribuFacilRequest;
+import com.bcs.management.Entity.CatalogoOpcion;
 import com.bcs.management.Entity.Celula;
 import com.bcs.management.Entity.CelulaEstrategas;
 import com.bcs.management.Entity.DetalleIniciativa;
@@ -34,8 +35,10 @@ import com.bcs.management.Entity.Soporte;
 import com.bcs.management.Entity.Talento;
 import com.bcs.management.Entity.TalentoCelula;
 import com.bcs.management.Entity.TalentoEspecialidad;
+import com.bcs.management.Entity.TipoCatalogo;
 import com.bcs.management.Entity.Tribu;
 import com.bcs.management.Entity.TribuFacilitadores;
+import com.bcs.management.Repository.CatalogoOpcionRepository;
 import com.bcs.management.Repository.CelulaEstrategasRepository;
 import com.bcs.management.Repository.CelulaRepository;
 import com.bcs.management.Repository.DetalleRepository;
@@ -96,6 +99,23 @@ public class DatabaseSeeder implements CommandLineRunner {
         "BCS", "Nexus Tech", "Andina Software", "Cloud Partners", "DataWorks"
     };
 
+    /** Valores iniciales de los catálogos cuando aún no existen opciones. */
+    private static final Map<TipoCatalogo, List<String>> CATALOGOS_INICIALES = Map.of(
+        TipoCatalogo.CARGO, List.of(
+            "APRENDIZ", "JUNIOR", "SEMISENIOR", "SENIOR", "LIDER",
+            "Desarrollador Backend", "Desarrollador Frontend", "Arquitecto Cloud",
+            "Analista QA", "Scrum Master", "Tech Lead"
+        ),
+        TipoCatalogo.ROL, List.of(
+            "SCRUM_MASTER", "PRODUCT_OWNER", "LIDER_TECNICO", "DESARROLLADOR",
+            "QA", "ANALISTA_DE_NEGOCIO", "LIDER", "ADMIN", "COLABORADOR"
+        ),
+        TipoCatalogo.ESTADO_INICIATIVA, List.of(
+            "Nueva", "En progreso", "Completada", "Detenida"
+        )
+    );
+
+    private final CatalogoOpcionRepository catalogoRepository;
     private final TalentoRepository talentoRepository;
     private final TribuRepository tribuRepository;
     private final CelulaRepository celulaRepository;
@@ -114,6 +134,9 @@ public class DatabaseSeeder implements CommandLineRunner {
     public void run(String... args) {
         log.info("Iniciando siembra de la base de datos...");
         Faker faker = new Faker(Locale.of("es", "CO"));
+
+        // 0. Catálogos editables (cargos, roles y estados de iniciativa).
+        sembrarCatalogos();
 
         // 1. Núcleo organizacional: talentos -> tribus -> células -> iniciativas.
         List<Talento> talentos = sembrarTalentos(faker);
@@ -136,9 +159,56 @@ public class DatabaseSeeder implements CommandLineRunner {
         registrarResumen();
     }
 
-    // =========================================================================
-    // Núcleo organizacional
-    // =========================================================================
+
+    private void sembrarCatalogos() {
+        for (Map.Entry<TipoCatalogo, List<String>> entry : CATALOGOS_INICIALES.entrySet()) {
+            TipoCatalogo tipo = entry.getKey();
+            if (!catalogoRepository.existsByTipo(tipo)) {
+                int orden = 0;
+                for (String valor : entry.getValue()) {
+                    guardarOpcionCatalogoSiFalta(tipo, valor, orden++);
+                }
+            }
+        }
+
+        // Migra valores ya guardados en entidades para que aparezcan como opciones.
+        for (Talento talento : talentoRepository.findAll()) {
+            guardarOpcionCatalogoSiFalta(TipoCatalogo.CARGO, talento.getCargo(), null);
+            guardarOpcionCatalogoSiFalta(TipoCatalogo.ROL, talento.getRol(), null);
+        }
+        for (Iniciativa iniciativa : iniciativaRepository.findAll()) {
+            guardarOpcionCatalogoSiFalta(
+                    TipoCatalogo.ESTADO_INICIATIVA, iniciativa.getEstado(), null);
+        }
+        for (TalentoCelula talentoCelula : talentoCelulaRepository.findAll()) {
+            guardarOpcionCatalogoSiFalta(
+                    TipoCatalogo.ROL, talentoCelula.getRolCelula(), null);
+        }
+
+        log.info("Catálogo de opciones disponible: {} opciones.", catalogoRepository.count());
+    }
+
+    private void guardarOpcionCatalogoSiFalta(TipoCatalogo tipo, String valor, Integer orden) {
+        if (valor == null || valor.isBlank()) {
+            return;
+        }
+        String normalizado = valor.trim();
+        if (catalogoRepository.existsByTipoAndValorIgnoreCase(tipo, normalizado)) {
+            return;
+        }
+        CatalogoOpcion opcion = new CatalogoOpcion();
+        opcion.setTipo(tipo);
+        opcion.setValor(normalizado);
+        opcion.setOrden(orden != null ? orden : catalogoRepository.maxOrden(tipo) + 1);
+        opcion.setActivo(true);
+        catalogoRepository.saveAndFlush(opcion);
+    }
+
+    private List<String> valoresCatalogo(TipoCatalogo tipo) {
+        return catalogoRepository.findByTipoOrderByOrdenAscValorAsc(tipo).stream()
+                .map(CatalogoOpcion::getValor)
+                .toList();
+    }
 
     private List<Talento> sembrarTalentos(Faker faker) {
         if (talentoRepository.count() > 0) {
@@ -146,17 +216,18 @@ public class DatabaseSeeder implements CommandLineRunner {
             return talentoRepository.findAll();
         }
 
-        String[] cargos = {
-            "Desarrollador Backend", "Desarrollador Frontend", "Arquitecto Cloud",
-            "Analista QA", "Scrum Master", "Tech Lead"
-        };
+        List<String> cargos = valoresCatalogo(TipoCatalogo.CARGO);
+        List<String> roles = valoresCatalogo(TipoCatalogo.ROL);
+        if (cargos.isEmpty() || roles.isEmpty()) {
+            log.warn("No hay opciones de cargo o rol en el catálogo. Se omite la siembra de talentos.");
+            return List.of();
+        }
 
         List<Talento> talentos = new ArrayList<>();
         Map<String, Integer> talentosPorEmpresa = new TreeMap<>();
 
         for (int i = 0; i < TOTAL_TALENTOS; i++) {
-            // 3 líderes de tribu + 6 líderes de célula + 2 admin + 9 colaboradores.
-            String rol = i < 9 ? "LIDER" : (i < 11 ? "ADMIN" : "COLABORADOR");
+            String rol = roles.get(i % roles.size());
 
             // Reparto rotativo: cada empresa recibe talentos de todos los roles.
             String empresa = EMPRESAS[i % EMPRESAS.length];
@@ -165,8 +236,8 @@ public class DatabaseSeeder implements CommandLineRunner {
                     String.format("talento%02d", i + 1),
                     faker.name().fullName(),
                     empresa,
-                    faker.phoneNumber().cellPhone(),
-                    cargos[i % cargos.length],
+                    faker.phoneNumber().cellPhone().replaceAll("\\D+", ""),
+                    cargos.get(i % cargos.size()),
                     rol
             );
 
@@ -256,10 +327,11 @@ public class DatabaseSeeder implements CommandLineRunner {
             return;
         }
 
-        String[] roles = {
-            "Desarrollador Backend", "Desarrollador Frontend", "Analista QA",
-            "Scrum Master", "DevOps"
-        };
+        List<String> roles = valoresCatalogo(TipoCatalogo.ROL);
+        if (roles.isEmpty()) {
+            log.warn("No hay roles en el catálogo para sembrar integrantes de célula. Se omite.");
+            return;
+        }
 
         int cursor = 0;
         for (int i = 0; i < celulas.size(); i++) {
@@ -269,11 +341,7 @@ public class DatabaseSeeder implements CommandLineRunner {
 
             int posicion = 0;
             for (Talento miembro : miembros) {
-                boolean esLider = celula.getId_Lider() != null
-                        && celula.getId_Lider().getId().equals(miembro.getId());
-                String rol = esLider
-                        ? "Líder de célula"
-                        : roles[(i + posicion) % roles.length];
+                String rol = roles.get((i + posicion) % roles.size());
 
                 TalentoCelulaRequest request = new TalentoCelulaRequest(
                         celula.getId_celula(),
@@ -324,7 +392,10 @@ public class DatabaseSeeder implements CommandLineRunner {
             return List.of();
         }
 
-        String[] estados = {"EN PROGRESO", "PLANEADA", "EN RIESGO", "FINALIZADA"};
+        List<String> estados = valoresCatalogo(TipoCatalogo.ESTADO_INICIATIVA);
+        if (estados.isEmpty()) {
+            estados = List.of("Nueva");
+        }
         LocalDate hoy = LocalDate.now();
         long planview = PLANVIEW_INICIAL;
         int indice = 0;
@@ -333,8 +404,8 @@ public class DatabaseSeeder implements CommandLineRunner {
         for (Celula celula : celulas) {
             for (int k = 0; k < INICIATIVAS_POR_CELULA; k++) {
                 planview++;
-                String estado = estados[indice % estados.length];
-                boolean finalizada = "FINALIZADA".equals(estado);
+                String estado = estados.get(indice % estados.size());
+                boolean finalizada = "Completada".equalsIgnoreCase(estado);
 
                 // Las finalizadas quedan en el pasado (avance 100 %); el resto,
                 // con fecha fin futura para que sigan activas.
@@ -564,10 +635,6 @@ public class DatabaseSeeder implements CommandLineRunner {
 
         log.info("Soportes creados: {}", cantidad);
     }
-
-    // =========================================================================
-    // Apoyo
-    // =========================================================================
 
     private Talento talentoDistintoDe(List<Talento> talentos, Talento excluido, int offset) {
         Long idExcluido = excluido != null ? excluido.getId() : null;

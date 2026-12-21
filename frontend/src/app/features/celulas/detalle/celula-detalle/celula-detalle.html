@@ -48,7 +48,7 @@
       <span>Esta célula aún no tiene integrantes asignados.</span>
     </div>
   } @else {
-    <div class="overflow-x-auto">
+    <div class="table-scroll">
       <table mat-table class="data-table" [dataSource]="talentosCelula()">
         <ng-container matColumnDef="talento">
           <th mat-header-cell *matHeaderCellDef>Talento</th>
@@ -115,7 +115,7 @@
       <span>Esta célula aún no tiene estrategas asignados.</span>
     </div>
   } @else {
-    <div class="overflow-x-auto">
+    <div class="table-scroll">
       <table mat-table class="data-table" [dataSource]="estrategas()">
         <ng-container matColumnDef="estratega">
           <th mat-header-cell *matHeaderCellDef>Estratega</th>

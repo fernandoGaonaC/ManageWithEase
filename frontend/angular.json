@@ -27,10 +27,9 @@
             ],
             "styles": [
               "src/material-theme.scss",
-             "src/styles.css",
-             "node_modules/@fullcalendar/angular/skeleton.css",
-             "node_modules/@fullcalendar/angular/themes/monarch/theme.css",
-             "node_modules/@fullcalendar/angular/themes/monarch/palettes/purple.css"
+              "src/styles.css",
+              "node_modules/@fullcalendar/angular/skeleton.css",
+              "src/fullcalendar-theme.scss"
             ],
             "outputMode": "static",
             "security": {
@@ -52,7 +51,12 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "optimization": {
+                "fonts": {
+                  "inline": false
+                }
+              }
             },
             "development": {
               "optimization": false,

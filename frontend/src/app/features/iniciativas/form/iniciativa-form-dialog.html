@@ -29,8 +29,8 @@
       <mat-form-field appearance="outline">
         <mat-label>Estado</mat-label>
         <mat-select formControlName="estado">
-          @for (estado of estados; track estado) {
-            <mat-option [value]="estado">{{ estado }}</mat-option>
+          @for (estado of estados(); track estado.id) {
+            <mat-option [value]="estado.valor">{{ estado.valor }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
@@ -39,7 +39,9 @@
         <mat-label>Célula</mat-label>
         <mat-select formControlName="id_celula">
           @for (celula of celulas(); track celula.id_celula) {
-            <mat-option [value]="celula.id_celula">{{ celula.nombre }} (#{{ celula.id_celula }})</mat-option>
+            <mat-option [value]="celula.id_celula"
+              >{{ celula.nombre }} (#{{ celula.id_celula }})</mat-option
+            >
           }
         </mat-select>
         @if (form.controls.id_celula.hasError('min')) {
@@ -51,10 +53,14 @@
         <mat-label>Lider</mat-label>
         <mat-select formControlName="id_talento">
           @for (talento of talentos(); track talento.id) {
-            <mat-option [value]="talento.id">{{ talento.nombre }} ({{ talento.usuario }})</mat-option>
+            <mat-option [value]="talento.id"
+              >{{ talento.nombre }} ({{ talento.usuario }})</mat-option
+            >
           }
         </mat-select>
-        @if (form.controls.id_talento.hasError('min') || form.controls.id_talento.hasError('required')) {
+        @if (
+          form.controls.id_talento.hasError('min') || form.controls.id_talento.hasError('required')
+        ) {
           <mat-error>Selecciona un talento.</mat-error>
         }
       </mat-form-field>

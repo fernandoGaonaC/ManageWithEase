@@ -21,8 +21,7 @@
     </div>
   } @else {
     <!-- Contenedor relativo para mostrar carga sin destruir la tabla -->
-    <div class="relative overflow-x-auto">
-      
+    <div class="table-scroll relative">
       @if (loading()) {
         <!-- Opcional: barra de carga sutil o capa semitransparente -->
         <div class="absolute inset-0 z-10 flex items-center justify-center bg-white/60">

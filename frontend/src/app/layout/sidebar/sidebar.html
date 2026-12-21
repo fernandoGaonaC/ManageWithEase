@@ -1,31 +1,67 @@
 <div class="app-shell">
-  <aside class="sidebar">
-    <div class="brand">
-      <span class="brand-logo"><mat-icon>hub</mat-icon></span>
-      <span class="brand-text">
-        <span class="brand-name">ManageWithEase</span>
-        <span class="brand-tag">Gestión operativa</span>
-      </span>
-    </div>
+  <a class="skip-link" href="#main-content">Saltar al contenido</a>
 
-    <nav class="nav">
-      @for (item of items; track item.path) {
-        <a
-          class="nav-item"
-          [routerLink]="item.path"
-          routerLinkActive="nav-item-active"
-          [routerLinkActiveOptions]="{ exact: !!item.exact }"
-        >
-          <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
-          <span>{{ item.label }}</span>
-        </a>
-      }
-    </nav>
+  <header class="mobile-topbar">
+    <button
+      type="button"
+      class="menu-button"
+      (click)="toggleMenu()"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="app-sidebar"
+      [attr.aria-label]="menuOpen() ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'"
+    >
+      <mat-icon>menu</mat-icon>
+    </button>
+    <span class="topbar-title">ManageWithEase</span>
+  </header>
 
-    <footer class="sidebar-footer">v1.0 · Angular + Spring Boot</footer>
-  </aside>
+  <div class="app-body">
+    @if (menuOpen()) {
+      <button
+        type="button"
+        class="sidebar-backdrop"
+        (click)="closeMenu()"
+        aria-label="Cerrar menú de navegación"
+      ></button>
+    }
 
-  <main class="app-main">
-    <router-outlet></router-outlet>
-  </main>
+    <aside id="app-sidebar" class="sidebar" [class.sidebar-open]="menuOpen()">
+      <div class="brand">
+        <span class="brand-logo">
+          <img src="icono.png" alt="" />
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">ManageWithEase</span>
+          <span class="brand-tag">Gestión operativa</span>
+        </span>
+        <button type="button" class="sidebar-close" (click)="closeMenu()" aria-label="Cerrar menú">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <nav class="nav" aria-label="Navegación principal">
+        @for (item of items; track item.path) {
+          <a
+            class="nav-item"
+            [routerLink]="item.path"
+            routerLinkActive="nav-item-active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: !!item.exact }"
+            (click)="closeMenu()"
+          >
+            <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      </nav>
+
+      <footer class="sidebar-footer">v1.0 · Angular + Spring Boot</footer>
+    </aside>
+
+    <main id="main-content" class="app-main" tabindex="-1">
+      <div class="app-content">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
 </div>

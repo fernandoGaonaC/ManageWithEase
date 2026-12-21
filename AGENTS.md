@@ -32,6 +32,13 @@ La documentación, los comentarios y los mensajes de commit del repo están en e
 - Sistema de diseño "enterprise" en `.github/agents/ui.md`; sus tokens y clases compartidas (`.card`, `.btn-primary`, `.page`, `.form-actions`, etc.) viven en `src/styles.css` (Tailwind v4 con `@theme` + `@layer components`). Añade estilos nuevos ahí, no en los CSS de componente.
 - Prettier: `frontend/.prettierrc` (100 columnas, comillas simples); no hay script de lint.
 
+## Catálogos editables (cargos, roles y estados de iniciativa)
+
+- Los catálogos se guardan en la tabla `catalogo_opcion` (`Entity/CatalogoOpcion`, `Entity/TipoCatalogo` con `CARGO`, `ROL` y `ESTADO_INICIATIVA`) y se administran por `/api/catalogos`: `GET ?tipo=`, `POST`, `PUT /{id}` y `DELETE /{id}` (el delete desactiva la opción con `activo = false`).
+- `TalentoController` (`/api/talentos/cargo`, `/api/talentos/rol`) y `TalentoCelulaController` (`/api/talentoCel/rolCelula`, que usa el tipo `ROL`) devuelven los valores desde el catálogo.
+- En el frontend, la feature `features/configuracion/` (ruta `/configuracion`, ítem en `layout/sidebar/sidebar.ts`) lista y edita las opciones; `iniciativa-form-dialog` carga los estados con `CatalogoApi`.
+- `DatabaseSeeder` siembra los valores iniciales en `CATALOGOS_INICIALES` y migra al catálogo los valores ya existentes en talentos, iniciativas e integrantes de célula.
+
 ## Confía en el código por encima del README
 
 El `README.md` está desactualizado en algunos puntos: dice que `app.routes.ts` está vacío y que los controladores `Tribu`/`Celula`/`Soporte` no están implementados. Las rutas existen y esos controladores sí están implementados.

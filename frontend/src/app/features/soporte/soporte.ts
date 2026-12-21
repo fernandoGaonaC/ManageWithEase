@@ -10,7 +10,12 @@ import { SoporteEventAction, SoporteEventData, SoporteEventDialog } from './sopo
 import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 import { TalentoApi } from '../talentos/talentos-api';
 import { Talento } from '../talentos/talento.model';
-import { FullCalendarModule, CalendarOptions, EventClickInfo, EventInput } from '@fullcalendar/angular';
+import {
+  FullCalendarModule,
+  CalendarOptions,
+  EventClickInfo,
+  EventInput,
+} from '@fullcalendar/angular';
 import themePlugin from '@fullcalendar/angular/themes/monarch';
 import dayGridPlugin from '@fullcalendar/angular/daygrid';
 import esLocale from 'fullcalendar/locales/es';
@@ -66,6 +71,9 @@ export class SoporteFeature implements OnInit {
       center: 'title',
       right: 'dayGridMonth,dayGridWeek',
     },
+    eventColor: 'var(--color-accent)',
+    eventContrastColor: 'var(--color-on-accent)',
+    eventClass: 'soporte-evento',
     eventClick: (info) => this.openEvent(info),
   };
 
@@ -115,7 +123,12 @@ export class SoporteFeature implements OnInit {
 
   openCreate(): void {
     this.dialog
-      .open(SoporteFormDialog, { data: { soporte: null }, width: '640px', maxWidth: '95vw', maxHeight: '90vh' })
+      .open(SoporteFormDialog, {
+        data: { soporte: null },
+        width: '640px',
+        maxWidth: '95vw',
+        maxHeight: '90vh',
+      })
       .afterClosed()
       .subscribe((saved) => {
         if (saved) {
@@ -127,7 +140,12 @@ export class SoporteFeature implements OnInit {
 
   openEdit(soporte: Soporte): void {
     this.dialog
-      .open(SoporteFormDialog, { data: { soporte }, width: '640px', maxWidth: '95vw', maxHeight: '90vh' })
+      .open(SoporteFormDialog, {
+        data: { soporte },
+        width: '640px',
+        maxWidth: '95vw',
+        maxHeight: '90vh',
+      })
       .afterClosed()
       .subscribe((saved) => {
         if (saved) {
@@ -141,10 +159,13 @@ export class SoporteFeature implements OnInit {
     this.dialog
       .open(ConfirmDialog, {
         data: {
-                    title: 'Eliminar soporte',
-          message: `¿Seguro que deseas eliminar el soporte #${soporte.id_soporte}? Esta acción no se puede deshacer.`, 
+          title: 'Eliminar soporte',
+          message: `¿Seguro que deseas eliminar el soporte #${soporte.id_soporte}? Esta acción no se puede deshacer.`,
         },
-         width:"640px",maxWidth: '95vw', maxHeight: '90vh'})
+        width: '640px',
+        maxWidth: '95vw',
+        maxHeight: '90vh',
+      })
       .afterClosed()
       .subscribe((confirmed) => {
         if (!confirmed) {

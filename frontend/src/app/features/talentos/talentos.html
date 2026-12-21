@@ -1,14 +1,3 @@
-@if (ocupacionEmpresa()) {
-  <app-ocupacion-empresa-chart
-    [empresas]="ocupacionEmpresa()!.empresas"
-    [promedioGeneral]="ocupacionEmpresa()!.promedioGeneral"
-  />
-} @else {
-  <div class="card" style="border: 2px dashed var(--color-muted); height: 200px; display: flex; align-items: center; justify-content: center;">
-    <span class="text-muted">Cargando ocupación...</span>
-  </div>
-}
-
 <section class="page">
   <header class="page-header">
     <div>
@@ -20,6 +9,22 @@
       Nuevo talento
     </button>
   </header>
+
+  @if (ocupacionEmpresa()) {
+    <app-ocupacion-empresa-chart
+      [empresas]="ocupacionEmpresa()!.empresas"
+      [promedioGeneral]="ocupacionEmpresa()!.promedioGeneral"
+    />
+  } @else if (loadingOcupacion()) {
+    <div class="chart-placeholder">
+      <span>Cargando ocupación…</span>
+    </div>
+  } @else if (errorOcupacion()) {
+    <div class="alert alert-error">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ errorOcupacion() }}</span>
+    </div>
+  }
 
   @if (error()) {
     <div class="alert alert-error">
@@ -37,78 +42,85 @@
         <span>No hay talentos registrados.</span>
       </div>
     } @else {
-      <table mat-table class="data-table" [dataSource]="talentos()">
-        <ng-container matColumnDef="usuario">
-          <th mat-header-cell *matHeaderCellDef>Usuario</th>
-          <td mat-cell *matCellDef="let talento">{{ talento.usuario }}</td>
-        </ng-container>
+      <div class="table-scroll">
+        <table mat-table class="data-table" [dataSource]="talentos()">
+          <ng-container matColumnDef="usuario">
+            <th mat-header-cell *matHeaderCellDef>Usuario</th>
+            <td mat-cell *matCellDef="let talento">{{ talento.usuario }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="nombre">
-          <th mat-header-cell *matHeaderCellDef>Nombre</th>
-          <td mat-cell *matCellDef="let talento">{{ talento.nombre }}</td>
-        </ng-container>
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef>Nombre</th>
+            <td mat-cell *matCellDef="let talento">{{ talento.nombre }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="empresa">
-          <th mat-header-cell *matHeaderCellDef>Empresa</th>
-          <td mat-cell *matCellDef="let talento">{{ talento.empresa }}</td>
-        </ng-container>
+          <ng-container matColumnDef="empresa">
+            <th mat-header-cell *matHeaderCellDef>Empresa</th>
+            <td mat-cell *matCellDef="let talento">{{ talento.empresa }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="cargo">
-          <th mat-header-cell *matHeaderCellDef>Cargo</th>
-          <td mat-cell *matCellDef="let talento">{{ talento.cargo || '-' }}</td>
-        </ng-container>
+          <ng-container matColumnDef="cargo">
+            <th mat-header-cell *matHeaderCellDef>Cargo</th>
+            <td mat-cell *matCellDef="let talento">{{ talento.cargo || '-' }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="rol">
-          <th mat-header-cell *matHeaderCellDef>Rol</th>
-          <td mat-cell *matCellDef="let talento">{{ talento.rol || '-' }}</td>
-        </ng-container>
+          <ng-container matColumnDef="rol">
+            <th mat-header-cell *matHeaderCellDef>Rol</th>
+            <td mat-cell *matCellDef="let talento">{{ talento.rol || '-' }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="celular">
-          <th mat-header-cell *matHeaderCellDef>Celular</th>
-          <td mat-cell *matCellDef="let talento">{{ talento.celular }}</td>
-        </ng-container>
+          <ng-container matColumnDef="celular">
+            <th mat-header-cell *matHeaderCellDef>Celular</th>
+            <td mat-cell *matCellDef="let talento">{{ talento.celular }}</td>
+          </ng-container>
 
-        <ng-container matColumnDef="ocupacion">
-          <th mat-header-cell *matHeaderCellDef>Ocupación</th>
-          <td mat-cell *matCellDef="let talento">
-            @if(talento.ocupacion !== null) {
-              <span class="ocupacion-badge" [class]="getOcupacionClass(talento.ocupacion)">
-                {{ talento.ocupacion | number: '1.2-2' }}
-              </span>
-            } @else {
-              <span class="text-muted">—</span>
-            }
-          </td>
-        </ng-container>
+          <ng-container matColumnDef="ocupacion">
+            <th mat-header-cell *matHeaderCellDef>Ocupación</th>
+            <td mat-cell *matCellDef="let talento">
+              @if (talento.ocupacion !== null) {
+                <span class="ocupacion-badge" [class]="getOcupacionClass(talento.ocupacion)">
+                  {{ talento.ocupacion | number: '1.2-2' }}
+                </span>
+              } @else {
+                <span class="text-muted">—</span>
+              }
+            </td>
+          </ng-container>
 
-        <ng-container matColumnDef="acciones">
-          <th mat-header-cell *matHeaderCellDef class="text-right">Acciones</th>
-          <td mat-cell *matCellDef="let talento" class="text-right">
-            <button type="button" class="btn-icon" (click)="$event.stopPropagation();openEdit(talento)" aria-label="Editar">
-              <mat-icon>edit</mat-icon>
-            </button>
-            <button
-              type="button"
-              class="btn-icon btn-icon-danger"
-              (click)="$event.stopPropagation(); remove(talento)"
-              aria-label="Eliminar"
-            >
-              <mat-icon>delete</mat-icon>
-            </button>
-          </td>
-        </ng-container>
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="text-right">Acciones</th>
+            <td mat-cell *matCellDef="let talento" class="text-right">
+              <button
+                type="button"
+                class="btn-icon"
+                (click)="$event.stopPropagation(); openEdit(talento)"
+                aria-label="Editar"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                type="button"
+                class="btn-icon btn-icon-danger"
+                (click)="$event.stopPropagation(); remove(talento)"
+                aria-label="Eliminar"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr
-          mat-row
-          *matRowDef="let row; columns: columns"
-          class="row-clickable"
-          tabindex="0"
-          (click)="openTalento(row)"
-          (keydown.enter)="openTalento(row)"
-          (keydown.space)="openTalento(row); $event.preventDefault()"
-        ></tr>
-      </table>
+          <tr mat-header-row *matHeaderRowDef="columns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: columns"
+            class="row-clickable"
+            tabindex="0"
+            (click)="openTalento(row)"
+            (keydown.enter)="openTalento(row)"
+            (keydown.space)="openTalento(row); $event.preventDefault()"
+          ></tr>
+        </table>
+      </div>
 
       <mat-paginator
         class="border-t border-line"

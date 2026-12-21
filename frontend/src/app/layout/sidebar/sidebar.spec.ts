@@ -20,4 +20,14 @@ describe('Sidebar', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('abre y cierra el menú de navegación móvil', () => {
+    expect(component.menuOpen()).toBe(false);
+
+    component.toggleMenu();
+    expect(component.menuOpen()).toBe(true);
+
+    component.closeMenu();
+    expect(component.menuOpen()).toBe(false);
+  });
 });

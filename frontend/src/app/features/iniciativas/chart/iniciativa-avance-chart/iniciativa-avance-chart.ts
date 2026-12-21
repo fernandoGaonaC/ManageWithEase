@@ -36,12 +36,12 @@ export class IniciativaAvanceChart {
 
   readonly colorScheme = computed<Color>(() => {
     const pct = this.porcentajeAvance();
-    let hexColor = '#2563eb';
+    let hexColor = '#005596';
 
     if (pct >= 100) {
-      hexColor = '#10b981';
+      hexColor = '#059669';
     } else if (pct < 25) {
-      hexColor = '#f59e0b';
+      hexColor = '#d97706';
     }
 
     return {

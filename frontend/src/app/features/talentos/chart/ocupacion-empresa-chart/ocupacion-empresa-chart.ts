@@ -54,14 +54,14 @@ export class OcupacionEmpresaChart implements AfterViewInit, OnDestroy {
   readonly wrapTicks = true;
 
   formatearEjeY(valor: number): string {
-  // Si el número es entero (no tiene decimales), lo muestra; si es .5, lo oculta
-  return valor % 1 === 0 ? valor.toString() : '';
-}
+    // Si el número es entero (no tiene decimales), lo muestra; si es .5, lo oculta
+    return valor % 1 === 0 ? valor.toString() : '';
+  }
   readonly colorScheme: Color = {
     name: 'ocupacionEmpresa',
     selectable: true,
     group: ScaleType.Ordinal,
-    domain: ['#059669', '#2563eb', '#9f1239'],
+    domain: ['#059669', '#005596', '#e30613'],
   };
 
   readonly data = computed<OcupacionEmpresaDatum[]>(() =>
@@ -83,7 +83,7 @@ export class OcupacionEmpresaChart implements AfterViewInit, OnDestroy {
 
     this.observer = new ResizeObserver(([entry]) => {
       const availableWidth = entry.contentRect.width - 32;
-      const width = Math.max(300, Math.floor(availableWidth));
+      const width = Math.max(240, Math.floor(availableWidth));
       this.view.set([width, 460]);
     });
 

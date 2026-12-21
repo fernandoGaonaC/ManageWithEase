@@ -1,23 +1,31 @@
 package com.bcs.management.Config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-@Configuration 
+@Configuration
 public class CorsConfig {
-@Bean
+
+    @Value("${app.cors.allowed-origins}")
+    private String[] allowedOrigins;
+
+    @Bean
     public WebMvcConfigurer corsConfigurer() {
         return new WebMvcConfigurer() {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
-                registry.addMapping("/**") 
-                        .allowedOrigins("https://uncanny-spooky-incantation-r7wpq49q69ph554q-4200.app.github.dev", "http://localhost:4200") 
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH") 
-                        .allowedHeaders("*") 
-                        .allowCredentials(true) 
-                        .maxAge(3600); 
+                registry.addMapping("/**")
+                        .allowedOrigins(allowedOrigins)
+                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
+                        // Evita el "*" en producción; define las cabeceras explícitas
+                        .allowedHeaders("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With")
+                        // Si tu frontend necesita leer cabeceras específicas de la respuesta (ej. un token o nombre de archivo)
+                        .exposedHeaders("Authorization") 
+                        .allowCredentials(true)
+                        .maxAge(3600);
             }
         };
     }

@@ -12,6 +12,8 @@ import { CelulaApi } from '../../celulas/celula-api';
 import { Celula } from '../../celulas/celula.model';
 import { TalentoApi } from '../../talentos/talentos-api';
 import { Talento } from '../../talentos/talento.model';
+import { CatalogoApi } from '../../configuracion/catalogo-api';
+import { CatalogoOpcion } from '../../configuracion/catalogo.model';
 
 export interface IniciativaFormData {
   iniciativa: Iniciativa | null;
@@ -34,28 +36,29 @@ export class IniciativaFormDialog implements OnInit {
   private readonly api = inject(IniciativaApi);
   private readonly celulaApi = inject(CelulaApi);
   private readonly talentoApi = inject(TalentoApi);
+  private readonly catalogoApi = inject(CatalogoApi);
   private readonly fb = inject(FormBuilder);
   private readonly ref = inject(MatDialogRef<IniciativaFormDialog, boolean>);
-  
+
   readonly data = inject<IniciativaFormData>(MAT_DIALOG_DATA);
   readonly isEdit = this.data.iniciativa !== null;
   readonly celulas = signal<Celula[]>([]);
   readonly talentos = signal<Talento[]>([]);
   readonly saving = signal(false);
   readonly error = signal<string | null>(null);
-  readonly estados = ['Nueva', 'En progreso',  'Completada', 'Detenida'];
-  readonly hoy = new Date(new Date().setHours(0, 0, 0, 0))
+  readonly estados = signal<CatalogoOpcion[]>([]);
+  readonly hoy = new Date(new Date().setHours(0, 0, 0, 0));
 
   readonly form = this.fb.group({
     id_planview: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
-    nombre:      this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(120)]),
-    estado:      this.fb.nonNullable.control('seleccione', [Validators.required]),
-    id_celula:   this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
-    id_talento:  this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
-    personas:    this.fb.nonNullable.control(0, [Validators.min(1),Validators.required]),
-    capacidad:   this.fb.nonNullable.control(0, [Validators.min(1),Validators.required]),
-    fecha_inicio:this.fb.control<Date | null>(null,[Validators.required]),
-    fecha_fin:   this.fb.control<Date | null>(null,[Validators.required]),
+    nombre: this.fb.nonNullable.control('', [Validators.required, Validators.maxLength(120)]),
+    estado: this.fb.nonNullable.control('seleccione', [Validators.required]),
+    id_celula: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
+    id_talento: this.fb.nonNullable.control(0, [Validators.required, Validators.min(1)]),
+    personas: this.fb.nonNullable.control(0, [Validators.min(1), Validators.required]),
+    capacidad: this.fb.nonNullable.control(0, [Validators.min(1), Validators.required]),
+    fecha_inicio: this.fb.control<Date | null>(null, [Validators.required]),
+    fecha_fin: this.fb.control<Date | null>(null, [Validators.required]),
     descripcion: this.fb.nonNullable.control('', [Validators.maxLength(500), Validators.required]),
     seguimiento: this.fb.nonNullable.control('', [Validators.maxLength(500), Validators.required]),
   });
@@ -88,6 +91,10 @@ export class IniciativaFormDialog implements OnInit {
     this.talentoApi.getTalentos().subscribe({
       next: (data) => this.talentos.set(data),
       error: () => this.error.set('No se pudieron cargar los talentos disponibles.'),
+    });
+    this.catalogoApi.listar('ESTADO_INICIATIVA').subscribe({
+      next: (data) => this.estados.set(data),
+      error: () => this.error.set('No se pudieron cargar los estados de iniciativa.'),
     });
   }
 
@@ -125,7 +132,6 @@ export class IniciativaFormDialog implements OnInit {
   cancel(): void {
     this.ref.close(false);
   }
-
 
   private parseDate(value?: string | null): Date | null {
     if (!value) {
