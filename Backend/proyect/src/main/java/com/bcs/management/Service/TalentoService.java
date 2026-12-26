@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.bcs.management.DTO.Talento.OcupacionTalentoProjection;
+import com.bcs.management.DTO.Talento.TalentoFiltro;
 import com.bcs.management.DTO.Talento.TalentoRequest;
 import com.bcs.management.DTO.Talento.TalentoResponse;
 import com.bcs.management.DTO.Talento.TalentoSeguimiento;
@@ -30,16 +31,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 public class TalentoService {
-
-    private static final Map<String, String> ORDEN_PERMITIDO = Map.of(
-            "id", "id",
-            "usuario", "usuario",
-            "nombre", "nombre",
-            "empresa", "empresa",
-            "celular", "celular",
-            "cargo", "cargo",
-            "rol", "rol");
-    private static final Sort ORDEN_DEFECTO = Sort.by(Sort.Direction.ASC, "id");
 
     private final TalentoRepository talentoRepository;
     private final TribuRepository tribuRepository;
@@ -71,14 +62,22 @@ public class TalentoService {
 
     @Transactional(readOnly = true)
     public Page<TalentoResponse> getAllTalentos(Pageable pageable) {
-        Pageable pageableSeguro = PaginacionSegura.limitarYOrdenar(
-                pageable, ORDEN_PERMITIDO, ORDEN_DEFECTO);
-        log.debug("Consultando talentos paginados: página {}, tamaño {}, orden {}",
-                pageableSeguro.getPageNumber(), pageableSeguro.getPageSize(), pageableSeguro.getSort());
-        Page<Talento> pagina = talentoRepository.findAll(pageableSeguro);
-        Map<Long, Double> ocupaciones = cargarOcupaciones(
-                pagina.getContent().stream().map(Talento::getId).toList());
-        return pagina.map(talento -> toDTO(talento, ocupaciones.getOrDefault(talento.getId(), 0.0)));
+        return getAllTalentos(pageable, TalentoFiltro.vacio());
+    }
+
+    @Transactional(readOnly = true)
+    public Page<TalentoResponse> getAllTalentos(Pageable pageable, TalentoFiltro filtro) {
+        Pageable pageableSeguro = PaginacionSegura.limitar(pageable);
+        TalentoFiltro filtroNormalizado = normalizarFiltro(filtro);
+        log.debug("Consultando talentos paginados: página {}, tamaño {}, orden {}, filtros {}",
+                pageableSeguro.getPageNumber(), pageableSeguro.getPageSize(),
+                pageableSeguro.getSort(), filtroNormalizado);
+        return talentoRepository.buscarPaginado(filtroNormalizado, LocalDate.now(), pageableSeguro);
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> listarEmpresas() {
+        return talentoRepository.listarEmpresas();
     }
 
     @Transactional(readOnly = true)
@@ -217,6 +216,41 @@ public class TalentoService {
     private Talento buscarEntidad(Long id) {
         return talentoRepository.findById(id)
                 .orElseThrow(() -> new ReglaNegocioException("Talento no encontrado con el ID: " + id));
+    }
+
+    private TalentoFiltro normalizarFiltro(TalentoFiltro filtro) {
+        TalentoFiltro origen = filtro != null ? filtro : TalentoFiltro.vacio();
+        Double min = validarLimite(origen.ocupacionMin(), "mínima");
+        Double max = validarLimite(origen.ocupacionMax(), "máxima");
+        if (min != null && max != null && min > max) {
+            throw new IllegalArgumentException(
+                    "La ocupación mínima no puede ser mayor que la ocupación máxima.");
+        }
+        return new TalentoFiltro(
+                limpiarTexto(origen.q()),
+                limpiarTexto(origen.empresa()),
+                limpiarTexto(origen.cargo()),
+                limpiarTexto(origen.rol()),
+                min,
+                max);
+    }
+
+    private Double validarLimite(Double valor, String etiqueta) {
+        if (valor == null) {
+            return null;
+        }
+        if (valor.isNaN() || valor.isInfinite() || valor < 0) {
+            throw new IllegalArgumentException(
+                    "La ocupación " + etiqueta + " debe ser un número mayor o igual a 0.");
+        }
+        return valor;
+    }
+
+    private String limpiarTexto(String valor) {
+        if (valor == null || valor.isBlank()) {
+            return null;
+        }
+        return valor.trim();
     }
 
     private void aplicarCampos(Talento talento, TalentoRequest dto) {

@@ -16,8 +16,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.bcs.management.DTO.Talento.TalentoFiltro;
 import com.bcs.management.DTO.Talento.TalentoRequest;
 import com.bcs.management.DTO.Talento.TalentoResponse;
 import com.bcs.management.DTO.Talento.TalentoSeguimiento;
@@ -53,10 +55,23 @@ public class TalentoController {
     public ResponseEntity<List<TalentoResponse>> obtenerTalentos() {
         return new ResponseEntity<>(talentoService.getAllTalentos(), HttpStatus.OK);
     }
+    @GetMapping("/filtros/empresas")
+    public ResponseEntity<List<String>> obtenerEmpresasFiltro() {
+        return ResponseEntity.ok(talentoService.listarEmpresas());
+    }
+
     @GetMapping("/paginado")
     public ResponseEntity<Page<TalentoResponse>> obtenerTalentos(
-        @ParameterObject @PageableDefault(size = 10, page = 0) Pageable pageable) {
-    return ResponseEntity.ok(talentoService.getAllTalentos(pageable));
+        @ParameterObject @PageableDefault(size = 10, page = 0) Pageable pageable,
+        @RequestParam(name = "q", required = false) String q,
+        @RequestParam(name = "empresa", required = false) String empresa,
+        @RequestParam(name = "cargo", required = false) String cargo,
+        @RequestParam(name = "rol", required = false) String rol,
+        @RequestParam(name = "ocupacionMin", required = false) Double ocupacionMin,
+        @RequestParam(name = "ocupacionMax", required = false) Double ocupacionMax) {
+        TalentoFiltro filtro = new TalentoFiltro(
+                q, empresa, cargo, rol, ocupacionMin, ocupacionMax);
+        return ResponseEntity.ok(talentoService.getAllTalentos(pageable, filtro));
     }
     @GetMapping("/{id}")
     public ResponseEntity<TalentoResponse> obtenerTalentoPorId(@PathVariable("id") Long id) {

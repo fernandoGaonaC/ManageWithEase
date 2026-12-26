@@ -11,7 +11,7 @@ import org.springframework.data.repository.query.Param;
 import com.bcs.management.DTO.Talento.OcupacionTalentoProjection;
 import com.bcs.management.Entity.Talento;
 
-public interface TalentoRepository extends JpaRepository<Talento, Long> {
+public interface TalentoRepository extends JpaRepository<Talento, Long>, TalentoRepositoryCustom {
 
     /*
      * Consulta nativa para validar también contra talentos inactivos, ya que el

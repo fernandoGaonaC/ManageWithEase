@@ -19,6 +19,15 @@ export interface TalentoPage {
   last: boolean;
 }
 
+export interface TalentoFiltros {
+  q?: string;
+  empresa?: string;
+  cargo?: string;
+  rol?: string;
+  ocupacionMin?: number;
+  ocupacionMax?: number;
+}
+
 export interface TalentoPayload {
   usuario: string;
   nombre: string;
