@@ -1,7 +1,12 @@
 package com.bcs.management.Service;
 
+import java.time.LocalDate;
+import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -9,6 +14,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.bcs.management.DTO.Talento.OcupacionTalentoProjection;
 import com.bcs.management.DTO.Talento.TalentoRequest;
 import com.bcs.management.DTO.Talento.TalentoResponse;
 import com.bcs.management.DTO.Talento.TalentoSeguimiento;
@@ -25,19 +31,26 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 public class TalentoService {
 
+    private static final Map<String, String> ORDEN_PERMITIDO = Map.of(
+            "id", "id",
+            "usuario", "usuario",
+            "nombre", "nombre",
+            "empresa", "empresa",
+            "celular", "celular",
+            "cargo", "cargo",
+            "rol", "rol");
+    private static final Sort ORDEN_DEFECTO = Sort.by(Sort.Direction.ASC, "id");
+
     private final TalentoRepository talentoRepository;
-    private final DetalleService detalleService;
     private final TribuRepository tribuRepository;
     private final CelulaRepository celulaRepository;
     private final IniciativaRepository iniciativaRepository;
 
     public TalentoService(TalentoRepository talentoRepository,
-                          DetalleService detalleService,
                           TribuRepository tribuRepository,
                           CelulaRepository celulaRepository,
                           IniciativaRepository iniciativaRepository) {
         this.talentoRepository = talentoRepository;
-        this.detalleService = detalleService;
         this.tribuRepository = tribuRepository;
         this.celulaRepository = celulaRepository;
         this.iniciativaRepository = iniciativaRepository;
@@ -46,8 +59,11 @@ public class TalentoService {
     @Transactional(readOnly = true)
     public List<TalentoResponse> getAllTalentos() {
         log.debug("Consultando todos los talentos");
-        List<TalentoResponse> talentos = talentoRepository.findAll().stream()
-                .map(this::toDTO)
+        List<Talento> entidades = talentoRepository.findAll();
+        Map<Long, Double> ocupaciones = cargarOcupaciones(
+                entidades.stream().map(Talento::getId).toList());
+        List<TalentoResponse> talentos = entidades.stream()
+                .map(talento -> toDTO(talento, ocupaciones.getOrDefault(talento.getId(), 0.0)))
                 .toList();
         log.debug("Talentos encontrados: {}", talentos.size());
         return talentos;
@@ -55,26 +71,36 @@ public class TalentoService {
 
     @Transactional(readOnly = true)
     public Page<TalentoResponse> getAllTalentos(Pageable pageable) {
+        Pageable pageableSeguro = PaginacionSegura.limitarYOrdenar(
+                pageable, ORDEN_PERMITIDO, ORDEN_DEFECTO);
         log.debug("Consultando talentos paginados: página {}, tamaño {}, orden {}",
-                pageable.getPageNumber(), pageable.getPageSize(), pageable.getSort());
-        return talentoRepository.findAll(pageable)
-                .map(this::toDTO);
+                pageableSeguro.getPageNumber(), pageableSeguro.getPageSize(), pageableSeguro.getSort());
+        Page<Talento> pagina = talentoRepository.findAll(pageableSeguro);
+        Map<Long, Double> ocupaciones = cargarOcupaciones(
+                pagina.getContent().stream().map(Talento::getId).toList());
+        return pagina.map(talento -> toDTO(talento, ocupaciones.getOrDefault(talento.getId(), 0.0)));
     }
 
     @Transactional(readOnly = true)
     public Page<TalentoSeguimiento> getAllTalentosorganizados(Pageable pageable) {
+        Pageable pageableSeguro = PaginacionSegura.limitar(pageable);
         log.debug("Consultando seguimiento de talentos: página {}, tamaño {}",
-                pageable.getPageNumber(), pageable.getPageSize());
-        List<TalentoSeguimiento> talentos = talentoRepository.findAll().stream()
-                .map(this::toSeguimientoDTO)
-                .sorted(comparador(pageable.getSort()))
+                pageableSeguro.getPageNumber(), pageableSeguro.getPageSize());
+        List<Talento> entidades = talentoRepository.findAll();
+        Map<Long, Double> ocupaciones = cargarOcupaciones(
+                entidades.stream().map(Talento::getId).toList());
+        List<TalentoSeguimiento> talentos = entidades.stream()
+                .map(talento -> toSeguimientoDTO(
+                        talento, ocupaciones.getOrDefault(talento.getId(), 0.0)))
+                .sorted(comparador(pageableSeguro.getSort()))
                 .toList();
 
-        int desde = (int) Math.min(pageable.getOffset(), talentos.size());
-        int hasta = Math.min(desde + pageable.getPageSize(), talentos.size());
+        int desde = (int) Math.min(pageableSeguro.getOffset(), talentos.size());
+        int hasta = Math.min(desde + pageableSeguro.getPageSize(), talentos.size());
 
         log.debug("Seguimiento calculado sobre {} talentos", talentos.size());
-        return new PageImpl<>(talentos.subList(desde, hasta), pageable, talentos.size());
+        return new PageImpl<>(
+                talentos.subList(desde, hasta), pageableSeguro, talentos.size());
     }
 
     private Comparator<TalentoSeguimiento> comparador(Sort sort) {
@@ -108,7 +134,9 @@ public class TalentoService {
     @Transactional(readOnly = true)
     public TalentoResponse getTalentoById(Long id) {
         log.debug("Consultando talento con ID: {}", id);
-        return toDTO(buscarEntidad(id));
+        Talento talento = buscarEntidad(id);
+        double ocupacion = cargarOcupaciones(List.of(id)).getOrDefault(id, 0.0);
+        return toDTO(talento, ocupacion);
     }
 
     @Transactional
@@ -130,7 +158,7 @@ public class TalentoService {
         Talento talentoGuardado = talentoRepository.save(talento);
         log.info("Talento creado con ID: {} y usuario: {}",
                 talentoGuardado.getId(), talentoGuardado.getUsuario());
-        return toDTO(talentoGuardado);
+        return toDTO(talentoGuardado, 0.0);
     }
 
     @Transactional
@@ -150,7 +178,8 @@ public class TalentoService {
         Talento talentoActualizado = talentoRepository.save(talento);
         log.info("Talento actualizado con ID: {} y usuario: {}",
                 talentoActualizado.getId(), talentoActualizado.getUsuario());
-        return toDTO(talentoActualizado);
+        double ocupacion = cargarOcupaciones(List.of(id)).getOrDefault(id, 0.0);
+        return toDTO(talentoActualizado, ocupacion);
     }
 
     @Transactional
@@ -198,8 +227,25 @@ public class TalentoService {
         talento.setRol(dto.rol());
     }
 
-    private TalentoSeguimiento toSeguimientoDTO(Talento talento) {
-        double ocupacion = detalleService.calcularOcupacion(talento.getId());
+    private Map<Long, Double> cargarOcupaciones(Collection<Long> ids) {
+        List<Long> idsDistintos = ids.stream()
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        if (idsDistintos.isEmpty()) {
+            return Map.of();
+        }
+
+        Map<Long, Double> ocupaciones = new HashMap<>();
+        for (OcupacionTalentoProjection proyeccion
+                : talentoRepository.calcularOcupaciones(idsDistintos, LocalDate.now())) {
+            ocupaciones.put(proyeccion.getIdTalento(),
+                    proyeccion.getOcupacion() != null ? proyeccion.getOcupacion() : 0.0);
+        }
+        return ocupaciones;
+    }
+
+    private TalentoSeguimiento toSeguimientoDTO(Talento talento, double ocupacion) {
         return new TalentoSeguimiento(
                 talento.getId(),
                 talento.getUsuario(),
@@ -209,8 +255,7 @@ public class TalentoService {
         );
     }
 
-    private TalentoResponse toDTO(Talento talento) {
-        double ocupacion = detalleService.calcularOcupacion(talento.getId());
+    private TalentoResponse toDTO(Talento talento, double ocupacion) {
         return new TalentoResponse(
                 talento.getId(),
                 talento.getUsuario(),

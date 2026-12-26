@@ -3,10 +3,7 @@ package com.bcs.management.Service;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.JpaSort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,31 +51,11 @@ public class CelulaService {
 
     @Transactional(readOnly = true)
     public Page<CelulaResponse> getAllCelulas(Pageable pageable) {
+        Pageable pageableSeguro = PaginacionSegura.limitar(pageable);
         log.debug("Consultando células paginadas: página {}, tamaño {}, orden {}",
-                pageable.getPageNumber(), pageable.getPageSize(), pageable.getSort());
-        return repository.findAll(ordenSeguro(pageable))
+                pageableSeguro.getPageNumber(), pageableSeguro.getPageSize(), pageableSeguro.getSort());
+        return repository.findAllPaginado(pageableSeguro)
                 .map(this::toDTO);
-    }
-
-    /*
-     * Spring Data interpreta el guion bajo de "id_celula" como separador de
-     * propiedades (id.celula), lo que rompe el ordenamiento paginado. JpaSort
-     * unsafe conserva el nombre real del atributo de la entidad.
-     */
-    private Pageable ordenSeguro(Pageable pageable) {
-        Sort sort = pageable.getSort();
-        if (sort.stream().noneMatch(order -> order.getProperty().contains("_"))) {
-            return pageable;
-        }
-
-        JpaSort jpaSort = null;
-        for (Sort.Order order : sort) {
-            jpaSort = jpaSort == null
-                    ? JpaSort.unsafe(order.getDirection(), order.getProperty())
-                    : jpaSort.andUnsafe(order.getDirection(), order.getProperty());
-        }
-
-        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), jpaSort);
     }
 
     @Transactional(readOnly = true)

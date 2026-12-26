@@ -3,9 +3,11 @@ package com.bcs.management.Service;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +26,15 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 public class IniciativaService {
+
+    private static final Map<String, String> ORDEN_PERMITIDO = Map.of(
+            "id", "id",
+            "planview", "planview",
+            "nombre", "nombre",
+            "estado", "estado",
+            "personas", "personas",
+            "capacidad", "capacidad");
+    private static final Sort ORDEN_DEFECTO = Sort.by(Sort.Direction.ASC, "id");
 
     private final IniciativaRepository repository;
     private final CelulaRepository celulaRepository;
@@ -50,9 +61,11 @@ public class IniciativaService {
 
     @Transactional(readOnly = true)
     public Page<IniciativaResponse> getAllIniciativas(Pageable pageable) {
+        Pageable pageableSeguro = PaginacionSegura.limitarYOrdenar(
+                pageable, ORDEN_PERMITIDO, ORDEN_DEFECTO);
         log.debug("Consultando iniciativas paginadas: página {}, tamaño {}, orden {}",
-                pageable.getPageNumber(), pageable.getPageSize(), pageable.getSort());
-        return repository.findAll(pageable)
+                pageableSeguro.getPageNumber(), pageableSeguro.getPageSize(), pageableSeguro.getSort());
+        return repository.findAll(pageableSeguro)
                 .map(iniciativa -> {
                     recalcularPorcentajeProyecto(iniciativa);
                     return toDTO(iniciativa);
@@ -106,6 +119,10 @@ public class IniciativaService {
     }
 
     public double calcularPorcentajeProyecto(Iniciativa iniciativa) {
+        return calcularPorcentajeProyecto(iniciativa, LocalDate.now());
+    }
+
+    double calcularPorcentajeProyecto(Iniciativa iniciativa, LocalDate hoy) {
         LocalDate inicio = iniciativa.getFecha_inicio();
         LocalDate fin = iniciativa.getFecha_fin();
 
@@ -114,7 +131,7 @@ public class IniciativaService {
         }
 
         long duracion = ChronoUnit.DAYS.between(inicio, fin);
-        long transcurridos = ChronoUnit.DAYS.between(inicio, LocalDate.now());
+        long transcurridos = ChronoUnit.DAYS.between(inicio, hoy);
 
         if (duracion <= 0) {
             return transcurridos >= 0 ? 1.0 : 0.0;
@@ -137,7 +154,11 @@ public class IniciativaService {
 
 
     public boolean estaCulminada(Iniciativa iniciativa) {
-        if (calcularPorcentajeProyecto(iniciativa) >= 1.0) {
+        return estaCulminada(iniciativa, LocalDate.now());
+    }
+
+    boolean estaCulminada(Iniciativa iniciativa, LocalDate hoy) {
+        if (calcularPorcentajeProyecto(iniciativa, hoy) >= 1.0) {
             return true;
         }
         return esCompletada(iniciativa.getEstado()) || esCompletada(iniciativa.getSeguimiento());
