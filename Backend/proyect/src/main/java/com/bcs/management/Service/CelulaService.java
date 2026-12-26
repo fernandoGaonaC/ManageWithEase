@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.bcs.management.DTO.Celula.CelulaFiltro;
 import com.bcs.management.DTO.Celula.CelulaRequest;
 import com.bcs.management.DTO.Celula.CelulaResponse;
 import com.bcs.management.Entity.Celula;
@@ -51,11 +52,17 @@ public class CelulaService {
 
     @Transactional(readOnly = true)
     public Page<CelulaResponse> getAllCelulas(Pageable pageable) {
+        return getAllCelulas(pageable, CelulaFiltro.vacio());
+    }
+
+    @Transactional(readOnly = true)
+    public Page<CelulaResponse> getAllCelulas(Pageable pageable, CelulaFiltro filtro) {
         Pageable pageableSeguro = PaginacionSegura.limitar(pageable);
-        log.debug("Consultando células paginadas: página {}, tamaño {}, orden {}",
-                pageableSeguro.getPageNumber(), pageableSeguro.getPageSize(), pageableSeguro.getSort());
-        return repository.findAllPaginado(pageableSeguro)
-                .map(this::toDTO);
+        CelulaFiltro filtroNormalizado = normalizarFiltro(filtro);
+        log.debug("Consultando células paginadas: página {}, tamaño {}, orden {}, filtros {}",
+                pageableSeguro.getPageNumber(), pageableSeguro.getPageSize(),
+                pageableSeguro.getSort(), filtroNormalizado);
+        return repository.findAllPaginado(pageableSeguro, filtroNormalizado);
     }
 
     @Transactional(readOnly = true)
@@ -124,6 +131,36 @@ public class CelulaService {
         }
         return talentoRepository.findById(idLider)
                 .orElseThrow(() -> new RuntimeException("No se encontró el talento líder con ID: " + idLider));
+    }
+
+    private CelulaFiltro normalizarFiltro(CelulaFiltro filtro) {
+        CelulaFiltro origen = filtro != null ? filtro : CelulaFiltro.vacio();
+        validarIdPositivo(origen.tribu(), "tribu");
+        validarIdPositivo(origen.lider(), "líder");
+        Integer min = origen.talentoRequeridoMin();
+        Integer max = origen.talentoRequeridoMax();
+        if ((min != null && min < 0) || (max != null && max < 0)) {
+            throw new IllegalArgumentException(
+                    "Los talentos requeridos deben ser números mayores o iguales a 0.");
+        }
+        if (min != null && max != null && min > max) {
+            throw new IllegalArgumentException(
+                    "Los talentos requeridos mínimos no pueden ser mayores que los máximos.");
+        }
+        String q = origen.q();
+        return new CelulaFiltro(
+                q == null || q.isBlank() ? null : q.trim(),
+                origen.tribu(),
+                origen.lider(),
+                min,
+                max);
+    }
+
+    private void validarIdPositivo(Long valor, String etiqueta) {
+        if (valor != null && valor <= 0) {
+            throw new IllegalArgumentException(
+                    "El identificador de " + etiqueta + " debe ser un número mayor que 0.");
+        }
     }
 
     private CelulaResponse toDTO(Celula celula) {
