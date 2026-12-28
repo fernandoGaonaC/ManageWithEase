@@ -16,8 +16,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.bcs.management.DTO.Celula.CelulaFiltro;
 import com.bcs.management.DTO.Celula.CelulaRequest;
 import com.bcs.management.DTO.Celula.CelulaResponse;
 import com.bcs.management.Service.CelulaService;
@@ -41,8 +43,14 @@ public class CelulaController {
 
     @GetMapping("/paginado")
     public ResponseEntity<Page<CelulaResponse>> listarPaginado(
-            @ParameterObject @PageableDefault(size = 10, page = 0, sort = "id_celula", direction = Sort.Direction.ASC) Pageable pageable) {
-        return new ResponseEntity<>(service.getAllCelulas(pageable), HttpStatus.OK);
+            @ParameterObject @PageableDefault(size = 10, page = 0, sort = "id_celula", direction = Sort.Direction.ASC) Pageable pageable,
+            @RequestParam(name = "q", required = false) String q,
+            @RequestParam(name = "tribu", required = false) Long tribu,
+            @RequestParam(name = "lider", required = false) Long lider,
+            @RequestParam(name = "talentoRequeridoMin", required = false) Integer talentoRequeridoMin,
+            @RequestParam(name = "talentoRequeridoMax", required = false) Integer talentoRequeridoMax) {
+        CelulaFiltro filtro = new CelulaFiltro(q, tribu, lider, talentoRequeridoMin, talentoRequeridoMax);
+        return new ResponseEntity<>(service.getAllCelulas(pageable, filtro), HttpStatus.OK);
     }
 
     @GetMapping("/{id}")

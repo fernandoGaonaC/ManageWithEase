@@ -3,13 +3,11 @@ package com.bcs.management.Service;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.JpaSort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.bcs.management.DTO.Celula.CelulaFiltro;
 import com.bcs.management.DTO.Celula.CelulaRequest;
 import com.bcs.management.DTO.Celula.CelulaResponse;
 import com.bcs.management.Entity.Celula;
@@ -54,31 +52,17 @@ public class CelulaService {
 
     @Transactional(readOnly = true)
     public Page<CelulaResponse> getAllCelulas(Pageable pageable) {
-        log.debug("Consultando células paginadas: página {}, tamaño {}, orden {}",
-                pageable.getPageNumber(), pageable.getPageSize(), pageable.getSort());
-        return repository.findAll(ordenSeguro(pageable))
-                .map(this::toDTO);
+        return getAllCelulas(pageable, CelulaFiltro.vacio());
     }
 
-    /*
-     * Spring Data interpreta el guion bajo de "id_celula" como separador de
-     * propiedades (id.celula), lo que rompe el ordenamiento paginado. JpaSort
-     * unsafe conserva el nombre real del atributo de la entidad.
-     */
-    private Pageable ordenSeguro(Pageable pageable) {
-        Sort sort = pageable.getSort();
-        if (sort.stream().noneMatch(order -> order.getProperty().contains("_"))) {
-            return pageable;
-        }
-
-        JpaSort jpaSort = null;
-        for (Sort.Order order : sort) {
-            jpaSort = jpaSort == null
-                    ? JpaSort.unsafe(order.getDirection(), order.getProperty())
-                    : jpaSort.andUnsafe(order.getDirection(), order.getProperty());
-        }
-
-        return PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), jpaSort);
+    @Transactional(readOnly = true)
+    public Page<CelulaResponse> getAllCelulas(Pageable pageable, CelulaFiltro filtro) {
+        Pageable pageableSeguro = PaginacionSegura.limitar(pageable);
+        CelulaFiltro filtroNormalizado = normalizarFiltro(filtro);
+        log.debug("Consultando células paginadas: página {}, tamaño {}, orden {}, filtros {}",
+                pageableSeguro.getPageNumber(), pageableSeguro.getPageSize(),
+                pageableSeguro.getSort(), filtroNormalizado);
+        return repository.findAllPaginado(pageableSeguro, filtroNormalizado);
     }
 
     @Transactional(readOnly = true)
@@ -147,6 +131,36 @@ public class CelulaService {
         }
         return talentoRepository.findById(idLider)
                 .orElseThrow(() -> new RuntimeException("No se encontró el talento líder con ID: " + idLider));
+    }
+
+    private CelulaFiltro normalizarFiltro(CelulaFiltro filtro) {
+        CelulaFiltro origen = filtro != null ? filtro : CelulaFiltro.vacio();
+        validarIdPositivo(origen.tribu(), "tribu");
+        validarIdPositivo(origen.lider(), "líder");
+        Integer min = origen.talentoRequeridoMin();
+        Integer max = origen.talentoRequeridoMax();
+        if ((min != null && min < 0) || (max != null && max < 0)) {
+            throw new IllegalArgumentException(
+                    "Los talentos requeridos deben ser números mayores o iguales a 0.");
+        }
+        if (min != null && max != null && min > max) {
+            throw new IllegalArgumentException(
+                    "Los talentos requeridos mínimos no pueden ser mayores que los máximos.");
+        }
+        String q = origen.q();
+        return new CelulaFiltro(
+                q == null || q.isBlank() ? null : q.trim(),
+                origen.tribu(),
+                origen.lider(),
+                min,
+                max);
+    }
+
+    private void validarIdPositivo(Long valor, String etiqueta) {
+        if (valor != null && valor <= 0) {
+            throw new IllegalArgumentException(
+                    "El identificador de " + etiqueta + " debe ser un número mayor que 0.");
+        }
     }
 
     private CelulaResponse toDTO(Celula celula) {

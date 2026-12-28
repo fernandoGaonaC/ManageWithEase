@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.bcs.management.DTO.Iniciativa.IniciativaFiltro;
 import com.bcs.management.DTO.Iniciativa.IniciativaRequest;
 import com.bcs.management.DTO.Iniciativa.IniciativaResponse;
 import com.bcs.management.Entity.Celula;
@@ -50,13 +51,17 @@ public class IniciativaService {
 
     @Transactional(readOnly = true)
     public Page<IniciativaResponse> getAllIniciativas(Pageable pageable) {
-        log.debug("Consultando iniciativas paginadas: página {}, tamaño {}, orden {}",
-                pageable.getPageNumber(), pageable.getPageSize(), pageable.getSort());
-        return repository.findAll(pageable)
-                .map(iniciativa -> {
-                    recalcularPorcentajeProyecto(iniciativa);
-                    return toDTO(iniciativa);
-                });
+        return getAllIniciativas(pageable, IniciativaFiltro.vacio());
+    }
+
+    @Transactional(readOnly = true)
+    public Page<IniciativaResponse> getAllIniciativas(Pageable pageable, IniciativaFiltro filtro) {
+        Pageable pageableSeguro = PaginacionSegura.limitar(pageable);
+        IniciativaFiltro filtroNormalizado = normalizarFiltro(filtro);
+        log.debug("Consultando iniciativas paginadas: página {}, tamaño {}, orden {}, filtros {}",
+                pageableSeguro.getPageNumber(), pageableSeguro.getPageSize(),
+                pageableSeguro.getSort(), filtroNormalizado);
+        return repository.buscarPaginado(filtroNormalizado, LocalDate.now(), pageableSeguro);
     }
 
     @Transactional(readOnly = true)
@@ -106,6 +111,10 @@ public class IniciativaService {
     }
 
     public double calcularPorcentajeProyecto(Iniciativa iniciativa) {
+        return calcularPorcentajeProyecto(iniciativa, LocalDate.now());
+    }
+
+    double calcularPorcentajeProyecto(Iniciativa iniciativa, LocalDate hoy) {
         LocalDate inicio = iniciativa.getFecha_inicio();
         LocalDate fin = iniciativa.getFecha_fin();
 
@@ -114,7 +123,7 @@ public class IniciativaService {
         }
 
         long duracion = ChronoUnit.DAYS.between(inicio, fin);
-        long transcurridos = ChronoUnit.DAYS.between(inicio, LocalDate.now());
+        long transcurridos = ChronoUnit.DAYS.between(inicio, hoy);
 
         if (duracion <= 0) {
             return transcurridos >= 0 ? 1.0 : 0.0;
@@ -137,7 +146,11 @@ public class IniciativaService {
 
 
     public boolean estaCulminada(Iniciativa iniciativa) {
-        if (calcularPorcentajeProyecto(iniciativa) >= 1.0) {
+        return estaCulminada(iniciativa, LocalDate.now());
+    }
+
+    boolean estaCulminada(Iniciativa iniciativa, LocalDate hoy) {
+        if (calcularPorcentajeProyecto(iniciativa, hoy) >= 1.0) {
             return true;
         }
         return esCompletada(iniciativa.getEstado()) || esCompletada(iniciativa.getSeguimiento());
@@ -151,6 +164,54 @@ public class IniciativaService {
         return normalizado.equals("completada") || normalizado.equals("completado");
     }
 
+
+    private IniciativaFiltro normalizarFiltro(IniciativaFiltro filtro) {
+        IniciativaFiltro origen = filtro != null ? filtro : IniciativaFiltro.vacio();
+        validarIdPositivo(origen.celula(), "célula");
+        validarIdPositivo(origen.lider(), "líder");
+        Double min = validarLimiteAvance(origen.avanceMin(), "mínimo");
+        Double max = validarLimiteAvance(origen.avanceMax(), "máximo");
+        if (min != null && max != null && min > max) {
+            throw new IllegalArgumentException(
+                    "El avance mínimo no puede ser mayor que el avance máximo.");
+        }
+        String q = origen.q();
+        List<String> estados = origen.estados() == null
+                ? null
+                : origen.estados().stream()
+                        .filter(valor -> valor != null && !valor.isBlank())
+                        .map(String::trim)
+                        .distinct()
+                        .toList();
+        if (estados != null && estados.isEmpty()) {
+            estados = null;
+        }
+        return new IniciativaFiltro(
+                q == null || q.isBlank() ? null : q.trim(),
+                estados,
+                origen.celula(),
+                origen.lider(),
+                min,
+                max);
+    }
+
+    private Double validarLimiteAvance(Double valor, String etiqueta) {
+        if (valor == null) {
+            return null;
+        }
+        if (valor.isNaN() || valor.isInfinite() || valor < 0 || valor > 100) {
+            throw new IllegalArgumentException(
+                    "El avance " + etiqueta + " debe ser un número entre 0 y 100.");
+        }
+        return valor;
+    }
+
+    private void validarIdPositivo(Long valor, String etiqueta) {
+        if (valor != null && valor <= 0) {
+            throw new IllegalArgumentException(
+                    "El identificador de " + etiqueta + " debe ser un número mayor que 0.");
+        }
+    }
 
     private Iniciativa buscarEntidad(long idPlanview) {
         Iniciativa iniciativa = repository.findByPlanview(idPlanview)

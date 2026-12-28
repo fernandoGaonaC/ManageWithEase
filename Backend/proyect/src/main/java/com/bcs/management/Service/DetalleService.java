@@ -1,5 +1,6 @@
 package com.bcs.management.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -108,10 +109,15 @@ public class DetalleService {
 
     @Transactional(readOnly = true)
     public double calcularOcupacion(Long idTalento) {
+        return calcularOcupacion(idTalento, LocalDate.now());
+    }
+
+    double calcularOcupacion(Long idTalento, LocalDate hoy) {
         return detalleRepository.findByTalentoId(idTalento).stream()
                 .mapToDouble(detalle -> calcularCargaReal(
                         detalle.getPorcentaje_participacion(),
-                        detalle.getIniciativa()))
+                        detalle.getIniciativa(),
+                        hoy))
                 .sum();
     }
 
@@ -147,10 +153,14 @@ public class DetalleService {
     }
 
     private double calcularCargaReal(double porcentajeParticipacion, Iniciativa iniciativa) {
-        if (iniciativaService.estaCulminada(iniciativa)) {
+        return calcularCargaReal(porcentajeParticipacion, iniciativa, LocalDate.now());
+    }
+
+    double calcularCargaReal(double porcentajeParticipacion, Iniciativa iniciativa, LocalDate hoy) {
+        if (iniciativaService.estaCulminada(iniciativa, hoy)) {
             return 0.0;
         }
-        double avance = iniciativaService.calcularPorcentajeProyecto(iniciativa);
+        double avance = iniciativaService.calcularPorcentajeProyecto(iniciativa, hoy);
         return porcentajeParticipacion * (1 - avance);
     }
 

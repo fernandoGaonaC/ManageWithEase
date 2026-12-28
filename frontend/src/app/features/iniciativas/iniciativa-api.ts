@@ -1,8 +1,13 @@
 import { inject, Service } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../core/api.config';
-import { Iniciativa, IniciativaPage, IniciativaPayload } from './iniciativa.model';
+import {
+  Iniciativa,
+  IniciativaFiltros,
+  IniciativaPage,
+  IniciativaPayload,
+} from './iniciativa.model';
 
 @Service()
 export class IniciativaApi {
@@ -13,8 +18,34 @@ export class IniciativaApi {
     return this.http.get<Iniciativa[]>(`${this.baseUrl}/`);
   }
 
-  getIniciativasPaginadas(page: number, size: number, sort = 'id,asc'): Observable<IniciativaPage> {
-    const params = { page: page.toString(), size: size.toString(), sort };
+  getIniciativasPaginadas(
+    page: number,
+    size: number,
+    sort = 'id,asc',
+    filtros?: IniciativaFiltros,
+  ): Observable<IniciativaPage> {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString())
+      .set('sort', sort);
+
+    const q = filtros?.q?.trim();
+    if (q) {
+      params = params.set('q', q);
+    }
+    for (const estado of filtros?.estados ?? []) {
+      const valor = estado?.trim();
+      if (valor) {
+        params = params.append('estado', valor);
+      }
+    }
+    if (filtros?.celula != null) {
+      params = params.set('celula', filtros.celula.toString());
+    }
+    if (filtros?.lider != null) {
+      params = params.set('lider', filtros.lider.toString());
+    }
+
     return this.http.get<IniciativaPage>(`${this.baseUrl}/paginado`, { params });
   }
 

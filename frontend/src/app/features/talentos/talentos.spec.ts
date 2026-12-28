@@ -4,10 +4,43 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { PageEvent } from '@angular/material/paginator';
 import { TalentosFeature } from './talentos';
 
+function paginaVacia(overrides: Record<string, unknown> = {}) {
+  return {
+    content: [],
+    totalElements: 0,
+    totalPages: 0,
+    number: 0,
+    size: 10,
+    first: true,
+    last: true,
+    ...overrides,
+  };
+}
+
 describe('TalentosFeature', () => {
   let component: TalentosFeature;
   let fixture: ComponentFixture<TalentosFeature>;
   let httpMock: HttpTestingController;
+
+  const flushOpciones = () => {
+    httpMock.expectOne((r) => r.url.endsWith('/api/talentos/filtros/empresas')).flush([]);
+    httpMock.expectOne((r) => r.url.endsWith('/api/talentos/cargo')).flush([]);
+    httpMock.expectOne((r) => r.url.endsWith('/api/talentos/rol')).flush([]);
+    httpMock
+      .expectOne((r) => r.url.endsWith('/api/kpi/ocupacion-empresa'))
+      .flush({
+        empresas: [],
+        promedioGeneral: 0,
+      });
+  };
+
+  const flushInicial = (pagina = paginaVacia()) => {
+    const inicial = httpMock.expectOne(
+      (req) => req.url.endsWith('/api/talentos/paginado') && !req.params.has('q'),
+    );
+    inicial.flush(pagina);
+    flushOpciones();
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -57,5 +90,66 @@ describe('TalentosFeature', () => {
     });
 
     expect(component.pageIndex()).toBe(1);
+  });
+
+  it('debusca la búsqueda 300 ms, usa switchMap y reinicia a página 0', async () => {
+    flushInicial();
+
+    component.buscarControl.setValue('ana');
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    httpMock.expectNone((req) => req.url.endsWith('/api/talentos/paginado') && req.params.has('q'));
+
+    component.buscarControl.setValue('andres');
+    await new Promise((resolve) => setTimeout(resolve, 350));
+
+    const req = httpMock.expectOne(
+      (r) => r.url.endsWith('/api/talentos/paginado') && r.params.get('q') === 'andres',
+    );
+    expect(req.request.params.get('page')).toBe('0');
+    req.flush(paginaVacia());
+    httpMock.expectNone(
+      (req) => req.url.endsWith('/api/talentos/paginado') && req.params.get('q') === 'ana',
+    );
+  });
+
+  it('ignora búsquedas repetidas con distinctUntilChanged', async () => {
+    flushInicial();
+
+    component.buscarControl.setValue('ana');
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    httpMock
+      .expectOne((r) => r.url.endsWith('/api/talentos/paginado') && r.params.get('q') === 'ana')
+      .flush(paginaVacia());
+
+    component.buscarControl.setValue('ana');
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    httpMock.expectNone((r) => r.url.endsWith('/api/talentos/paginado'));
+  });
+
+  it('envía filtros de empresa y limpiar filtros los restablece', () => {
+    flushInicial();
+
+    component.filtrosForm.controls.empresa.setValue('Acme');
+    const porEmpresa = httpMock.expectOne(
+      (r) => r.url.endsWith('/api/talentos/paginado') && r.params.get('empresa') === 'Acme',
+    );
+    expect(porEmpresa.request.params.get('page')).toBe('0');
+    porEmpresa.flush(paginaVacia());
+    fixture.detectChanges();
+
+    expect(component.hayFiltrosActivos()).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain(
+      'No se encontraron talentos con los filtros aplicados.',
+    );
+
+    component.limpiarFiltros();
+    const limpia = httpMock.expectOne(
+      (r) => r.url.endsWith('/api/talentos/paginado') && !r.params.has('empresa'),
+    );
+    expect(limpia.request.params.get('page')).toBe('0');
+    limpia.flush(paginaVacia());
+
+    expect(component.hayFiltrosActivos()).toBe(false);
+    expect(component.filtrosForm.controls.empresa.value).toBe('');
   });
 });

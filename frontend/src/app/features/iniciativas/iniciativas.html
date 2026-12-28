@@ -10,6 +10,64 @@
     </button>
   </header>
 
+  @if (todasLasIniciativas().length > 0) {
+    <app-iniciativa-chart [iniciativas]="todasLasIniciativas()"></app-iniciativa-chart>
+  }
+
+  <div class="card filter-card">
+    <div class="filter-grid">
+      <mat-form-field appearance="outline" class="filter-search">
+        <mat-label>Buscar iniciativa</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input
+          matInput
+          [formControl]="buscarControl"
+          placeholder="Nombre, ID, descripción, célula o líder"
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Estado</mat-label>
+        <mat-select
+          multiple
+          placeholder="Todos los estados"
+          [formControl]="filtrosForm.controls.estados"
+        >
+          @for (estado of estados(); track estado.id) {
+            <mat-option [value]="estado.valor">{{ estado.valor }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Célula</mat-label>
+        <mat-select [formControl]="filtrosForm.controls.celula">
+          <mat-option [value]="null">Todas las células</mat-option>
+          @for (celula of celulas(); track celula.id_celula) {
+            <mat-option [value]="celula.id_celula">{{ celula.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Líder</mat-label>
+        <mat-select [formControl]="filtrosForm.controls.lider">
+          <mat-option [value]="null">Todos los líderes</mat-option>
+          @for (talento of talentos(); track talento.id) {
+            <mat-option [value]="talento.id">{{ talento.nombre }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="filter-actions">
+      <button type="button" class="btn btn-secondary" (click)="limpiarFiltros()">
+        <mat-icon>filter_alt_off</mat-icon>
+        Limpiar filtros
+      </button>
+    </div>
+  </div>
+
   @if (error()) {
     <div class="alert alert-error">
       <mat-icon>error_outline</mat-icon>
@@ -17,21 +75,25 @@
     </div>
   }
 
-  @if (loading() && iniciativas().length === 0) {
-    <div class="card">
+  <div class="card table-card">
+    @if (loading() && iniciativas().length === 0) {
       <div class="empty-state"><span>Cargando iniciativas…</span></div>
-    </div>
-  } @else if (iniciativas().length === 0) {
-    <div class="card">
+    } @else if (iniciativas().length === 0) {
       <div class="empty-state">
-        <mat-icon>flag</mat-icon>
-        <span>No hay iniciativas registradas.</span>
+        <mat-icon>{{ hayFiltrosActivos() ? 'search_off' : 'flag' }}</mat-icon>
+        <span>{{
+          hayFiltrosActivos()
+            ? 'No se encontraron iniciativas con los filtros aplicados.'
+            : 'No hay iniciativas registradas.'
+        }}</span>
+        @if (hayFiltrosActivos()) {
+          <button type="button" class="btn btn-secondary" (click)="limpiarFiltros()">
+            <mat-icon>filter_alt_off</mat-icon>
+            Limpiar filtros
+          </button>
+        }
       </div>
-    </div>
-  } @else {
-    <app-iniciativa-chart [iniciativas]="todasLasIniciativas()"></app-iniciativa-chart>
-
-    <div class="card table-card">
+    } @else {
       <div class="table-scroll">
         <table mat-table class="data-table" [dataSource]="iniciativas()">
           <ng-container matColumnDef="id_planview">
@@ -127,6 +189,6 @@
         showFirstLastButtons
         (page)="onPage($event)"
       ></mat-paginator>
-    </div>
-  }
+    }
+  </div>
 </section>
