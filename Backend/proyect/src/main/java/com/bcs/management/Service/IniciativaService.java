@@ -3,14 +3,13 @@ package com.bcs.management.Service;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.bcs.management.DTO.Iniciativa.IniciativaFiltro;
 import com.bcs.management.DTO.Iniciativa.IniciativaRequest;
 import com.bcs.management.DTO.Iniciativa.IniciativaResponse;
 import com.bcs.management.Entity.Celula;
@@ -26,15 +25,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Service
 public class IniciativaService {
-
-    private static final Map<String, String> ORDEN_PERMITIDO = Map.of(
-            "id", "id",
-            "planview", "planview",
-            "nombre", "nombre",
-            "estado", "estado",
-            "personas", "personas",
-            "capacidad", "capacidad");
-    private static final Sort ORDEN_DEFECTO = Sort.by(Sort.Direction.ASC, "id");
 
     private final IniciativaRepository repository;
     private final CelulaRepository celulaRepository;
@@ -61,15 +51,17 @@ public class IniciativaService {
 
     @Transactional(readOnly = true)
     public Page<IniciativaResponse> getAllIniciativas(Pageable pageable) {
-        Pageable pageableSeguro = PaginacionSegura.limitarYOrdenar(
-                pageable, ORDEN_PERMITIDO, ORDEN_DEFECTO);
-        log.debug("Consultando iniciativas paginadas: página {}, tamaño {}, orden {}",
-                pageableSeguro.getPageNumber(), pageableSeguro.getPageSize(), pageableSeguro.getSort());
-        return repository.findAll(pageableSeguro)
-                .map(iniciativa -> {
-                    recalcularPorcentajeProyecto(iniciativa);
-                    return toDTO(iniciativa);
-                });
+        return getAllIniciativas(pageable, IniciativaFiltro.vacio());
+    }
+
+    @Transactional(readOnly = true)
+    public Page<IniciativaResponse> getAllIniciativas(Pageable pageable, IniciativaFiltro filtro) {
+        Pageable pageableSeguro = PaginacionSegura.limitar(pageable);
+        IniciativaFiltro filtroNormalizado = normalizarFiltro(filtro);
+        log.debug("Consultando iniciativas paginadas: página {}, tamaño {}, orden {}, filtros {}",
+                pageableSeguro.getPageNumber(), pageableSeguro.getPageSize(),
+                pageableSeguro.getSort(), filtroNormalizado);
+        return repository.buscarPaginado(filtroNormalizado, LocalDate.now(), pageableSeguro);
     }
 
     @Transactional(readOnly = true)
@@ -172,6 +164,54 @@ public class IniciativaService {
         return normalizado.equals("completada") || normalizado.equals("completado");
     }
 
+
+    private IniciativaFiltro normalizarFiltro(IniciativaFiltro filtro) {
+        IniciativaFiltro origen = filtro != null ? filtro : IniciativaFiltro.vacio();
+        validarIdPositivo(origen.celula(), "célula");
+        validarIdPositivo(origen.lider(), "líder");
+        Double min = validarLimiteAvance(origen.avanceMin(), "mínimo");
+        Double max = validarLimiteAvance(origen.avanceMax(), "máximo");
+        if (min != null && max != null && min > max) {
+            throw new IllegalArgumentException(
+                    "El avance mínimo no puede ser mayor que el avance máximo.");
+        }
+        String q = origen.q();
+        List<String> estados = origen.estados() == null
+                ? null
+                : origen.estados().stream()
+                        .filter(valor -> valor != null && !valor.isBlank())
+                        .map(String::trim)
+                        .distinct()
+                        .toList();
+        if (estados != null && estados.isEmpty()) {
+            estados = null;
+        }
+        return new IniciativaFiltro(
+                q == null || q.isBlank() ? null : q.trim(),
+                estados,
+                origen.celula(),
+                origen.lider(),
+                min,
+                max);
+    }
+
+    private Double validarLimiteAvance(Double valor, String etiqueta) {
+        if (valor == null) {
+            return null;
+        }
+        if (valor.isNaN() || valor.isInfinite() || valor < 0 || valor > 100) {
+            throw new IllegalArgumentException(
+                    "El avance " + etiqueta + " debe ser un número entre 0 y 100.");
+        }
+        return valor;
+    }
+
+    private void validarIdPositivo(Long valor, String etiqueta) {
+        if (valor != null && valor <= 0) {
+            throw new IllegalArgumentException(
+                    "El identificador de " + etiqueta + " debe ser un número mayor que 0.");
+        }
+    }
 
     private Iniciativa buscarEntidad(long idPlanview) {
         Iniciativa iniciativa = repository.findByPlanview(idPlanview)

@@ -20,8 +20,6 @@ export interface CelulaFiltros {
   q?: string;
   tribu?: number;
   lider?: number;
-  talentoRequeridoMin?: number;
-  talentoRequeridoMax?: number;
 }
 
 export interface CelulaPayload {

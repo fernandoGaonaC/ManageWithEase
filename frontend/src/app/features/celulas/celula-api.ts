@@ -35,12 +35,6 @@ export class CelulaApi {
     if (filtros?.lider != null) {
       params = params.set('lider', filtros.lider.toString());
     }
-    if (filtros?.talentoRequeridoMin != null) {
-      params = params.set('talentoRequeridoMin', filtros.talentoRequeridoMin.toString());
-    }
-    if (filtros?.talentoRequeridoMax != null) {
-      params = params.set('talentoRequeridoMax', filtros.talentoRequeridoMax.toString());
-    }
 
     return this.http.get<CelulaPage>(`${this.baseUrl}/paginado`, { params });
   }

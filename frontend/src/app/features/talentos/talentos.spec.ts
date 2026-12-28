@@ -126,7 +126,7 @@ describe('TalentosFeature', () => {
     httpMock.expectNone((r) => r.url.endsWith('/api/talentos/paginado'));
   });
 
-  it('envía filtros de empresa y rango de ocupación, y limpiar filtros los restablece', async () => {
+  it('envía filtros de empresa y limpiar filtros los restablece', () => {
     flushInicial();
 
     component.filtrosForm.controls.empresa.setValue('Acme');
@@ -135,16 +135,6 @@ describe('TalentosFeature', () => {
     );
     expect(porEmpresa.request.params.get('page')).toBe('0');
     porEmpresa.flush(paginaVacia());
-
-    component.filtrosForm.controls.ocupacionMin.setValue(33.34);
-    await new Promise((resolve) => setTimeout(resolve, 350));
-    const porRango = httpMock.expectOne(
-      (r) =>
-        r.url.endsWith('/api/talentos/paginado') &&
-        r.params.get('empresa') === 'Acme' &&
-        r.params.get('ocupacionMin') === '33.34',
-    );
-    porRango.flush(paginaVacia({ totalElements: 0 }));
     fixture.detectChanges();
 
     expect(component.hayFiltrosActivos()).toBe(true);
@@ -154,16 +144,12 @@ describe('TalentosFeature', () => {
 
     component.limpiarFiltros();
     const limpia = httpMock.expectOne(
-      (r) =>
-        r.url.endsWith('/api/talentos/paginado') &&
-        !r.params.has('empresa') &&
-        !r.params.has('ocupacionMin'),
+      (r) => r.url.endsWith('/api/talentos/paginado') && !r.params.has('empresa'),
     );
     expect(limpia.request.params.get('page')).toBe('0');
     limpia.flush(paginaVacia());
 
     expect(component.hayFiltrosActivos()).toBe(false);
     expect(component.filtrosForm.controls.empresa.value).toBe('');
-    expect(component.filtrosForm.controls.ocupacionMin.value).toBeNull();
   });
 });

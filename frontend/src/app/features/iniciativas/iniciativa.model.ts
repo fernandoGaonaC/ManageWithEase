@@ -24,6 +24,13 @@ export interface IniciativaPage {
   last: boolean;
 }
 
+export interface IniciativaFiltros {
+  q?: string;
+  estados?: string[];
+  celula?: number;
+  lider?: number;
+}
+
 export interface IniciativaPayload {
   id_planview: number;
   nombre: string;

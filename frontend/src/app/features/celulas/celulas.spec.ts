@@ -186,7 +186,7 @@ describe('CelulasFeature', () => {
     httpMock.expectNone((r) => r.url.endsWith('/api/celula/paginado') && r.params.has('q'));
   });
 
-  it('envía filtros de tribu, líder y rango, y limpiar filtros los restablece', async () => {
+  it('envía filtros de tribu y líder, y limpiar filtros los restablece', () => {
     httpMock.expectOne((req) => req.url.endsWith('/api/celula/paginado')).flush(paginaVacia());
 
     component.filtrosForm.controls.tribu.setValue(2);
@@ -204,21 +204,6 @@ describe('CelulasFeature', () => {
         r.params.get('lider') === '7',
     );
     porLider.flush(paginaVacia());
-
-    component.filtrosForm.controls.talentoRequeridoMin.setValue(5);
-    component.filtrosForm.controls.talentoRequeridoMax.setValue(10);
-    await new Promise((resolve) => setTimeout(resolve, 350));
-
-    const porRango = httpMock.expectOne(
-      (r) =>
-        r.url.endsWith('/api/celula/paginado') &&
-        r.params.get('tribu') === '2' &&
-        r.params.get('lider') === '7' &&
-        r.params.get('talentoRequeridoMin') === '5' &&
-        r.params.get('talentoRequeridoMax') === '10',
-    );
-    porRango.flush(paginaVacia());
-
     fixture.detectChanges();
     expect(component.hayFiltrosActivos()).toBe(true);
     expect(fixture.nativeElement.textContent).toContain(
@@ -231,8 +216,6 @@ describe('CelulasFeature', () => {
         r.url.endsWith('/api/celula/paginado') &&
         !r.params.has('tribu') &&
         !r.params.has('lider') &&
-        !r.params.has('talentoRequeridoMin') &&
-        !r.params.has('talentoRequeridoMax') &&
         !r.params.has('q'),
     );
     expect(limpia.request.params.get('page')).toBe('0');
@@ -241,7 +224,5 @@ describe('CelulasFeature', () => {
     expect(component.hayFiltrosActivos()).toBe(false);
     expect(component.filtrosForm.controls.tribu.value).toBeNull();
     expect(component.filtrosForm.controls.lider.value).toBeNull();
-    expect(component.filtrosForm.controls.talentoRequeridoMin.value).toBeNull();
-    expect(component.filtrosForm.controls.talentoRequeridoMax.value).toBeNull();
   });
 });

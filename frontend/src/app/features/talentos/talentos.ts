@@ -93,8 +93,6 @@ export class TalentosFeature implements OnInit {
     empresa: new FormControl<string>('', { nonNullable: true }),
     cargo: new FormControl<string>('', { nonNullable: true }),
     rol: new FormControl<string>('', { nonNullable: true }),
-    ocupacionMin: new FormControl<number | null>(null),
-    ocupacionMax: new FormControl<number | null>(null),
   });
   readonly empresas = signal<string[]>([]);
   readonly cargos = signal<string[]>([]);
@@ -131,8 +129,6 @@ export class TalentosFeature implements OnInit {
         empresa: '',
         cargo: '',
         rol: '',
-        ocupacionMin: null,
-        ocupacionMax: null,
       },
       { emitEvent: false },
     );
@@ -247,14 +243,10 @@ export class TalentosFeature implements OnInit {
       )
       .subscribe(() => this.aplicarFiltros(false));
 
-    const { empresa, cargo, rol, ocupacionMin, ocupacionMax } = this.filtrosForm.controls;
+    const { empresa, cargo, rol } = this.filtrosForm.controls;
 
     merge(empresa.valueChanges, cargo.valueChanges, rol.valueChanges)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.aplicarFiltros());
-
-    merge(ocupacionMin.valueChanges, ocupacionMax.valueChanges)
-      .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.aplicarFiltros());
   }
 
@@ -332,12 +324,6 @@ export class TalentosFeature implements OnInit {
     }
     if (raw.rol) {
       filtros.rol = raw.rol;
-    }
-    if (raw.ocupacionMin != null && Number.isFinite(raw.ocupacionMin)) {
-      filtros.ocupacionMin = raw.ocupacionMin;
-    }
-    if (raw.ocupacionMax != null && Number.isFinite(raw.ocupacionMax)) {
-      filtros.ocupacionMax = raw.ocupacionMax;
     }
     return filtros;
   }

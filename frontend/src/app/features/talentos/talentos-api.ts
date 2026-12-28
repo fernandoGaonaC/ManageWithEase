@@ -37,12 +37,6 @@ export class TalentoApi {
     if (filtros?.rol) {
       params = params.set('rol', filtros.rol);
     }
-    if (filtros?.ocupacionMin != null) {
-      params = params.set('ocupacionMin', filtros.ocupacionMin.toString());
-    }
-    if (filtros?.ocupacionMax != null) {
-      params = params.set('ocupacionMax', filtros.ocupacionMax.toString());
-    }
 
     return this.http.get<TalentoPage>(`${this.baseUrl}/paginado`, { params });
   }

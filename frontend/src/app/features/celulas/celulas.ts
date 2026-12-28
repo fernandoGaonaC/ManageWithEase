@@ -83,8 +83,6 @@ export class CelulasFeature implements OnInit {
   readonly filtrosForm = this.fb.group({
     tribu: new FormControl<number | null>(null),
     lider: new FormControl<number | null>(null),
-    talentoRequeridoMin: new FormControl<number | null>(null),
-    talentoRequeridoMax: new FormControl<number | null>(null),
   });
   readonly filtrosVigentes = signal<CelulaFiltros>({});
   readonly hayFiltrosActivos = computed(() => Object.keys(this.filtrosVigentes()).length > 0);
@@ -153,8 +151,6 @@ export class CelulasFeature implements OnInit {
       {
         tribu: null,
         lider: null,
-        talentoRequeridoMin: null,
-        talentoRequeridoMax: null,
       },
       { emitEvent: false },
     );
@@ -242,14 +238,10 @@ export class CelulasFeature implements OnInit {
       )
       .subscribe(() => this.aplicarFiltros(false));
 
-    const { tribu, lider, talentoRequeridoMin, talentoRequeridoMax } = this.filtrosForm.controls;
+    const { tribu, lider } = this.filtrosForm.controls;
 
     merge(tribu.valueChanges, lider.valueChanges)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.aplicarFiltros());
-
-    merge(talentoRequeridoMin.valueChanges, talentoRequeridoMax.valueChanges)
-      .pipe(debounceTime(300), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.aplicarFiltros());
   }
 
@@ -326,12 +318,6 @@ export class CelulasFeature implements OnInit {
     }
     if (raw.lider != null) {
       filtros.lider = raw.lider;
-    }
-    if (raw.talentoRequeridoMin != null && Number.isFinite(raw.talentoRequeridoMin)) {
-      filtros.talentoRequeridoMin = raw.talentoRequeridoMin;
-    }
-    if (raw.talentoRequeridoMax != null && Number.isFinite(raw.talentoRequeridoMax)) {
-      filtros.talentoRequeridoMax = raw.talentoRequeridoMax;
     }
     return filtros;
   }

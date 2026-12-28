@@ -48,8 +48,6 @@ describe('CelulaApi', () => {
         q: ' DISENO ',
         tribu: 2,
         lider: 7,
-        talentoRequeridoMin: 3,
-        talentoRequeridoMax: 12,
       })
       .subscribe();
 
@@ -57,8 +55,6 @@ describe('CelulaApi', () => {
     expect(req.request.params.get('q')).toBe('DISENO');
     expect(req.request.params.get('tribu')).toBe('2');
     expect(req.request.params.get('lider')).toBe('7');
-    expect(req.request.params.get('talentoRequeridoMin')).toBe('3');
-    expect(req.request.params.get('talentoRequeridoMax')).toBe('12');
 
     req.flush({
       content: [],
@@ -78,8 +74,6 @@ describe('CelulaApi', () => {
     expect(req.request.params.has('q')).toBe(false);
     expect(req.request.params.has('tribu')).toBe(false);
     expect(req.request.params.has('lider')).toBe(false);
-    expect(req.request.params.has('talentoRequeridoMin')).toBe(false);
-    expect(req.request.params.has('talentoRequeridoMax')).toBe(false);
 
     req.flush({
       content: [],

@@ -49,8 +49,6 @@ describe('TalentoApi', () => {
         empresa: 'Acme',
         cargo: 'Analista',
         rol: 'Backend',
-        ocupacionMin: 10.5,
-        ocupacionMax: 80.25,
       })
       .subscribe();
 
@@ -59,8 +57,6 @@ describe('TalentoApi', () => {
     expect(req.request.params.get('empresa')).toBe('Acme');
     expect(req.request.params.get('cargo')).toBe('Analista');
     expect(req.request.params.get('rol')).toBe('Backend');
-    expect(req.request.params.get('ocupacionMin')).toBe('10.5');
-    expect(req.request.params.get('ocupacionMax')).toBe('80.25');
 
     req.flush({
       content: [],
@@ -79,7 +75,6 @@ describe('TalentoApi', () => {
     const req = httpMock.expectOne((r) => r.url === `${API_BASE_URL}/api/talentos/paginado`);
     expect(req.request.params.has('q')).toBe(false);
     expect(req.request.params.has('empresa')).toBe(false);
-    expect(req.request.params.has('ocupacionMin')).toBe(false);
 
     req.flush({
       content: [],

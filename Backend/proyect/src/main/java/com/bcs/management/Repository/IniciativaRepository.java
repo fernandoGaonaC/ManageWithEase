@@ -10,7 +10,7 @@ import org.springframework.stereotype.Repository;
 import com.bcs.management.Entity.Iniciativa;
 
 @Repository
-public interface IniciativaRepository extends JpaRepository<Iniciativa, Long> {
+public interface IniciativaRepository extends JpaRepository<Iniciativa, Long>, IniciativaRepositoryCustom {
 
     Optional<Iniciativa> findByPlanview(long planview);
 

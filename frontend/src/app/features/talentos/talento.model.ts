@@ -24,8 +24,6 @@ export interface TalentoFiltros {
   empresa?: string;
   cargo?: string;
   rol?: string;
-  ocupacionMin?: number;
-  ocupacionMax?: number;
 }
 
 export interface TalentoPayload {

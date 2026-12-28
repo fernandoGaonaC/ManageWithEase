@@ -16,8 +16,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.bcs.management.DTO.Iniciativa.IniciativaFiltro;
 import com.bcs.management.DTO.Iniciativa.IniciativaRequest;
 import com.bcs.management.DTO.Iniciativa.IniciativaResponse;
 import com.bcs.management.Service.IniciativaService;
@@ -41,8 +43,16 @@ public class IniciativaController {
 
     @GetMapping("/paginado")
     public ResponseEntity<Page<IniciativaResponse>> listarPaginado(
-            @ParameterObject @PageableDefault(size = 10, page = 0, sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
-        return new ResponseEntity<>(service.getAllIniciativas(pageable), HttpStatus.OK);
+            @ParameterObject @PageableDefault(size = 10, page = 0, sort = "id", direction = Sort.Direction.ASC) Pageable pageable,
+            @RequestParam(name = "q", required = false) String q,
+            @RequestParam(name = "estado", required = false) List<String> estado,
+            @RequestParam(name = "celula", required = false) Long celula,
+            @RequestParam(name = "lider", required = false) Long lider,
+            @RequestParam(name = "avanceMin", required = false) Double avanceMin,
+            @RequestParam(name = "avanceMax", required = false) Double avanceMax) {
+        IniciativaFiltro filtro = new IniciativaFiltro(
+                q, estado, celula, lider, avanceMin, avanceMax);
+        return new ResponseEntity<>(service.getAllIniciativas(pageable, filtro), HttpStatus.OK);
     }
 
     @GetMapping("/{idPlanview}")
