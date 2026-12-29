@@ -7,6 +7,13 @@ La documentación, los comentarios y los mensajes de commit del repo están en e
 - Dos aplicaciones independientes, sin workspace compartido: `Backend/proyect/` (Spring Boot + Maven) y `frontend/` (Angular). Ejecuta los comandos de cada app desde su propia carpeta.
 - `compose.yml` (raíz del repo) levanta PostgreSQL 17.
 
+## Despliegue local (Docker Compose)
+
+- Desde la raíz del repo: `npm run desplegar:dev` (perfil `dev`, desarrollador) o `npm run desplegar:prod` (perfil `prod`, producción) ejecutan `scripts/desplegar.mjs`, que fija `SPRING_PROFILE`/`SPRING_PROFILES_ACTIVE` para ese despliegue, construye y levanta todo con `docker compose up -d --build --wait` y verifica frontend y backend por HTTP. `npm run desplegar` sin argumento respeta `SPRING_PROFILE` de `.env` (por defecto `dev`). Requiere Docker activo y `.env`; si falta, cópialo de `.env.example` sin sobrescribir el existente.
+- Estado: `npm run estado` (`docker compose ps`). Detener: `npm run detener` (`docker compose down`, conserva el volumen `postgres_data`). `docker compose down -v` borra la base de datos: solo con confirmación explícita.
+- Perfiles: `dev` activa Swagger y `DatabaseSeeder`; `prod` desactiva ambos. URLs: frontend `http://localhost:4200`, backend `http://localhost:8080`; Swagger en `http://localhost:8080/swagger-ui/index.html` solo en `dev`.
+- La skill de Copilot para esta tarea está en `.github/skills/despliegue/SKILL.md`.
+
 ## Backend (Spring Boot 4.1.1, Java 21)
 
 - Ejecutar desde `Backend/proyect/`: `.\mvnw.cmd spring-boot:run` (usa `./mvnw` en macOS/Linux). Sirve en `:8080`; la UI de OpenAPI está en `/swagger-ui/index.html`.

@@ -4,6 +4,11 @@
   "description": "Aplicación para gestionar personal operativo y su organización por tribus, células, talentos, iniciativas y soportes.",
   "main": "index.js",
   "scripts": {
+    "desplegar": "node scripts/desplegar.mjs",
+    "desplegar:dev": "node scripts/desplegar.mjs dev",
+    "desplegar:prod": "node scripts/desplegar.mjs prod",
+    "detener": "docker compose down",
+    "estado": "docker compose ps",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
